@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="bn">
 <head>
@@ -105,7 +106,7 @@
 <script type="module">
   import {
     configured, onUser, login, signup, loginWithGoogle, resetPassword, logout, watchMemberships,
-    createFoundation, findFoundation, ID_PATTERN, toast, banglaError, go, $, el,
+    createFoundation, getFoundation, ID_PATTERN, toast, banglaError, go, $, el,
   } from "./connector.js";
 
   let mode = "login";
@@ -178,7 +179,7 @@
     const id = $("#find-id").value.trim().toUpperCase();
     if (!ID_PATTERN.test(id)) return toast("ID হবে FND-204851 এর মতো।");
     try {
-      const f = await findFoundation(id);
+      const f = await getFoundation(id);
       if (!f) return toast("এই ID-এর কোনো ফাউন্ডেশন পাওয়া যায়নি।");
       go("main.html", { fid: id });
     } catch (err) { toast(banglaError(err)); }
@@ -218,3 +219,4 @@
 </script>
 </body>
 </html>
+```

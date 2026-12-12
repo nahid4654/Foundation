@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Foundation management app — initial web preview">
+<title>নূরী ফাউন্ডেশন | ডেমো</title>
+<style>
+:root{--green:#176b45;--green-dark:#145c3c;--pale:#e8f4ed;--ink:#183329;--muted:#718078;--line:#e5ece7;--bg:#f5f8f6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.logo,.fundicon{width:42px;height:42px;border-radius:14px;background:var(--pale);color:var(--green);display:grid;place-items:center;font-size:22px;flex-shrink:0}
+button{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 15px;font-weight:700;cursor:pointer}
+button:focus-visible{outline:3px solid #8dc7a6;outline-offset:2px}
+main{max-width:1000px;margin:24px auto;padding:0 16px}
+.hero{background:linear-gradient(120deg,var(--green-dark),#25875b);color:white;border-radius:22px;padding:24px}
+.hero p{color:#e2f3e9;line-height:1.7}
+.pill{display:inline-block;background:#ffffff20;border:1px solid #ffffff40;padding:7px 12px;border-radius:999px;font-size:13px}
+h1{font-size:clamp(24px,5vw,34px);margin:14px 0 7px}
+h2{font-size:19px;margin:25px 0 13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}
+.muted{color:var(--muted);font-size:13px}
+.metric{font-size:27px;font-weight:800;margin-top:8px}
+.row,.fund{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fund{justify-content:flex-start}
+nav{display:flex;gap:8px;overflow:auto;margin:20px 0;padding-bottom:2px}
+nav button{white-space:nowrap;background:white;color:var(--muted);border:1px solid var(--line)}
+nav button.active{background:var(--pale);color:var(--green);border-color:#cfe1d5}
+.secondary{background:white;color:var(--green);border:1px solid #cfe1d5}
+.notice{border-left:4px solid #3b9b69;background:#f7fbf8;border-radius:10px;padding:13px;margin-top:12px;line-height:1.6}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 16px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.grid{grid-template-columns:1fr}.row{align-items:flex-start;flex-direction:column}.hero{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true">ন</div><div>নূরী ফাউন্ডেশন<div class="muted">সদস্য ব্যবস্থাপনা</div></div></div>
+  <button class="secondary" onclick="showDemo('লগইন')">লগইন</button>
+</header>
+<main>
+  <section class="hero">
+    <span class="pill">ফাউন্ডেশন ড্যাশবোর্ড</span>
+    <h1>একসাথে ভালো কাজের পথে</h1>
+    <p>সদস্য, জমা ও প্রকল্পের তথ্য এক জায়গায় পরিচালনা করুন।</p>
+    <span class="pill">ফাউন্ডেশন ID: FND-204851</span>
+  </section>
+
+  <nav aria-label="প্রধান মেনু">
+    <button class="active" onclick="showDemo('ড্যাশবোর্ড')">ড্যাশবোর্ড</button>
+    <button onclick="showDemo('সদস্য')">সদস্য</button>
+    <button onclick="showDemo('জমার হিসাব')">জমার হিসাব</button>
+    <button onclick="showDemo('প্রকল্প')">প্রকল্প</button>
+    <button onclick="showDemo('নোটিশ')">নোটিশ</button>
+  </nav>
+
+  <h2>সারসংক্ষেপ</h2>
+  <section class="grid">
+    <div class="card"><div class="muted">মোট সদস্য</div><div class="metric">১২৮</div></div>
+    <div class="card"><div class="muted">সক্রিয় সদস্য</div><div class="metric">৯৬</div></div>
+    <div class="card"><div class="muted">মোট জমা</div><div class="metric">৳ ৮৪,৫০০</div></div>
+    <div class="card"><div class="muted">মোট খরচ</div><div class="metric">৳ ৩২,৭৫০</div></div>
+    <div class="card"><div class="muted">সাধারণ তহবিল</div><div class="metric">৳ ২১,৭৫০</div></div>
+    <div class="card"><div class="muted">চলমান প্রকল্প</div><div class="metric">৩</div></div>
+  </section>
+
+  <h2>আমার ফাউন্ডেশন</h2>
+  <div class="card row">
+    <div class="fund"><div class="fundicon" aria-hidden="true">🌱</div><div><b>নূরী ফাউন্ডেশন</b><div class="muted">আপনার ভূমিকা: সদস্য · ID: FND-204851</div></div></div>
+    <button onclick="showDemo('ফাউন্ডেশনের বিস্তারিত')">প্রবেশ করুন</button>
+  </div>
+
+  <h2>সাম্প্রতিক কার্যক্রম</h2>
+  <div class="card">
+    <b>শীতবস্ত্র বিতরণ</b>
+    <div class="muted">প্রকল্পের নমুনা তথ্য</div>
+    <div class="notice">এটি শুধু প্রাথমিক UI প্রিভিউ। এখানে দেখানো সংখ্যা ও তথ্য কাল্পনিক। কোনো বাস্তব হিসাব বা সদস্যের তথ্য দেখানো হচ্ছে না।</div>
+  </div>
+  <div class="actions">
+    <button onclick="showDemo('নতুন ফাউন্ডেশন তৈরি')">+ ফাউন্ডেশন তৈরি</button>
+    <button class="secondary" onclick="showDemo('ফাউন্ডেশনে যোগ দিন')">ফাউন্ডেশনে যোগ দিন</button>
+  </div>
+</main>
+<footer>Foundation App · প্রাথমিক ওয়েব প্রিভিউ · ডেমো ডেটা</footer>
+<script>
+function showDemo(page){
+  alert(page + ' অংশটি এখনো কার্যকরভাবে তৈরি হয়নি। এটি কেবল প্রাথমিক UI প্রিভিউ।');
+}
+</script>
+</body>
+</html>

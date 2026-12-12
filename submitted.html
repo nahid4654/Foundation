@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>আবেদন জমা হয়েছে</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import { onUser, getFoundation, getApplication, go, param, $, banglaError, applyTheme, icon, fmtDate, CORNER_SVG } from "./connector.js";
+applyTheme();
+const fid = param("fid");
+if (!fid) go("index.html");
+
+onUser(async (user) => {
+  if (!user) return go("welcome.html");
+  let name = fid, date = "—", status = "অপেক্ষমাণ";
+  try {
+    const f = await getFoundation(fid);
+    if (f) name = f.name || fid;
+    const app = await getApplication(fid, user.uid);
+    if (app) {
+      date = fmtDate(app.submittedAt);
+      status = app.status === "pending" ? "অপেক্ষমাণ" : (app.status === "approved" ? "অনুমোদিত" : "প্রত্যাখ্যাত");
+    }
+  } catch (e) { /* show what we have */ }
+  $("#app").innerHTML = `
+    <div class="top-wave">${WAVE}</div>
+    <div class="sub-body">
+      <img class="ok" src="asset-success.png" alt="">
+      <h1 class="ttl">আপনার আবেদন<br>সফলভাবে জমা হয়েছে!</h1>
+      <p class="txt">ফাউন্ডেশনের অনুমোদনের জন্য<br>অপেক্ষা করুন।</p>
+      <div class="box">
+        <div class="bh">আবেদনের তথ্য:</div>
+        <div class="line">${icon("user", 28)}<span class="k">ফাউন্ডেশন:</span><span class="sep">:</span><span class="v">${esc(name)}</span></div>
+        <div class="line">${icon("cal", 28)}<span class="k">তারিখ:</span><span class="sep">:</span><span class="v">${esc(date)}</span></div>
+        <div class="line">${icon("pen", 28)}<span class="k">অবস্থা:</span><span class="sep">:</span><span class="v">${esc(status)}</span></div>
+      </div>
+      <button class="pill-btn" id="home">${icon("home", 26)} হোমে ফিরে যান</button>
+    </div>`;
+  $("#home").addEventListener("click", () => go("index.html"));
+});
+
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+const WAVE = `<svg viewBox="0 0 420 200" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 0H420V60Q300 110 200 70Q110 40 0 90Z" fill="#0c6e1e"/>
+  <path d="M0 40Q120 110 240 72Q330 46 420 84V120Q320 92 220 120Q110 148 0 102Z" fill="#43A047" opacity=".7"/>
+  <path d="M0 90Q120 150 260 120Q340 102 420 118V140Q300 150 180 160Q80 170 0 140Z" fill="#c8e6c9" opacity=".8"/>
+</svg>`;
+</script>
+<style>
+  .top-wave{position:absolute;top:0;left:0;right:0;height:200px;z-index:0;pointer-events:none}
+  .top-wave svg{width:100%;height:100%}
+  .sub-body{position:relative;z-index:1;padding:50px 26px 30px;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+  .ok{width:300px;max-width:90%;height:auto;margin-top:70px}
+  .ttl{font-size:28px;font-weight:700;color:#1f8a2e;margin:8px 0 14px;line-height:1.45}
+  .txt{font-size:19px;color:#111;margin:0 0 20px;line-height:1.6}
+  .box{width:100%;background:#e3f4e3;border-radius:22px;padding:18px 20px;text-align:left;margin-top:6px}
+  .bh{text-align:center;color:#1f8a2e;font-size:20px;font-weight:700;margin-bottom:10px}
+  .line{display:grid;grid-template-columns:34px 110px 14px 1fr;gap:6px;align-items:center;font-size:18px;padding:6px 0;color:#111}
+  .line svg{color:#0c6e1e}
+  .k{font-weight:600}
+  .v{font-weight:600;color:#111}
+  .pill-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;border-radius:18px;border:0;background:#0c6e1e;color:#fff;font-size:20px;font-weight:700;cursor:pointer;margin-top:auto}
+</style>
+</body>
+</html>

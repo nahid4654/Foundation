@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>সেটিংস</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import { onUser, logout, go, auth, applyTheme, icon, markup, headerHTML, bottomNavHTML, $, el, toast, banglaError } from "./connector.js";
+applyTheme();
+$("#app").innerHTML = headerHTML("সেটিংস") + `<div class="body" id="page"></div>${bottomNavHTML("set")}`;
+
+onUser((user) => {
+  if (!user) return go("welcome.html");
+  const name = user.displayName || user.email || "ব্যবহারকারী";
+  const initial = (name || "?").trim().charAt(0).toUpperCase();
+  $("#page").replaceChildren(
+    el("div", { class: "card center", style: "padding:22px" },
+      el("div", { style: "width:84px;height:84px;margin:0 auto;border-radius:50%;background:#2E7D32;color:#fff;display:grid;place-items:center;font-size:34px;font-weight:700" }, initial),
+      el("h1", { style: "font-size:20px;color:var(--g);margin:12px 0 2px" }, name),
+      el("div", { class: "muted" }, user.email || "")),
+    el("div", { class: "card" },
+      el("div", { class: "info", style: "cursor:pointer", onclick: () => go("index.html") },
+        markup(`<span class="ic">${icon("home", 20)}</span>`), "আমার ফাউন্ডেশনসমূহ"),
+      el("div", { class: "info", style: "cursor:pointer", onclick: () => go("messages.html") },
+        markup(`<span class="ic">${icon("bell", 20)}</span>`), "বার্তা ও বিজ্ঞপ্তি")),
+    el("button", { class: "btn light", onclick: async () => {
+      try { await logout(); go("welcome.html"); } catch (e) { toast(banglaError(e)); }
+    } }, markup(icon("logout", 18)), " লগআউট"),
+  );
+});
+</script>
+</body>
+</html>

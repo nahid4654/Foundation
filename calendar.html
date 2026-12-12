@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ক্যালেন্ডার</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import {
+  onUser, watchMemberships, getMember, listDocs, go, uid, fmtDate, applyTheme, icon, markup, headerHTML,
+  bottomNavHTML, $, el, banglaError, toast, STATUS_LABELS,
+} from "./connector.js";
+applyTheme();
+$("#app").innerHTML = headerHTML("আসন্ন মিটিং") + `<div class="body" id="list"><p class="muted center">লোড হচ্ছে…</p></div>${bottomNavHTML("cal")}`;
+
+onUser((user) => {
+  if (!user) return go("welcome.html");
+  watchMemberships(async (memberships) => {
+    const meetings = [];
+    for (const m of memberships) {
+      const mem = await getMember(m.fid, user.uid);
+      if (!mem || mem.status !== "active") continue;   // meetings open only after activation
+      const rows = await listDocs(["foundations", m.fid, "meetings"]);
+      for (const r of rows) meetings.push({ ...r, fid: m.fid, foundationName: m.foundationName || m.fid });
+    }
+    const now = Date.now();
+    const upcoming = meetings.filter((x) => x.date?.toMillis && x.date.toMillis() >= now)
+      .sort((a, b) => a.date.toMillis() - b.date.toMillis());
+    const box = $("#list");
+    if (!upcoming.length) {
+      box.replaceChildren(el("div", { class: "card center" }, el("p", { class: "muted" }, "কোনো আসন্ন মিটিং নেই।")));
+      return;
+    }
+    box.replaceChildren(...upcoming.map((m) => el("div", { class: "fcard" },
+      el("div", { class: "logo", style: "width:56px;height:56px" }, markup(icon("cal", 26))),
+      el("div", { class: "meta" },
+        el("div", { class: "name" }, m.title || ""),
+        el("div", { class: "ln" }, fmtDate(m.date)),
+        el("div", { class: "ln" }, `${m.location || "স্থান উল্লেখ নেই"}${m.onlineLink ? " • অনলাইন" : ""}`),
+        el("div", { class: "ln" }, m.foundationName)))));
+  });
+});
+</script>
+</body>
+</html>

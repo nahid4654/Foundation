@@ -7,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection, getDocs, query, where,
-  onSnapshot, orderBy, limit, runTransaction, serverTimestamp, writeBatch, arrayUnion, Timestamp,
+  onSnapshot, orderBy, limit, runTransaction, serverTimestamp, writeBatch, arrayUnion, increment, Timestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { getStorage, ref as storageRef, uploadBytes } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
@@ -212,7 +212,7 @@ export async function createFoundation({ name, address = "", description = "", c
     tx.set(idxRef, { createdBy: u });
     tx.set(doc(db, "foundations", id), {
       name: name.trim(), address: address.trim(), description: description.trim(),
-      createdBy: u, status: "active", createdAt: serverTimestamp(),
+      createdBy: u, status: "active", createdAt: serverTimestamp(), memberCount: 1,
     });
     tx.set(doc(db, "foundations", id, "members", u), {
       role: "president", status: "active", fullName: auth.currentUser.displayName || "",
@@ -306,6 +306,7 @@ export async function removeMember(fid, u) {
   const batch = writeBatch(db);
   batch.update(memberRef(fid, u), { status: "removed", permissions: {}, removedAt: serverTimestamp() });
   batch.delete(doc(db, "users", u, "memberships", fid));
+  batch.update(doc(db, "foundations", fid), { memberCount: increment(-1) });
   await batch.commit();
   await writeAudit(fid, "member.remove", { targetUid: u, after: { status: "removed" } });
 }
@@ -353,7 +354,16 @@ export async function applyToFoundation(fid, f) {
   const u = uid();
   if (!u) throw new Error("প্রথমে লগইন করুন।");
   if (!f.fullName.trim() || !f.mobile.trim()) throw new Error("পূর্ণ নাম ও মোবাইল নম্বর লিখুন।");
+  let photoPath = "";
+  if (f.photo) {
+    if (!f.photo.type.startsWith("image/")) throw new Error("প্রোফাইল ছবি হিসেবে শুধু ছবি দিন।");
+    if (f.photo.size > 5 * 1024 * 1024) throw new Error("প্রোফাইল ছবির আকার ৫ MB-এর বেশি হতে পারবে না।");
+    const safe = f.photo.name.replace(/[^A-Za-z0-9._-]/g, "_");
+    photoPath = `foundations/${fid}/applications/${u}/profile-${Date.now()}-${safe}`;
+    await uploadBytes(storageRef(storage, photoPath), f.photo, { contentType: f.photo.type });
+  }
   await setDoc(doc(db, "foundations", fid, "applications", u), {
+    photoPath,
     fullName: f.fullName.trim(), mobile: f.mobile.trim(), email: (f.email || "").trim(),
     address: (f.address || "").trim(), facebookLink: (f.facebookLink || "").trim(),
     messengerLink: (f.messengerLink || "").trim(), referrer: (f.referrer || "").trim(),
@@ -382,6 +392,7 @@ export async function approveApplication(fid, foundationName, app) {
   batch.update(doc(db, "foundations", fid, "applications", u), {
     status: "approved", decidedBy: uid(), decidedAt: serverTimestamp(),
   });
+  batch.update(doc(db, "foundations", fid), { memberCount: increment(1) });
   await batch.commit();
   await writeAudit(fid, "application.approve", { targetUid: u });
 }
@@ -712,3 +723,213 @@ export async function enablePush() {
   const token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
   await setDoc(doc(db, "users", uid()), { fcmTokens: arrayUnion(token) }, { merge: true });
 }
+
+
+// ================= Screen design (shared look for all app screens) =================
+export const LOGO_SVG = `<svg viewBox="0 0 120 120" aria-hidden="true">
+  <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E7D32"/><stop offset="1" stop-color="#1B5E20"/></linearGradient></defs>
+  <circle cx="60" cy="60" r="58" fill="#fff"/>
+  <circle cx="60" cy="60" r="52" fill="none" stroke="#2E7D32" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+  <g fill="url(#lg1)">
+    <circle cx="36" cy="42" r="8"/><path d="M26 74 Q26 52 36 52 Q46 52 46 74 Z"/>
+    <circle cx="60" cy="34" r="9"/><path d="M48 70 Q48 46 60 46 Q72 46 72 70 Z"/>
+    <circle cx="84" cy="42" r="8"/><path d="M74 74 Q74 52 84 52 Q94 52 94 74 Z"/>
+  </g>
+  <path d="M18 80 Q60 112 102 80" stroke="#43A047" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M30 86 Q44 96 60 90 Q76 96 90 86" stroke="#66BB6A" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M14 92 Q22 84 30 92 Q22 98 14 92Z" fill="#81C784"/><path d="M106 92 Q98 84 90 92 Q98 98 106 92Z" fill="#81C784"/>
+</svg>`;
+
+export const HERO_SVG = `<svg viewBox="0 0 320 230" aria-hidden="true">
+  <defs>
+    <radialGradient id="hg" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#E8F5E9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="160" cy="110" rx="150" ry="110" fill="url(#hg)"/>
+  <g fill="#A5D6A7" opacity=".45"><circle cx="70" cy="60" r="2.5"/><circle cx="90" cy="48" r="2.5"/><circle cx="112" cy="58" r="2.5"/><circle cx="210" cy="50" r="2.5"/><circle cx="236" cy="66" r="2.5"/><circle cx="256" cy="46" r="2.5"/><circle cx="60" cy="92" r="2.5"/><circle cx="264" cy="96" r="2.5"/></g>
+  <g>
+    <circle cx="82" cy="78" r="14" fill="#2E7D32"/><path d="M62 128 Q62 96 82 96 Q102 96 102 128 Z" fill="#2E7D32"/>
+    <circle cx="122" cy="62" r="16" fill="#1B5E20"/><path d="M100 124 Q100 84 122 84 Q144 84 144 124 Z" fill="#1B5E20"/>
+    <circle cx="198" cy="62" r="16" fill="#43A047"/><path d="M176 124 Q176 84 198 84 Q220 84 220 124 Z" fill="#43A047"/>
+    <circle cx="238" cy="78" r="14" fill="#2E7D32"/><path d="M218 128 Q218 96 238 96 Q258 96 258 128 Z" fill="#2E7D32"/>
+    <circle cx="160" cy="88" r="18" fill="#66BB6A"/><path d="M134 148 Q134 102 160 102 Q186 102 186 148 Z" fill="#66BB6A"/>
+  </g>
+  <path d="M30 150 Q60 128 104 142 Q120 150 130 158 Q96 178 60 168 Q40 162 30 150Z" fill="#F4A261"/>
+  <path d="M290 150 Q260 128 216 142 Q200 150 190 158 Q224 178 260 168 Q280 162 290 150Z" fill="#F4A261"/>
+  <path d="M96 172 Q130 150 160 168 Q190 150 224 172 Q196 196 160 200 Q124 196 96 172Z" fill="#43A047"/>
+  <path d="M108 180 Q160 160 212 180" stroke="#2E7D32" stroke-width="3" fill="none"/>
+  <path d="M0 214 Q40 196 80 210 T160 208 T240 206 T320 200 L320 230 L0 230Z" fill="#C8E6C9"/>
+  <path d="M0 226 Q60 206 120 222 T240 220 T320 218 L320 230 L0 230Z" fill="#A5D6A7"/>
+  <g fill="#2E7D32" opacity=".85"><circle cx="22" cy="200" r="7"/><rect x="20" y="200" width="4" height="14" fill="#5D4037"/><circle cx="300" cy="198" r="8"/><rect x="298" y="198" width="4" height="16" fill="#5D4037"/></g>
+</svg>`;
+
+export const WAVE_TOP = `<svg class="wave" viewBox="0 0 420 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 Q210 70 420 0 L420 60 L0 60Z" fill="#fff"/></svg>`;
+
+const ICON_PATHS = {
+  back: '<path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  bell: '<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z M10 20a2 2 0 004 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  plus: '<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  search: '<circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  qr: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="8" y="8" width="8" height="8" rx="1" stroke="currentColor" stroke-width="2" fill="none"/>',
+  building: '<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 7l9 6 9-6" stroke="currentColor" stroke-width="2" fill="none"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2" fill="none"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/>',
+  user: '<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" stroke="currentColor" stroke-width="2" fill="none"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 006 6L16 14l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/>',
+  cal: '<rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M4 10h16M9 3v4M15 3v4" stroke="currentColor" stroke-width="2"/>',
+  people: '<circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2.5 20c.6-3.5 3-5.5 6.5-5.5s5.9 2 6.5 5.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17" cy="9" r="2.8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 14.5c3 0 4.8 1.8 5.3 4.5" stroke="currentColor" stroke-width="2" fill="none"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',
+  userplus: '<circle cx="10" cy="8" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 20c.6-3.5 3-5.5 7-5.5s6.4 2 7 5.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="2"/>',
+  check: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  fb: '<circle cx="12" cy="12" r="9" fill="#1877F2"/><path d="M13.2 20v-6.4h2.1l.3-2.5h-2.4V9.6c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.4v2.5h2.1V20z" fill="#fff"/>',
+  msg: '<path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.7-1.2A9 9 0 1012 3z" fill="#0084FF"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="2" fill="none"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
+  send: '<path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  arrowL: '<path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  logout: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  gear: '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2"/>',
+  scan: '<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 12h16" stroke="currentColor" stroke-width="2"/>',
+};
+
+export function icon(name, size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICON_PATHS[name] || ""}</svg>`;
+}
+
+export function applyTheme() {
+  if (document.getElementById("theme-style")) return;
+  const meta = document.querySelector('meta[name="theme-color"]') || Object.assign(document.createElement("meta"), { name: "theme-color" });
+  meta.content = "#1B5E20";
+  document.head.append(meta);
+  document.head.append(el("style", { id: "theme-style" }, `
+    :root{--g:#1B5E20;--g2:#2E7D32;--g3:#43A047;--soft:#EEF7EE;--line:#D5E7D5;--muted:#6b7a6b;--text:#1d1d1d}
+    *{box-sizing:border-box}
+    html,body{margin:0;font-family:"Noto Sans Bengali",system-ui,sans-serif;color:var(--text);background:#fff;-webkit-tap-highlight-color:transparent}
+    button,input,textarea{font:inherit}
+    @media(min-width:600px){body{background:#e6eee6;padding:24px 0}.phone{border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}}
+    .phone{max-width:420px;margin:0 auto;min-height:100vh;position:relative;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+    @media(min-width:600px){.phone{min-height:860px}}
+    .hdr{background:linear-gradient(160deg,#0f5a1c,#1f8a2e);color:#fff;padding:14px 14px 58px;position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:116px}
+    .hdr h2{margin:0;font-size:18px;font-weight:700;flex:1;text-align:center}
+    .hdr .ib{background:none;border:0;color:#fff;width:42px;height:42px;display:grid;place-items:center;padding:0;margin:0;cursor:pointer;border-radius:50%;position:relative}
+    .hdr .ib:hover{background:rgba(255,255,255,.14)}
+    .badge{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#ff8a00;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px}
+    .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px;display:block}
+    .body{padding:0 18px 112px;position:relative;z-index:1;margin-top:-36px;flex:1}
+    .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,80,20,.06)}
+    .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;font-size:17px;font-weight:700;padding:14px;border-radius:16px;border:1.5px solid var(--g);background:var(--g);color:#fff;cursor:pointer;margin-top:12px;text-decoration:none;text-align:center}
+    .btn.outline{background:#fff;color:var(--g)}
+    .btn.light{background:#f3f5f3;color:#333;border-color:#e3e8e3;font-weight:600;font-size:16px}
+    .btn:disabled{opacity:.55;cursor:default}
+    .btn.small{width:auto;padding:8px 12px;font-size:14px;margin:0;border-radius:12px}
+    .field{position:relative;margin-top:12px}
+    .field>.ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--g);display:grid;pointer-events:none}
+    .field input,.field textarea{width:100%;font-size:16px;padding:14px 14px 14px 46px;border:1.5px solid #cdd9cd;border-radius:14px;background:#fff;outline:none;color:var(--text)}
+    .field textarea{min-height:110px;padding-top:14px;resize:vertical}
+    .field input:focus,.field textarea:focus{border-color:var(--g3);box-shadow:0 0 0 3px rgba(67,160,71,.15)}
+    .field .eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;margin:0;width:auto;color:#7a8a7a;cursor:pointer}
+    .field .opt{font-size:12px;color:var(--muted);position:absolute;right:14px;top:17px;pointer-events:none}
+    .link{color:var(--g);font-weight:600;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font-size:15px}
+    .center{text-align:center}
+    .right{text-align:right}
+    .divider{display:flex;align-items:center;gap:12px;color:#777;font-size:14px;margin:18px 0 4px}
+    .divider::before,.divider::after{content:"";flex:1;height:1px;background:#dcdcdc}
+    .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#e3f4e3;color:#1e7a1e;white-space:nowrap}
+    .pill.warn{background:#fff3c4;color:#7a5f00}
+    .pill.bad{background:#fde3e3;color:#b71c1c}
+    .pill.gray{background:#eceff1;color:#455a64}
+    .logo{width:64px;height:64px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none}
+    .logo svg{width:100%;height:100%}
+    .muted{color:var(--muted);font-size:14px;line-height:1.6}
+    .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+    .tile{background:var(--soft);border:0;border-radius:16px;padding:18px 8px;color:var(--g);font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;text-align:center;line-height:1.4;text-decoration:none}
+    .tile .tic{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--g)}
+    .fcard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;background:#fff}
+    .fcard .meta{flex:1;min-width:0}
+    .fcard .name{font-weight:700;color:var(--text);font-size:16px;margin-bottom:2px}
+    .fcard .ln{font-size:14px;color:var(--muted);line-height:1.6}
+    .fcard .go{margin-top:10px;display:flex;justify-content:flex-end}
+    .info{display:flex;gap:12px;align-items:center;padding:12px 0;font-size:16px;border-bottom:1px solid #eef3ee}
+    .info:last-child{border-bottom:0}
+    .info .ic{color:var(--g);display:grid;flex:none}
+    .okbox{display:flex;gap:10px;align-items:flex-start;background:#e6f4e6;border-radius:14px;padding:14px;margin-top:14px;font-size:15px;line-height:1.6}
+    .okbox .ic{color:var(--g);flex:none;margin-top:2px}
+    .notice{background:#fff8e1;border:1px solid #f0d98a;border-radius:14px;padding:12px;font-size:15px;line-height:1.6;margin-top:12px}
+    .notice.bad{background:#fdecea;border-color:#f5b5ad}
+    .bottom{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:flex-end;padding:8px 14px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+    .bottom .nb{background:none;border:0;padding:4px 6px;margin:0;width:auto;color:#6b7a6b;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;text-decoration:none}
+    .nico{width:26px;height:26px;object-fit:contain;display:block}
+    .bottom .nb.on{color:var(--g);font-weight:700}
+    .bottom .plus{width:56px;height:56px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;margin-top:-28px;box-shadow:0 8px 18px rgba(27,94,32,.35);text-decoration:none;border:0;cursor:pointer;padding:0}
+    .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+    .sheet{background:#fff;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:18px 18px 26px;max-height:80vh;overflow:auto}
+    .sheet h3{margin:0 0 12px;color:var(--g);font-size:17px}
+    .sheet .row{padding:12px 0;border-bottom:1px solid #eef3ee;font-size:15px}
+    .sheet .row:last-child{border-bottom:0}
+    .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90%;z-index:40;font-size:15px;pointer-events:none}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .hidden{display:none!important}
+    .corner{position:absolute;top:0;left:0;width:230px;height:190px;pointer-events:none;z-index:0}
+    .trees{position:absolute;left:0;right:0;bottom:0;width:100%;pointer-events:none;z-index:0}
+    .ringed{position:absolute;inset:0;pointer-events:none}
+    .scan{width:100%;border-radius:16px;margin-top:10px;background:#000}
+    .hero{display:flex;justify-content:center;margin:18px 0 4px}
+    .hero svg{width:100%;max-width:300px;height:auto}
+  `));
+}
+
+// Bottom-sheet with a title and content nodes. Returns a close function.
+export function bottomNavHTML(active) {
+  const item = (key, href, img, label) => `<a class="nb${active === key ? " on" : ""}" href="${href}"><img class="nico" src="${img}" alt="">${label}</a>`;
+  return `<nav class="bottom">
+    ${item("home", "index.html", "asset-nav-home.png", "হোম")}
+    ${item("cal", "calendar.html", "asset-nav-cal.png", "ক্যালেন্ডার")}
+    <a class="plus" href="create.html" aria-label="নতুন ফাউন্ডেশন">${icon("plus", 26)}</a>
+    ${item("msg", "messages.html", "asset-nav-mail.png", "বার্তা")}
+    ${item("set", "settings.html", "asset-nav-gear.png", "সেটিংস")}
+  </nav>`;
+}
+
+// Turn an HTML string (icons, logo) into a DOM node.
+export function markup(html) {
+  const w = document.createElement("span");
+  w.innerHTML = html;
+  return w;
+}
+export function logoEl() {
+  const d = document.createElement("div");
+  d.className = "logo";
+  d.innerHTML = LOGO_SVG;
+  return d;
+}
+
+export function openSheet(title, nodes = [], { onClose = null } = {}) {
+  applyTheme();
+  const close = () => { bg.remove(); if (onClose) onClose(); };
+  const bg = el("div", { class: "sheet-bg", onclick: (e) => { if (e.target === bg) close(); } },
+    el("div", { class: "sheet" }, el("h3", {}, title), ...nodes));
+  document.body.append(bg);
+  return close;
+}
+
+// Header with wave bottom. back: optional click handler for the back arrow.
+export function headerHTML(title, { back = null, right = "" } = {}) {
+  return `<header class="hdr">
+    ${back ? `<button class="ib" id="hdr-back" aria-label="পিছনে">${icon("back", 22)}</button>` : `<span style="width:42px"></span>`}
+    <h2>${title}</h2>
+    ${right || `<span style="width:42px"></span>`}
+    ${WAVE_TOP.replace('class="wave"', 'class="wave"')}
+  </header>`;
+}
+
+// Green swoosh in the top-left corner (as in the design) and the tree band at the bottom.
+export const CORNER_SVG = `<svg class="corner" viewBox="0 0 260 220" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 0H260Q150 30 0 120Z" fill="#1f8a2e"/>
+  <path d="M0 0H170Q90 30 0 96Z" fill="#43A047" opacity=".75"/>
+  <path d="M0 40Q90 110 0 210Z" fill="#c8e6c9" opacity=".8"/>
+</svg>`;

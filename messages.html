@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>বার্তা</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import {
+  onUser, watchNotifications, markRead, go, fmtDate, applyTheme, icon, markup, headerHTML, bottomNavHTML, $, el, toast, banglaError,
+} from "./connector.js";
+applyTheme();
+$("#app").innerHTML = headerHTML("বার্তা") + `<div class="body"><div class="row" style="border:0;padding:0 0 8px;justify-content:flex-end"><button class="btn small outline" id="all" style="margin:0">সব পড়া হয়েছে</button></div><div id="list"></div></div>${bottomNavHTML("msg")}`;
+
+let items = [];
+onUser((user) => {
+  if (!user) return go("welcome.html");
+  watchNotifications((list) => { items = list; render(); });
+});
+
+function render() {
+  const box = $("#list");
+  if (!items.length) {
+    box.replaceChildren(el("div", { class: "card center" }, el("p", { class: "muted" }, "এখনো কোনো বার্তা নেই।")));
+    return;
+  }
+  box.replaceChildren(...items.slice(0, 60).map((n) => el("div", { class: "fcard", style: n.read ? "" : "background:#f3faf3" },
+    el("div", { class: "logo", style: "width:44px;height:44px" }, markup(icon("bell", 20))),
+    el("div", { class: "meta" },
+      el("div", { class: "name", style: n.read ? "font-weight:600" : "" }, n.title || ""),
+      el("div", { class: "ln" }, n.body || ""),
+      el("div", { class: "ln" }, fmtDate(n.createdAt))),
+    n.read ? el("span") : el("span", { class: "pill" }, "নতুন"))));
+}
+
+$("#all").addEventListener("click", async () => {
+  try {
+    for (const n of items.filter((x) => !x.read)) await markRead(n.id);
+    toast("সব বার্তা পড়া হিসেবে চিহ্নিত হয়েছে।");
+  } catch (e) { toast(banglaError(e)); }
+});
+</script>
+</body>
+</html>

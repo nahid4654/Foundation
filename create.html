@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>নতুন ফাউন্ডেশন তৈরি</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import { onUser, createFoundation, go, $, toast, banglaError, applyTheme, icon, headerHTML, ID_PATTERN } from "./connector.js";
+applyTheme();
+
+onUser((user) => {
+  if (!user) return go("welcome.html");
+  $("#app").innerHTML = headerHTML("নতুন ফাউন্ডেশন তৈরি", { back: true }) + `
+    <div class="body">
+      <form id="form" novalidate>
+        <div class="field"><span class="ic">${icon("building", 20)}</span>
+          <input id="f-name" placeholder="ফাউন্ডেশনের নাম" required></div>
+        <div class="field"><span class="ic">${icon("pin", 20)}</span>
+          <input id="f-address" placeholder="ঠিকানা"></div>
+        <div class="field"><span class="ic" style="top:22px;transform:none">${icon("pen", 20)}</span>
+          <textarea id="f-desc" placeholder="সংক্ষিপ্ত পরিচিতি"></textarea></div>
+        <div class="field"><span class="ic">${icon("qr", 20)}</span>
+          <input id="f-id" placeholder="ফাউন্ডেশন ID (FND-204851)" autocapitalize="characters"><span class="opt">ঐচ্ছিক</span></div>
+        <p class="muted" style="margin:6px 2px 0">ID খালি রাখলে সিস্টেম নিজে ID তৈরি করবে।</p>
+        <button class="btn" id="submit" type="submit" style="margin-top:14px">ফাউন্ডেশন তৈরি করুন</button>
+      </form>
+    </div>`;
+  $("#hdr-back").addEventListener("click", () => go("index.html"));
+  $("#form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const name = $("#f-name").value.trim();
+    if (!name) return toast("ফাউন্ডেশনের নাম লিখুন।");
+    const chosen = $("#f-id").value.trim().toUpperCase();
+    if (chosen && !ID_PATTERN.test(chosen)) return toast("ID হবে FND-204851 এর মতো।");
+    const btn = $("#submit"); btn.disabled = true;
+    try {
+      const id = await createFoundation({
+        name, address: $("#f-address").value, description: $("#f-desc").value, chosenId: chosen,
+      });
+      go("main.html", { fid: id });
+    } catch (err) { toast(banglaError(err)); btn.disabled = false; }
+  });
+});
+</script>
+</body>
+</html>

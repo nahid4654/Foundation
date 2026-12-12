@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ফাউন্ডেশন ম্যানেজমেন্ট</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import { onUser, applyTheme, go, $, icon, CORNER_SVG } from "./connector.js";
+applyTheme();
+onUser((user) => { if (user) go("index.html"); });
+
+$("#app").innerHTML = `
+  ${CORNER_SVG}
+  <div class="wel">
+    <img class="wel-logo" src="asset-logo.png" alt="লোগো">
+    <h1 class="wel-title">ফাউন্ডেশন ম্যানেজমেন্ট</h1>
+    <p class="wel-sub">সামাজিক কাজের পাশে,<br>সবার সাথে</p>
+    <img class="wel-hero" src="asset-hero.png" alt="">
+    <div class="wel-btns">
+      <button class="pill-btn" id="b-login">${icon("arrow", 26)} লগইন করুন</button>
+      <button class="pill-btn outline" id="b-signup">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+    </div>
+  </div>
+  <img class="trees" src="asset-trees.png" alt="">`;
+
+$("#b-login").addEventListener("click", () => go("login.html"));
+$("#b-signup").addEventListener("click", () => go("login.html", { mode: "signup" }));
+</script>
+<style>
+  .wel{position:relative;z-index:1;padding:70px 26px 0;text-align:center;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  .wel-logo{width:168px;height:auto;margin-top:8px}
+  .wel-title{font-size:30px;font-weight:700;color:#0c6e1e;margin:14px 0 6px;letter-spacing:.2px}
+  .wel-sub{font-size:19px;color:#1f8a2e;line-height:1.5;margin:0}
+  .wel-hero{width:300px;max-width:100%;margin:10px 0 0}
+  .wel-btns{width:100%;margin-top:6px;padding-bottom:250px}
+  .pill-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;border-radius:40px;border:2px solid #0c6e1e;background:#0c6e1e;color:#fff;font-size:20px;font-weight:700;cursor:pointer;margin:10px 0}
+  .pill-btn.outline{background:#fff;color:#0c6e1e;font-weight:600;font-size:18px}
+  .trees{height:auto}
+</style>
+</body>
+</html>

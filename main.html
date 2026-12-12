@@ -161,7 +161,7 @@
       $("#banner").classList.remove("hidden");
     }
     if (unsubMember) unsubMember();
-    unsubMember = watchMember(fid, user.uid, (m) => (m ? showMember(m, user.uid) : showGuest(user.uid)));
+    unsubMember = watchMember(fid, user.uid, (m) => (m && m.status !== "removed" ? showMember(m, user.uid) : go("foundation.html", { fid })));
   });
 
   // ---------- Not a member ----------

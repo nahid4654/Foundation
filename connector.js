@@ -517,16 +517,38 @@ export async function computeFunds(fid) {
   };
 }
 
-export async function createProject(fid, { name, goal = 0, description = "" }) {
+export async function createProject(fid, { name, goal = 0, description = "", location = "", beneficiaries = 0, startDate = "", endDate = "", progress = 0 }) {
   if (!String(name || "").trim()) throw new Error("প্রকল্পের নাম লিখুন।");
   const g = Number(goal) || 0;
   if (g < 0) throw new Error("লক্ষ্যমাত্রা ঋণাত্মক হতে পারে না।");
   const ref = await addDoc(collection(db, "foundations", fid, "projects"), {
-    name: name.trim(), goal: g, description: String(description).trim(),
+    ...projectFields({ name, goal: g, description, location, beneficiaries, startDate, endDate, progress }),
     status: "open", createdBy: uid(), createdAt: serverTimestamp(),
   });
-  await writeAudit(fid, "project.create", { after: { projectId: ref.id, name: name.trim(), goal: g } });
+  await writeAudit(fid, "project.create", { after: { projectId: ref.id, name: String(name).trim(), goal: g } });
   return ref.id;
+}
+
+// Only the fields the President sets. Progress is entered manually (0-100).
+function projectFields({ name, goal, description, location, beneficiaries, startDate, endDate, progress }) {
+  const pct = Math.min(100, Math.max(0, Math.round(Number(progress) || 0)));
+  const out = {
+    name: String(name || "").trim(),
+    goal: Number(goal) || 0,
+    description: String(description || "").trim(),
+    location: String(location || "").trim(),
+    beneficiaries: Math.max(0, Math.round(Number(beneficiaries) || 0)),
+    progress: pct,
+  };
+  if (startDate) out.startDate = Timestamp.fromDate(new Date(startDate));
+  if (endDate) out.endDate = Timestamp.fromDate(new Date(endDate));
+  return out;
+}
+
+export async function updateProject(fid, pid, values) {
+  if (!String(values.name || "").trim()) throw new Error("প্রকল্পের নাম লিখুন।");
+  await updateDoc(doc(db, "foundations", fid, "projects", pid), projectFields(values));
+  await writeAudit(fid, "project.update", { after: { projectId: pid, name: String(values.name).trim() } });
 }
 
 export async function closeProject(fid, pid) {
@@ -783,6 +805,7 @@ const ICON_PATHS = {
   people: '<circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2.5 20c.6-3.5 3-5.5 6.5-5.5s5.9 2 6.5 5.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17" cy="9" r="2.8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 14.5c3 0 4.8 1.8 5.3 4.5" stroke="currentColor" stroke-width="2" fill="none"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="9" cy="9" r="2" fill="currentColor"/><path d="M4 18l5-5 4 4 3-3 4 4" stroke="currentColor" stroke-width="2" fill="none"/>',
   userplus: '<circle cx="10" cy="8" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 20c.6-3.5 3-5.5 7-5.5s6.4 2 7 5.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M19 8v6M16 11h6" stroke="currentColor" stroke-width="2"/>',
+  folder: '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/>',
   check: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   fb: '<circle cx="12" cy="12" r="9" fill="#1877F2"/><path d="M13.2 20v-6.4h2.1l.3-2.5h-2.4V9.6c0-.7.2-1.2 1.2-1.2h1.3V6.2c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.2-3.2 3.3v1.8H8.4v2.5h2.1V20z" fill="#fff"/>',
   msg: '<path d="M12 3a9 9 0 00-7.8 13.5L3 21l4.7-1.2A9 9 0 1012 3z" fill="#0084FF"/>',
@@ -874,6 +897,17 @@ export function applyTheme() {
     .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90%;z-index:40;font-size:15px;pointer-events:none}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     .hidden{display:none!important}
+    .stage{position:relative;width:100%;aspect-ratio:1024/1536;container-type:inline-size;overflow:hidden;background:#fff}
+    .shot{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+    .hot{position:absolute;z-index:3;background:transparent;border:0;padding:0;margin:0;cursor:pointer;border-radius:30px}
+    .cov{position:absolute;z-index:2;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;line-height:1.35;color:#111;pointer-events:none;box-sizing:border-box;padding:0 2cqw}
+    .cov.live{pointer-events:auto;align-items:flex-start;justify-content:flex-start;text-align:left;overflow:auto}
+    .fld{position:absolute;z-index:3;border:0;background:#fff;outline:none;color:#222;box-sizing:border-box;padding:0 1.5cqw;border-radius:0;min-width:0}
+    .fld::placeholder{color:#7b7b7b}
+    textarea.fld{resize:none;padding-top:2cqw;font-family:inherit}
+    .debug .hot{outline:2px solid red;background:rgba(255,0,0,.15)}
+    .debug .fld{outline:2px dashed blue}
+
     .corner{position:absolute;top:0;left:0;width:230px;height:190px;pointer-events:none;z-index:0}
     .trees{position:absolute;left:0;right:0;bottom:0;width:100%;pointer-events:none;z-index:0}
     .ringed{position:absolute;inset:0;pointer-events:none}
@@ -887,11 +921,11 @@ export function applyTheme() {
 export function bottomNavHTML(active) {
   const item = (key, href, img, label) => `<a class="nb${active === key ? " on" : ""}" href="${href}"><img class="nico" src="${img}" alt="">${label}</a>`;
   return `<nav class="bottom">
-    ${item("home", "index.html", "asset-nav-home.png", "হোম")}
-    ${item("cal", "calendar.html", "asset-nav-cal.png", "ক্যালেন্ডার")}
+    ${item("home", "index.html", "images/asset-nav-home.png", "হোম")}
+    ${item("cal", "calendar.html", "images/asset-nav-cal.png", "ক্যালেন্ডার")}
     <a class="plus" href="create.html" aria-label="নতুন ফাউন্ডেশন">${icon("plus", 26)}</a>
-    ${item("msg", "messages.html", "asset-nav-mail.png", "বার্তা")}
-    ${item("set", "settings.html", "asset-nav-gear.png", "সেটিংস")}
+    ${item("msg", "messages.html", "images/asset-nav-mail.png", "বার্তা")}
+    <a class="nb${active === "set" ? " on" : ""}" href="settings.html">${icon("user", 22)}প্রোফাইল</a>
   </nav>`;
 }
 
@@ -933,3 +967,49 @@ export const CORNER_SVG = `<svg class="corner" viewBox="0 0 260 220" preserveAsp
   <path d="M0 0H170Q90 30 0 96Z" fill="#43A047" opacity=".75"/>
   <path d="M0 40Q90 110 0 210Z" fill="#c8e6c9" opacity=".8"/>
 </svg>`;
+
+// ================= Design-screen stage: the design image is the page; buttons and fields sit on top =================
+// Coordinates are in the design image's own pixels (1024 x 1536).
+// Design size in pixels. Most screens are 1024 x 1536; a page can change it with setDesignSize().
+let DW = 1024, DH = 1536;
+export function setDesignSize(w, h) { DW = w; DH = h; }
+const PCT_X = (x) => (x / DW * 100).toFixed(3) + "%";
+const PCT_Y = (y) => (y / DH * 100).toFixed(3) + "%";
+const POS = (x, y, w, h) => `left:${PCT_X(x)};top:${PCT_Y(y)};width:${(w / DW * 100).toFixed(3)}%;height:${(h / DH * 100).toFixed(3)}%`;
+export const TXT = (px) => (px / (DW / 100)).toFixed(3) + "cqw";   // font size relative to the design width
+
+export function stage(src, inner) {
+  return `<div class="stage" style="aspect-ratio:${DW}/${DH}"><img class="shot" src="${src}" alt="">${inner}</div>`;
+}
+// Invisible clickable area over a part of the design.
+export function hot(x, y, w, h, act, extra = "") {
+  return `<button type="button" class="hot" data-act="${act}" style="${POS(x, y, w, h)}" ${extra}></button>`;
+}
+// Covers part of the design with live text (used where the design shows sample text).
+export function cover(x, y, w, h, inner = "", style = "", pass = false) {
+  return `<div class="cov${pass ? " live" : ""}" style="${POS(x, y, w, h)};${style}">${inner}</div>`;
+}
+// White input placed over a design field; the placeholder matches the design text.
+export function field(x, y, w, h, { id = "", type = "text", ph = "", fs = 30, extra = "" } = {}) {
+  return `<input class="fld" id="${id}" type="${type}" placeholder="${ph}" style="${POS(x, y, w, h)};font-size:${TXT(fs)}" ${extra}>`;
+}
+export function bindActs(root, acts) {
+  root.querySelectorAll("[data-act]").forEach((b) => {
+    const f = acts[b.dataset.act];
+    if (f) b.addEventListener("click", f);
+  });
+}
+export const escHTML = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Dashboard totals (public) and reviewer-only counts. Written by Cloud Functions.
+export async function getSummary(fid) {
+  const pub = await getDoc(doc(db, "foundations", fid, "public", "summary"));
+  let adm = null;
+  try {
+    const a = await getDoc(doc(db, "foundations", fid, "admin", "summary"));
+    adm = a.exists() ? a.data() : null;
+  } catch (e) { adm = null; }   // members without review rights are denied here, which is intended
+  return { pub: pub.exists() ? pub.data() : null, adm };
+}
+
+export const refreshSummary = (fid) => callFn("refreshSummary", { fid });

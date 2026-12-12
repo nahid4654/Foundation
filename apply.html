@@ -10,12 +10,35 @@
 <body>
 <div class="phone" id="app"></div>
 <script type="module">
-import { onUser, getFoundation, getMember, getApplication, applyToFoundation, go, param, $, toast, banglaError, applyTheme, icon, headerHTML } from "./connector.js";
+import { onUser, getFoundation, getMember, getApplication, applyToFoundation, go, param, $, toast, banglaError, applyTheme,
+  stage, hot, cover, field, bindActs, TXT } from "./connector.js";
 applyTheme();
 
 const fid = param("fid");
 if (!fid) go("index.html");
 const PHONE = /^[0-9+\-\s]{8,16}$/;
+
+// Design screen 5: every field in the image is a real input placed on it.
+// The image has no submit button, so a green "রিকোয়েস্ট পাঠান" button is placed at the bottom.
+$("#app").innerHTML = stage("images/screen-apply.jpg",
+  hot(50, 40, 90, 85, "back") +
+  field(200, 192, 770, 78, { id: "a-name", ph: "পূর্ণ নাম", fs: 32 }) +
+  field(200, 320, 770, 78, { id: "a-mobile", type: "tel", ph: "মোবাইল নম্বর", fs: 32 }) +
+  field(200, 450, 770, 78, { id: "a-email", type: "email", ph: "ইমেইল ঠিকানা", fs: 32 }) +
+  field(200, 585, 770, 78, { id: "a-address", ph: "বর্তমান ঠিকানা", fs: 32 }) +
+  field(200, 722, 770, 78, { id: "a-fb", ph: "Facebook Profile Link (ঐচ্ছিক)", fs: 30 }) +
+  field(200, 858, 770, 78, { id: "a-msg", ph: "Messenger Link (ঐচ্ছিক)", fs: 30 }) +
+  `<input type="file" id="a-photo" accept="image/*" class="fld" style="left:${(180/10.24).toFixed(3)}%;top:${(980/15.36).toFixed(3)}%;width:${(800/10.24).toFixed(3)}%;height:${(108/15.36).toFixed(3)}%;opacity:0;cursor:pointer;z-index:4">` +
+  `<div id="pname-cover"></div>` +
+  field(200, 1125, 770, 78, { id: "a-ref", ph: "কে রেফার করেছেন তার নাম (ঐচ্ছিক)", fs: 30 }) +
+  `<textarea id="a-intro" class="fld" placeholder="নিজের সম্পর্কে লিখুন... (ঐচ্ছিক)" style="left:${(150/10.24).toFixed(3)}%;top:${(1255/15.36).toFixed(3)}%;width:${(800/10.24).toFixed(3)}%;height:${(150/15.36).toFixed(3)}%;font-size:${TXT(30)}"></textarea>` +
+  cover(170, 1440, 685, 68, `${""}<span>রিকোয়েস্ট পাঠান</span>`, `background:#0c6e1e;color:#fff;font-size:${TXT(34)};font-weight:700;border-radius:60px`) +
+  hot(170, 1440, 685, 68, "submit"));
+
+$("#a-photo").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  $("#pname-cover").innerHTML = f ? `<div class="cov live" style="left:${(200/10.24).toFixed(3)}%;top:${(990/15.36).toFixed(3)}%;width:${(620/10.24).toFixed(3)}%;height:${(78/15.36).toFixed(3)}%;background:#fff;font-size:${TXT(30)};justify-content:flex-start;text-align:left;pointer-events:none;color:#222;z-index:3">${f.name.replace(/[<>&]/g, "")}</div>` : "";
+});
 
 onUser(async (user) => {
   if (!user) return go("welcome.html");
@@ -26,48 +49,19 @@ onUser(async (user) => {
     if (member && member.status !== "removed") return go("main.html", { fid });
     const app = await getApplication(fid, user.uid);
     if (app && app.status === "pending") return go("foundation.html", { fid });
-    render(f.name || fid);
   } catch (e) { toast(banglaError(e)); }
 });
 
-const row = (ic, inner) => `<div class="frow"><div class="fic">${ic}</div><div class="fin">${inner}</div></div>`;
-
-function render() {
-  $("#app").innerHTML = headerHTML("সদস্য হওয়ার আবেদন", { back: true }) + `
-    <div class="body">
-      <form id="form" novalidate>
-        ${row(icon("user", 34), `<input id="a-name" placeholder="পূর্ণ নাম" autocomplete="name" required>`)}
-        ${row(icon("phone", 34), `<input id="a-mobile" type="tel" placeholder="মোবাইল নম্বর" autocomplete="tel" required>`)}
-        ${row(icon("mail", 34), `<input id="a-email" type="email" placeholder="ইমেইল ঠিকানা" autocomplete="email">`)}
-        ${row(icon("home", 34), `<input id="a-address" placeholder="বর্তমান ঠিকানা" autocomplete="street-address">`)}
-        ${row(`<img src="asset-ic-fb.png" alt="" class="soc">`, `<input id="a-fb" placeholder="Facebook Profile Link (ঐচ্ছিক)">`)}
-        ${row(`<img src="asset-ic-msg.png" alt="" class="soc">`, `<input id="a-msg" placeholder="Messenger Link (ঐচ্ছিক)">`)}
-        <div class="frow"><div class="fic">${icon("camera", 34)}</div>
-          <div class="fin photo"><label class="pbox" id="pbox"><span id="pname">প্রোফাইল ছবি (ঐচ্ছিক)</span>
-            <input id="a-photo" type="file" accept="image/*" hidden></label>
-            <button type="button" class="pbtn" id="pbtn" aria-label="ছবি বেছে নিন">${icon("image", 30)}</button></div></div>
-        ${row(icon("userplus", 34), `<input id="a-ref" placeholder="কে রেফার করেছেন তার নাম (ঐচ্ছিক)">`)}
-        <div class="frow top"><div class="fic">${icon("pen", 34)}</div>
-          <div class="fin"><textarea id="a-intro" placeholder="নিজের সম্পর্কে লিখুন... (ঐচ্ছিক)"></textarea></div></div>
-        <button class="pill-btn" id="submit" type="submit">${icon("send", 22)} রিকোয়েস্ট পাঠান</button>
-      </form>
-    </div>`;
-  $("#hdr-back").addEventListener("click", () => go("foundation.html", { fid }));
-
-  $("#pbtn").addEventListener("click", () => $("#a-photo").click());
-  $("#a-photo").addEventListener("change", (e) => {
-    const f = e.target.files[0];
-    $("#pname").textContent = f ? f.name : "প্রোফাইল ছবি (ঐচ্ছিক)";
-  });
-
-  $("#form").addEventListener("submit", async (e) => {
-    e.preventDefault();
+bindActs($("#app"), {
+  back: () => go("foundation.html", { fid }),
+  submit: async () => {
     const name = $("#a-name").value.trim(), mobile = $("#a-mobile").value.trim();
     if (!name) return toast("পূর্ণ নাম লিখুন।");
     if (!PHONE.test(mobile)) return toast("সঠিক মোবাইল নম্বর লিখুন।");
     const email = $("#a-email").value.trim();
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return toast("ইমেইল ঠিকানা ঠিক নেই।");
-    const btn = $("#submit"); btn.disabled = true;
+    const btn = document.querySelector(".hot[data-act='submit']");
+    if (btn) btn.style.pointerEvents = "none";
     try {
       await applyToFoundation(fid, {
         fullName: name, mobile, email,
@@ -81,30 +75,10 @@ function render() {
       go("submitted.html", { fid });
     } catch (err) {
       toast(banglaError(err));
-      btn.disabled = false;
+      if (btn) btn.style.pointerEvents = "";
     }
-  });
-}
+  },
+});
 </script>
-<style>
-  .hdr{background:linear-gradient(160deg,#0a5c1a,#1f8a2e);color:#fff;padding:16px 16px 40px;position:relative;display:flex;align-items:center;gap:8px;min-height:100px}
-  .hdr h2{margin:0;font-size:22px;font-weight:700;flex:1;text-align:center}
-  .hdr .ib{background:none;border:0;color:#fff;padding:6px;margin:0;width:auto;cursor:pointer}
-  .hdr .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:36px;display:block}
-  .body{padding:20px 18px 40px}
-  .frow{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .frow.top{align-items:flex-start}
-  .fic{width:44px;flex:none;display:grid;place-items:center;color:#0c6e1e}
-  .soc{width:40px;height:40px;object-fit:contain}
-  .fin{flex:1;min-width:0}
-  .fin input,.fin textarea{width:100%;height:58px;border:1.5px solid #c9d6c9;border-radius:16px;padding:0 18px;font-size:18px;outline:none;background:#fff;color:#111}
-  .fin textarea{height:130px;padding:14px 18px;resize:vertical}
-  .fin input:focus,.fin textarea:focus{border-color:#43A047}
-  .photo{display:flex;gap:10px;align-items:center}
-  .pbox{flex:1;height:58px;border:1.5px solid #c9d6c9;border-radius:16px;padding:0 18px;display:flex;align-items:center;font-size:18px;color:#666;background:#fff;cursor:pointer;margin:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .pbtn{width:58px;height:58px;border-radius:16px;border:0;background:#dcf3dc;color:#0c6e1e;display:grid;place-items:center;padding:0;margin:0;cursor:pointer;flex:none}
-  .pill-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:62px;border-radius:18px;border:0;background:#0c6e1e;color:#fff;font-size:20px;font-weight:700;cursor:pointer;margin:12px 0 0}
-  .pill-btn:disabled{opacity:.55}
-</style>
 </body>
 </html>

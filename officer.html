@@ -107,6 +107,9 @@ onUser((user) => {
       type: "button", "data-key": t.key, onclick: () => openTab(t.key),
     }, PANEL_LABELS[t.key] || t.key)));
     if (!tabs.length) return $("#content").replaceChildren(el("p", { class: "card muted" }, "এই মুহূর্তে আপনার জন্য কোনো কাজ খোলা নেই।"));
+    // A link from the President Control Panel can open a specific tab (?tab=...).
+    const wanted = new URLSearchParams(location.search).get("tab");
+    if (wanted && tabs.some((t) => t.key === wanted)) active = wanted;
     if (!active || !tabs.some((t) => t.key === active)) active = tabs[0].key;
     openTab(active);
   });

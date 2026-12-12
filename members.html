@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>সদস্য ব্যবস্থাপনা | আমার ফাউন্ডেশন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import {
+  onUser, getMember, getFoundation, getSummary, listMembers, listDocs, watchNotifications, logout, go, param, $, el,
+  toast, banglaError, applyTheme, icon, markup, openSheet, ROLE_LABELS, STATUS_LABELS, can, fmtDate, requireOtp,
+  setMemberStatus, removeMember, stage, hot, cover, field, bindActs, TXT, escHTML, uid, buildPermissions,
+} from "./connector.js";
+applyTheme();
+
+const fid = param("fid");
+if (!fid) go("index.html");
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const initial = (name) => (name || "?").trim().charAt(0);
+const dateOnly = (v) => (v && v.toDate ? v.toDate().toLocaleDateString("bn-BD", { dateStyle: "long" }) : "—");
+const STATUS_TEXT = { active: "সক্রিয়", inactive: "সক্রিয় নয়", suspended: "নিষ্ক্রিয়" };
+const STATUS_CLASS = { active: "ok", inactive: "wait", suspended: "bad" };
+
+// Design screen: member management. The image is the screen; live data is placed where the sample text is.
+$("#app").innerHTML = stage("images/screen-members.jpg",
+  hot(30, 30, 60, 60, "back") +
+  hot(855, 28, 62, 62, "search") +
+  hot(930, 25, 72, 72, "bell") +
+  `<div id="badge"></div>` +
+  cover(45, 137, 125, 125, `<img src="images/asset-logo.png" alt="" style="width:100%;height:100%;object-fit:contain">`, "background:#fff") +
+  `<div id="fhead"></div>` +
+  hot(700, 132, 288, 50, "switch") +
+  hot(700, 192, 288, 80, "profile") +
+  `<div id="prof"></div>` +
+  `<div id="stats"></div>` +
+  `<div id="actions"></div>` +
+  field(32, 612, 785, 58, { id: "q", ph: "সদস্যের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন...", fs: 26 }) +
+  hot(836, 612, 156, 58, "filter") +
+  `<div id="listhead"></div>` +
+  hot(955, 690, 50, 50, "sort") +
+  cover(32, 745, 960, 695, `<div id="list" style="width:100%"></div>`, "background:#f6fbf8;align-items:flex-start;justify-content:flex-start;padding:0;overflow:auto", true) +
+  hot(455, 1420, 115, 90, "qr") +
+  hot(32, 536, 323, 56, "qr") +
+  hot(60, 1448, 110, 85, "home") +
+  hot(245, 1448, 130, 85, "members") +
+  hot(605, 1448, 120, 85, "finance") +
+  hot(750, 1448, 120, 85, "projects") +
+  cover(885, 1488, 130, 36, "প্রোফাইল", `font-size:${TXT(26)};color:#555;background:#fff`) +
+  hot(895, 1448, 110, 85, "more"));
+
+let members = [], contacts = {}, me = null, admin = {}, sortNewest = true, statusFilter = "all", query = "", unsubNotes = null;
+const canView = () => me && (me.role === "president" || can(me, "members.view"));
+const canReview = () => me && (me.role === "president" || can(me, "applications.review"));
+
+onUser(async (user) => {
+  if (!user) return go("welcome.html");
+  try {
+    me = await getMember(fid, user.uid);
+    if (!me || me.status === "removed") return go("foundation.html", { fid });
+    const f = await getFoundation(fid);
+    const { adm } = await getSummary(fid);
+    admin = adm || {};
+    paintHeader(f, user);
+    await reload();
+    if (unsubNotes) unsubNotes();
+    unsubNotes = watchNotifications((list) => {
+      const unread = list.filter((n) => !n.read).length;
+      $("#badge").innerHTML = unread ? cover(965, 22, 42, 40, bn(unread), `background:#e53935;color:#fff;font-size:${TXT(26)};font-weight:700;border-radius:50%`) : "";
+    });
+  } catch (e) { toast(banglaError(e)); }
+});
+
+async function reload() {
+  members = await listMembers(fid);
+  if (canView()) {
+    try { contacts = Object.fromEntries((await listDocs(["foundations", fid, "memberContacts"])).map((c) => [c.id, c])); }
+    catch (e) { contacts = {}; }
+  }
+  paintStats();
+  paintList();
+}
+
+function paintHeader(f, user) {
+  const role = ROLE_LABELS[me.role] || me.role;
+  const name = me.fullName || user.displayName || "";
+  $("#fhead").innerHTML =
+    cover(198, 137, 500, 50, escHTML(f?.name || fid), `font-size:${TXT(40)};font-weight:700;color:#0c5f1d;justify-content:flex-start;text-align:left;background:#f1faf6`) +
+    cover(198, 182, 500, 36, `Foundation ID: ${escHTML(fid)}`, `font-size:${TXT(27)};color:#333;justify-content:flex-start;text-align:left;background:#f1faf6`) +
+    cover(198, 218, 170, 44, me.role === "president" ? "President" : escHTML(role), `background:#0f6e22;color:#fff;font-size:${TXT(28)};border-radius:40px`);
+  $("#prof").innerHTML =
+    cover(716, 202, 60, 60, escHTML(initial(name)), `background:#2e7d32;color:#fff;font-size:${TXT(30)};font-weight:700;border-radius:50%`) +
+    cover(797, 206, 200, 36, escHTML(name), `font-size:${TXT(24)};font-weight:700;color:#111;justify-content:flex-start;text-align:left;background:#fff;white-space:nowrap`) +
+    cover(797, 242, 140, 30, escHTML(role), `font-size:${TXT(21)};color:#333;justify-content:flex-start;text-align:left;background:#fff;white-space:nowrap`);
+  // Foundation switcher text
+  $("#fhead").insertAdjacentHTML("beforeend", cover(718, 141, 260, 40, escHTML(f?.name || fid), `font-size:${TXT(28)};color:#111;justify-content:flex-start;text-align:left;background:#fff`));
+}
+
+function paintStats() {
+  const list = members.filter((m) => m.status !== "removed");
+  const active = list.filter((m) => m.status === "active").length;
+  const suspended = list.filter((m) => m.status === "suspended").length;
+  const reviewer = canReview();
+  const card = (x, y, w, bg, value) =>
+    cover(x, y + 74, w, 46, value, `font-size:${TXT(44)};font-weight:700;color:#0a2b2b;background:${bg}`);
+  $("#stats").innerHTML =
+    card(32, 352, 181, "#eef9f2", bn(list.length)) +
+    card(232, 352, 175, "#e9f8ee", bn(active)) +
+    card(424, 352, 176, "#fdeeee", bn(suspended)) +
+    card(618, 352, 180, "#e9f3fd", reviewer ? bn(admin.pendingApplications ?? 0) : "—") +
+    card(816, 352, 176, "#f2effc", reviewer ? bn(admin.rejectedApplications ?? 0) : "—");
+  $("#actions").innerHTML =
+    cover(32, 536, 323, 56, "ফাউন্ডেশনের QR কোড", `background:#0c6e1e;color:#fff;font-size:${TXT(30)};font-weight:700;border-radius:40px`) +
+    (reviewer
+      ? cover(617, 536, 375, 56, `সদস্য আবেদনসমূহ (${bn(admin.pendingApplications ?? 0)})`, `font-size:${TXT(28)};color:#0c5f1d;background:#fff;border:1.5px solid #cfe5d8;border-radius:40px;box-sizing:border-box`)
+      : cover(617, 536, 375, 56, "", "background:#f6f9f7"));
+  if (reviewer) $("#actions").insertAdjacentHTML("beforeend", hot(617, 536, 375, 56, "apps"));
+  $("#listhead").innerHTML =
+    cover(700, 700, 240, 34, `মোট সদস্য: ${bn(list.length)}`, `font-size:${TXT(26)};color:#333;background:#f6f9f7;white-space:nowrap;justify-content:flex-end;text-align:right`);
+}
+
+function filtered() {
+  let rows = members.filter((m) => m.status !== "removed");
+  if (statusFilter !== "all") rows = rows.filter((m) => m.status === statusFilter);
+  const q = query.trim().toLowerCase();
+  if (q) rows = rows.filter((m) => (m.fullName || "").toLowerCase().includes(q) || ((contacts[m.id]?.mobile) || "").includes(q));
+  rows.sort((a, b) => {
+    const x = a.joinedAt?.toMillis ? a.joinedAt.toMillis() : 0, y = b.joinedAt?.toMillis ? b.joinedAt.toMillis() : 0;
+    return sortNewest ? y - x : x - y;
+  });
+  return rows;
+}
+
+function paintList() {
+  const rows = filtered();
+  const box = el("div", { class: "rows" });
+  if (!rows.length) box.append(el("p", { class: "empty" }, "কোনো সদস্য পাওয়া যায়নি।"));
+  for (const m of rows) {
+    const c = contacts[m.id] || {};
+    const role = ROLE_LABELS[m.role] || m.role;
+    const pill = el("span", { class: `spill ${STATUS_CLASS[m.status] || ""}` }, STATUS_TEXT[m.status] || m.status);
+    const info = el("div", { class: "rinfo" },
+      el("div", { class: "rname" }, m.fullName || "—"),
+      el("div", { class: "rline" }, `পদবি: ${role}`),
+      el("div", { class: "rline" }, `যোগদান: ${dateOnly(m.joinedAt)}`));
+    const right = el("div", { class: "rright" }, pill,
+      canView() && c.mobile ? el("div", { class: "rline" }, markup(icon("phone", 16)), ` ${c.mobile}`) : null,
+      el("div", { class: "rline" }, markup(icon("people", 16)), ` ${role}`));
+    const av = el("div", { class: "avatar" }, initial(m.fullName));
+    box.append(el("div", { class: "row", onclick: () => openMember(m) }, av, info, right,
+      el("button", { class: "dots", onclick: (e) => { e.stopPropagation(); openMember(m); }, "aria-label": "বিস্তারিত" }, "⋮")));
+  }
+  $("#list").replaceChildren(box);
+}
+
+function openMember(m) {
+  const c = contacts[m.id] || {};
+  const isMe = m.id === uid();
+  const rows = [
+    el("div", { class: "row2" }, "নাম", el("b", {}, m.fullName || "—")),
+    el("div", { class: "row2" }, "পদবি", el("b", {}, ROLE_LABELS[m.role] || m.role)),
+    el("div", { class: "row2" }, "অবস্থা", el("b", {}, STATUS_TEXT[m.status] || m.status)),
+    el("div", { class: "row2" }, "যোগদান", el("b", {}, dateOnly(m.joinedAt))),
+  ];
+  if (canView()) {
+    rows.push(el("div", { class: "row2" }, "মোবাইল", el("b", {}, c.mobile || "—")));
+    rows.push(el("div", { class: "row2" }, "ইমেইল", el("b", {}, c.email || "—")));
+    rows.push(el("div", { class: "row2" }, "ঠিকানা", el("b", {}, c.address || "—")));
+  }
+  const actions = [];
+  if (!isMe && me.role === "president" && m.role !== "president") {
+    if (m.status === "active" || m.status === "inactive") {
+      actions.push(el("button", { class: "btn small light", onclick: async () => {
+        if (!(await requireOtp(fid))) return;
+        try { await setMemberStatus(fid, m.id, "suspended"); toast("সদস্য স্থগিত করা হয়েছে।"); close(); await reload(); } catch (e) { toast(banglaError(e)); }
+      } }, "স্থগিত করুন"));
+    }
+    if (m.status === "suspended") {
+      actions.push(el("button", { class: "btn small light", onclick: async () => {
+        try { await setMemberStatus(fid, m.id, "active"); toast("সদস্য সক্রিয় করা হয়েছে।"); close(); await reload(); } catch (e) { toast(banglaError(e)); }
+      } }, "সক্রিয় করুন"));
+    }
+    actions.push(el("button", { class: "btn small danger", onclick: async () => {
+      if (!(await requireOtp(fid))) return;
+      try { await removeMember(fid, m.id); toast("সদস্যকে অপসারণ করা হয়েছে।"); close(); await reload(); } catch (e) { toast(banglaError(e)); }
+    } }, "অপসারণ করুন"));
+  } else if (!isMe && can(me, "members.suspend") && m.role !== "president" && (m.status === "active" || m.status === "suspended")) {
+    actions.push(el("button", { class: "btn small light", onclick: async () => {
+      try { await setMemberStatus(fid, m.id, m.status === "active" ? "suspended" : "active"); toast("অবস্থা বদলানো হয়েছে।"); close(); await reload(); } catch (e) { toast(banglaError(e)); }
+    } }, m.status === "active" ? "স্থগিত করুন" : "সক্রিয় করুন"));
+  }
+  const close = openSheet(m.fullName || "সদস্য", [...rows, el("div", { class: "acts" }, ...actions)]);
+}
+
+// Bindings for the image's header, cards and bottom bar
+bindActs($("#app"), {
+  back: () => go("main.html", { fid }),
+  search: () => $("#q").focus(),
+  bell: () => go("messages.html"),
+  switch: () => go("index.html"),
+  profile: () => go("settings.html"),
+  filter: () => {
+    const opts = [["all", "সব"], ["active", "সক্রিয়"], ["inactive", "সক্রিয় নয়"], ["suspended", "নিষ্ক্রিয়"]];
+    const close = openSheet("ফিল্টার", opts.map(([v, t]) => el("div", { class: "row2 pick" + (statusFilter === v ? " on" : ""), onclick: () => {
+      statusFilter = v; paintList(); close();
+    } }, t)));
+  },
+  sort: () => { sortNewest = !sortNewest; paintList(); },
+  qr: () => showQr(),
+  apps: () => go("officer.html", { fid }),
+  home: () => go("main.html", { fid }),
+  members: () => {},
+  finance: () => go("officer.html", { fid }),
+  projects: () => go("projects.html", { fid }),
+  more: () => go("settings.html"),
+});
+
+$("#q").addEventListener("input", (e) => { query = e.target.value; paintList(); });
+
+// The applications button is painted later, so bind it once it appears.
+new MutationObserver(() => {
+  document.querySelectorAll("#actions [data-act]").forEach((b) => {
+    if (!b.dataset.bound) { b.dataset.bound = "1"; b.addEventListener("click", () => go("officer.html", { fid })); }
+  });
+}).observe(document.body, { childList: true, subtree: true });
+
+// Foundation QR (members join only through a QR-linked application form)
+function showQr() {
+  const box = el("div", { style: "text-align:center" });
+  const close = openSheet("ফাউন্ডেশনের QR কোড", [box, el("p", { class: "muted" }, "QR স্ক্যান করলে ফাউন্ডেশনের তথ্য ও সদস্য হওয়ার আবেদন খুলবে।")]);
+  const draw = () => {
+    const cv = document.createElement("canvas");
+    box.append(cv);
+    window.QRCode.toCanvas(cv, fid, { width: 220, margin: 1 }, (err) => { if (err) toast("QR কোড তৈরি করা যায়নি।"); });
+  };
+  if (window.QRCode) return draw();
+  const s = document.createElement("script");
+  s.src = "https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js";
+  s.onload = draw;
+  s.onerror = () => toast("QR কোড লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।");
+  document.head.append(s);
+}
+</script>
+<style>
+  .rows{display:flex;flex-direction:column;gap:2.4cqw;padding:0 0 4cqw}
+  .row{display:flex;align-items:center;gap:2.5cqw;background:#fff;border:1px solid #cfe5d8;border-radius:3cqw;padding:2.6cqw 2.6cqw 2.6cqw 2.6cqw;cursor:pointer}
+  .avatar{width:15cqw;height:15cqw;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font-size:6cqw;font-weight:700;flex:none}
+  .rinfo{flex:1;min-width:0}
+  .rname{font-size:4.2cqw;font-weight:700;color:#0c5f1d;margin-bottom:1cqw}
+  .rline{font-size:3.1cqw;color:#2f6b55;line-height:1.7;display:flex;align-items:center;gap:1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rright{display:flex;flex-direction:column;align-items:flex-end;gap:1cqw;flex:none;max-width:38%}
+  .spill{font-size:3.2cqw;font-weight:600;padding:1cqw 3cqw;border-radius:2.5cqw;white-space:nowrap}
+  .spill.ok{background:#c9f2d6;color:#0c6e1e}
+  .spill.wait{background:#fff0b3;color:#7a5f00}
+  .spill.bad{background:#fde0e0;color:#c62828}
+  .dots{background:none;border:0;font-size:5cqw;color:#2f6b55;padding:0 1cqw;margin:0;width:auto;cursor:pointer;flex:none}
+  .empty{font-size:4cqw;color:#666;text-align:center;margin:6cqw 0}
+  .row2{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;font-size:16px;color:#333}
+  .row2 b{font-weight:600;color:#111;text-align:right}
+  .row2.pick{cursor:pointer;justify-content:flex-start;font-weight:600}
+  .row2.pick.on{color:#0c6e1e}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{display:block;width:100%;padding:12px;border-radius:14px;border:1.5px solid #0c6e1e;background:#0c6e1e;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin:0}
+  .btn.small{width:auto;padding:9px 14px;font-size:14px}
+  .btn.light{background:#fff;color:#0c6e1e}
+  .btn.danger{background:#fff;color:#c62828;border-color:#c62828}
+  .muted{color:#666;font-size:14px}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+  .sheet{background:#fff;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:18px 18px 26px;max-height:80vh;overflow:auto}
+  .sheet h3{margin:0 0 12px;color:#0c5f1d;font-size:18px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90%;z-index:40;font-size:15px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .badge{position:absolute}
+</style>
+</body>
+</html>

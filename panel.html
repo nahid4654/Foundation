@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>সভাপতি প্যানেল | আমার ফাউন্ডেশন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import { onUser, getMember, go, param, $, toast, banglaError, applyTheme, openSheet, el, logout, stage, hot, cover, bindActs, TXT } from "./connector.js";
+applyTheme();
+
+const fid = param("fid");
+if (!fid) go("settings.html");
+
+// Design screen: the President Control Panel. Each numbered card opens the matching existing page.
+$("#app").innerHTML = stage("images/screen-panel.jpg",
+  hot(20, 40, 70, 60, "back") +
+  hot(955, 35, 60, 70, "more") +
+  cover(45, 872, 305, 124,
+    "গ্রুপ চ্যাট, সদস্য যোগ-বিয়োগ, নোটিশ, ঘোষণা ও জরুরি নোটিফিকেশন।",
+    `font-size:${TXT(25)};color:#4a5b51;justify-content:flex-start;text-align:left;background:#fff;align-items:flex-start`) +
+  hot(30, 355, 313, 310, "roles") +
+  hot(366, 355, 291, 310, "members") +
+  hot(681, 355, 311, 310, "finance") +
+  hot(30, 690, 313, 305, "chat") +
+  hot(366, 690, 291, 305, "meeting") +
+  hot(681, 690, 311, 305, "unbuilt") +
+  hot(30, 1020, 313, 285, "reports") +
+  hot(366, 1020, 291, 285, "settings") +
+  hot(681, 1020, 311, 285, "audit"));
+
+onUser(async (user) => {
+  if (!user) return go("welcome.html");
+  try {
+    const m = await getMember(fid, user.uid);
+    if (!m || m.role !== "president" || m.status !== "active") {
+      toast("এই পেজ শুধু সভাপতির জন্য।");
+      return go("settings.html");
+    }
+  } catch (e) { toast(banglaError(e)); }
+});
+
+const to = (page, extra = {}) => go(page, { fid, ...extra });
+
+bindActs($("#app"), {
+  back: () => go("settings.html"),
+  more: () => {
+    const close = openSheet("মেনু", [
+      el("div", { class: "row" }, el("button", { class: "btn", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
+    ]);
+  },
+  // 01 Officers and authority: the officer panel holds the role and permission tools.
+  roles: () => to("officer.html", { tab: "members" }),
+  // 02 Member management
+  members: () => to("members.html"),
+  // 03 Finance and projects (the projects page is inside this option)
+  finance: () => to("officer.html", { tab: "finance" }),
+  // 04 Communication and notifications: group chat
+  chat: () => to("chat.html"),
+  // 05 Meetings and votes
+  meeting: () => to("officer.html", { tab: "meetings" }),
+  // 06 Work, decisions and complaints: not built yet
+  unbuilt: () => toast("এই অংশটি এখনো তৈরি হয়নি।"),
+  // 07 Reports and archive
+  reports: () => to("officer.html", { tab: "finance" }),
+  // 08 Settings, security and leadership control
+  settings: () => to("officer.html", { tab: "settings" }),
+  // 09 Administrative history (audit log)
+  audit: () => to("officer.html", { tab: "audit" }),
+});
+</script>
+</body>
+</html>

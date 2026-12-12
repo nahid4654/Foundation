@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>প্রকল্পসমূহ | আমার ফাউন্ডেশন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import {
+  onUser, getMember, getFoundation, listDocs, computeFunds, createProject, updateProject, closeProject, watchNotifications,
+  go, param, $, el, toast, banglaError, applyTheme, icon, markup, openSheet, requireOtp,
+  stage, hot, cover, bindActs, TXT, escHTML, fmtDate,
+} from "./connector.js";
+applyTheme();
+
+const fid = param("fid");
+if (!fid) go("index.html");
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const dateText = (v) => (v && v.toDate ? v.toDate().toLocaleDateString("bn-BD", { dateStyle: "long" }) : "");
+
+let me = null, projects = [], tab = "open", unsubNotes = null;
+
+// Design screen: projects. Live data is placed on the design; the header logo returns to the dashboard.
+$("#app").innerHTML = stage("images/screen-projects.jpg",
+  hot(300, 8, 110, 110, "home") +
+  hot(35, 145, 315, 62, "tab-open") +
+  hot(352, 145, 320, 62, "tab-done") +
+  hot(676, 145, 315, 62, "tab-all") +
+  `<div id="tabs"></div>` +
+  `<div id="stats"></div>` +
+  cover(30, 425, 965, 1080, `<div id="plist" style="width:100%"></div>`,
+    "background:#eef8f2;align-items:flex-start;justify-content:flex-start;padding:0;overflow:auto", true));
+
+onUser(async (user) => {
+  if (!user) return go("welcome.html");
+  try {
+    me = await getMember(fid, user.uid);
+    if (!me || me.status === "removed") return go("foundation.html", { fid });
+    if (me.status !== "active") {
+      $("#plist").replaceChildren(el("p", { class: "empty" }, "সদস্যপদ সক্রিয় হলে প্রকল্পের অগ্রগতি দেখা যাবে।"));
+      paintTabs(); paintStats();
+      return;
+    }
+    await reload();
+    if (unsubNotes) unsubNotes();
+    unsubNotes = watchNotifications((list) => {
+      const unread = list.filter((n) => !n.read).length;
+      if (unread) $("#stats").insertAdjacentHTML("beforeend", cover(958, 28, 46, 44, bn(unread), `background:#17702a;color:#fff;font-size:${TXT(26)};font-weight:700;border-radius:50%`));
+    });
+  } catch (e) { toast(banglaError(e)); }
+});
+
+async function reload() {
+  projects = await listDocs(["foundations", fid, "projects"]);
+  paintTabs();
+  paintStats();
+  paintList();
+}
+
+const isPresident = () => me && me.role === "president";
+const open = () => projects.filter((p) => (p.status || "open") !== "closed");
+const done = () => projects.filter((p) => p.status === "closed");
+
+function paintTabs() {
+  const tabBox = (x, label, key) => cover(x, 145, x === 35 ? 315 : (x === 352 ? 320 : 315), 62, label,
+    tab === key
+      ? `background:#0c6e1e;color:#fff;border-radius:40px;font-size:${TXT(32)};font-weight:700`
+      : `background:#eef1ef;color:#555;font-size:${TXT(30)}`);
+  $("#tabs").innerHTML = tabBox(35, "চলমান প্রকল্প", "open") + tabBox(352, "সম্পন্ন প্রকল্প", "done") + tabBox(676, "সকল প্রকল্প", "all");
+}
+
+function paintStats() {
+  const ben = projects.reduce((t, p) => t + (Number(p.beneficiaries) || 0), 0);
+  const v = (x, w, text, bg) => cover(x, 335, w, 50, text, `font-size:${TXT(44)};font-weight:700;color:#0a4a22;background:${bg}`);
+  $("#stats").innerHTML =
+    v(70, 165, bn(projects.length), "#eef9f2") +
+    v(300, 150, bn(open().length), "#eaf4fd") +
+    v(545, 150, bn(done().length), "#e9f8ee") +
+    v(790, 150, bn(ben), "#f2effc");
+}
+
+function filtered() {
+  if (tab === "open") return { open: open(), done: [] };
+  if (tab === "done") return { open: [], done: done() };
+  return { open: open(), done: done() };
+}
+
+function paintList() {
+  const box = $("#plist");
+  if (!me || me.status !== "active") return;
+  const { open: a, done: b } = filtered();
+  const kids = [];
+  if (!projects.length) kids.push(el("p", { class: "empty" }, "এখনো কোনো প্রকল্প যোগ করা হয়নি।"));
+  if (a.length || tab !== "done") kids.push(section("চলমান প্রকল্প", a));
+  if (b.length || tab === "done") kids.push(section("সম্পন্ন প্রকল্প", b));
+  if (isPresident()) kids.push(el("button", { class: "newbtn", onclick: () => projectForm() }, "+ নতুন প্রকল্প যোগ করুন"));
+  box.replaceChildren(...kids);
+}
+
+function section(title, rows) {
+  return el("div", { class: "sec" },
+    el("div", { class: "sechead" }, `${title} (${bn(rows.length)} টি)`),
+    ...rows.map(card));
+}
+
+function card(p) {
+  const isDone = p.status === "closed";
+  const pct = Math.min(100, Math.max(0, Number(p.progress) || 0));
+  const location = p.location ? p.location : "স্থান উল্লেখ নেই";
+  const ben = p.beneficiaries ? `উপকারভোগী: ${bn(p.beneficiaries)} জন` : "উপকারভোগী: তথ্য নেই";
+  const left = el("div", { class: "pinfo" },
+    el("div", { class: "pname" }, p.name || ""),
+    el("div", { class: "pline" }, markup(icon("pin", 16)), ` ${location}`),
+    el("div", { class: "pline" }, markup(icon("people", 16)), ` ${ben}`),
+    isDone ? null : el("div", { class: "bar" }, el("div", { class: "fill", style: `width:${pct}%` }), el("span", {}, `${bn(pct)}%`)));
+  const right = el("div", { class: "pright" },
+    el("span", { class: isDone ? "pill done" : "pill run" }, isDone ? "সম্পন্ন" : "চলমান"),
+    p.startDate ? el("div", { class: "pline" }, markup(icon("cal", 16)), ` শুরু: ${dateText(p.startDate)}`) : null,
+    p.endDate ? el("div", { class: "pline" }, markup(icon("cal", 16)), ` ${isDone ? "শেষ" : "সময়সীমা"}: ${dateText(p.endDate)}`) : null);
+  return el("div", { class: "pcard", onclick: () => openProject(p) },
+    el("div", { class: "thumb" }, markup(icon("folder", 40))), left, right);
+}
+
+async function openProject(p) {
+  let money = null;
+  try {
+    const f = await computeFunds(fid);
+    const x = f.projects[p.id];
+    if (x) money = x;
+  } catch (e) { money = null; }   // members without report access do not get money figures
+  const rows = [
+    el("div", { class: "row2" }, "বিবরণ", el("b", {}, p.description || "—")),
+    el("div", { class: "row2" }, "স্থান", el("b", {}, p.location || "—")),
+    el("div", { class: "row2" }, "উপকারভোগী", el("b", {}, p.beneficiaries ? `${bn(p.beneficiaries)} জন` : "—")),
+    el("div", { class: "row2" }, "অগ্রগতি", el("b", {}, `${bn(p.progress || 0)}%`)),
+    el("div", { class: "row2" }, "অবস্থা", el("b", {}, p.status === "closed" ? "সম্পন্ন" : "চলমান")),
+  ];
+  if (money) {
+    rows.push(el("div", { class: "row2" }, "লক্ষ্যমাত্রা", el("b", {}, `৳ ${bn(p.goal || 0)}`)));
+    rows.push(el("div", { class: "row2" }, "সংগৃহীত", el("b", {}, `৳ ${bn(money.income + money.transferIn)}`)));
+    rows.push(el("div", { class: "row2" }, "ব্যয়", el("b", {}, `৳ ${bn(money.expense)}`)));
+  }
+  const actions = [];
+  if (isPresident()) {
+    actions.push(el("button", { class: "btn small light", onclick: () => { close(); projectForm(p); } }, "তথ্য সম্পাদনা"));
+    if (p.status !== "closed") {
+      actions.push(el("button", { class: "btn small danger", onclick: async () => {
+        try { await closeProject(fid, p.id); toast("প্রকল্প সম্পন্ন হিসেবে চিহ্নিত হয়েছে।"); close(); await reload(); }
+        catch (e) { toast(banglaError(e)); }
+      } }, "প্রকল্প সম্পন্ন করুন"));
+    }
+  }
+  const close = openSheet(p.name || "প্রকল্প", [...rows, el("div", { class: "acts" }, ...actions)]);
+}
+
+// Create or edit (President only; Firestore Rules enforce this too)
+function projectForm(p = null) {
+  const v = (x) => (x === undefined || x === null ? "" : x);
+  const toDate = (t) => (t && t.toDate ? t.toDate().toISOString().slice(0, 10) : "");
+  const inp = (id, label, value, type = "text") => el("label", { class: "fl" }, label, el("input", { id, type, value: v(value) }));
+  const area = el("label", { class: "fl" }, "বিবরণ", el("textarea", { id: "pf-desc" }, v(p?.description)));
+  const body = [
+    inp("pf-name", "প্রকল্পের নাম", p?.name),
+    area,
+    inp("pf-goal", "লক্ষ্যমাত্রা (টাকা)", p?.goal ?? "", "number"),
+    inp("pf-loc", "স্থান", p?.location),
+    inp("pf-ben", "উপকারভোগী (জন)", p?.beneficiaries ?? "", "number"),
+    inp("pf-start", "শুরুর তারিখ", toDate(p?.startDate), "date"),
+    inp("pf-end", "সমাপ্তির তারিখ", toDate(p?.endDate), "date"),
+    inp("pf-prog", "অগ্রগতি (০-১০০%)", p?.progress ?? 0, "number"),
+    el("button", { class: "btn", onclick: async () => {
+      const values = {
+        name: $("#pf-name").value, description: $("#pf-desc").value, goal: $("#pf-goal").value,
+        location: $("#pf-loc").value, beneficiaries: $("#pf-ben").value, startDate: $("#pf-start").value,
+        endDate: $("#pf-end").value, progress: $("#pf-prog").value,
+      };
+      try {
+        if (p) await updateProject(fid, p.id, values); else await createProject(fid, values);
+        toast(p ? "প্রকল্পের তথ্য সংরক্ষণ হয়েছে।" : "নতুন প্রকল্প যোগ হয়েছে।");
+        close(); await reload();
+      } catch (e) { toast(banglaError(e)); }
+    } }, p ? "সংরক্ষণ করুন" : "প্রকল্প যোগ করুন"),
+  ];
+  const close = openSheet(p ? "প্রকল্প সম্পাদনা" : "নতুন প্রকল্প", body);
+}
+
+bindActs($("#app"), {
+  home: () => go("main.html", { fid }),
+  "tab-open": () => { tab = "open"; paintTabs(); paintList(); },
+  "tab-done": () => { tab = "done"; paintTabs(); paintList(); },
+  "tab-all": () => { tab = "all"; paintTabs(); paintList(); },
+});
+</script>
+<style>
+  .sec{padding:14px 14px 6px}
+  .sechead{font-size:20px;font-weight:700;color:#0c5f1d;margin:6px 4px 12px}
+  .pcard{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #cfe5d8;border-radius:16px;padding:12px;margin-bottom:12px;cursor:pointer}
+  .thumb{width:96px;height:96px;border-radius:12px;background:#e3f1e7;display:grid;place-items:center;color:#2e7d32;flex:none}
+  .pinfo{flex:1;min-width:0}
+  .pname{font-size:17px;font-weight:700;color:#0c5f1d;margin-bottom:6px}
+  .pline{font-size:14px;color:#2f6b55;line-height:1.7;display:flex;align-items:center;gap:6px}
+  .pline svg{flex:none}
+  .bar{position:relative;height:12px;background:#e5ebe7;border-radius:8px;margin-top:8px}
+  .fill{height:100%;background:#1e8a2e;border-radius:8px}
+  .bar span{position:absolute;right:0;top:-18px;font-size:13px;color:#2f6b55}
+  .pright{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none;max-width:40%}
+  .pill{font-size:14px;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap}
+  .pill.run{background:#c9f2d6;color:#0c6e1e}
+  .pill.done{background:#c9f2d6;color:#0c6e1e}
+  .empty{font-size:16px;color:#555;text-align:center;margin:24px 14px}
+  .newbtn{display:block;width:calc(100% - 28px);margin:6px 14px 18px;padding:14px;border:0;border-radius:14px;background:#0c6e1e;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+  .row2{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;font-size:16px;color:#333}
+  .row2 b{font-weight:600;color:#111;text-align:right}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn{display:block;width:100%;padding:12px;border-radius:14px;border:1.5px solid #0c6e1e;background:#0c6e1e;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin:0}
+  .btn.small{width:auto;padding:9px 14px;font-size:14px}
+  .btn.light{background:#fff;color:#0c6e1e}
+  .btn.danger{background:#fff;color:#c62828;border-color:#c62828}
+  .fl{display:block;font-size:14px;color:#555;margin-top:10px}
+  .fl input,.fl textarea{display:block;width:100%;margin-top:4px;padding:10px;border:1.5px solid #cfe5d8;border-radius:10px;font:inherit;font-size:16px;box-sizing:border-box}
+  .fl textarea{min-height:70px}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+  .sheet{background:#fff;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:18px 18px 26px;max-height:85vh;overflow:auto}
+  .sheet h3{margin:0 0 12px;color:#0c5f1d;font-size:18px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90%;z-index:40;font-size:15px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</body>
+</html>

@@ -33,6 +33,26 @@ onUser((user) => {
     } }, markup(icon("logout", 18)), " লগআউট"),
   );
 });
+
+// President access: a panel button for each foundation where this user is the active President.
+import { watchMemberships, getMember } from "./connector.js";
+onUser((user) => {
+  if (!user) return;
+  watchMemberships(async (list) => {
+    const host = document.querySelector("#page");
+    host.querySelectorAll(".panel-link").forEach((n) => n.remove());
+    for (const m of list) {
+      const me = await getMember(m.fid, user.uid);
+      if (!me || me.status !== "active" || !["president", "cashier"].includes(me.role)) continue;
+      const isPres = me.role === "president";
+      const b = document.createElement("button");
+      b.className = "btn light panel-link";
+      b.textContent = `${isPres ? "সভাপতি প্যানেল" : "ক্যাশিয়ার প্যানেল"} — ${m.foundationName || m.fid}`;
+      b.addEventListener("click", () => go(isPres ? "panel.html" : "cashier.html", { fid: m.fid }));
+      host.append(b);
+    }
+  });
+});
 </script>
 </body>
 </html>

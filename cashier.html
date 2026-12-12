@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ক্যাশিয়ার প্যানেল | আমার ফাউন্ডেশন</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="phone" id="app"></div>
+<script type="module">
+import {
+  onUser, getMember, computeFunds, listDocs, logout, go, param, $, el, toast, banglaError, applyTheme,
+  openSheet, icon, markup, stage, hot, cover, bindActs, TXT, escHTML, ROLE_LABELS, setDesignSize,
+} from "./connector.js";
+applyTheme();
+setDesignSize(1079, 1356);   // this design image is 1079 x 1356
+
+const fid = param("fid");
+if (!fid) go("settings.html");
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const money = (n) => "৳ " + bn(Math.round(n || 0));
+
+// Design screen: the Cashier Panel. Each card opens the page that does that work.
+$("#app").innerHTML = stage("images/screen-cashier.jpg",
+  hot(20, 40, 60, 60, "menu") +
+  hot(722, 18, 332, 102, "profile") +
+  `<div id="who"></div>` +
+  `<div id="stats"></div>` +
+  hot(875, 400, 170, 40, "finance") +
+  // Row 1
+  hot(31, 465, 332, 282, "deposit") +
+  hot(381, 465, 321, 282, "expense") +
+  hot(719, 465, 331, 282, "depositList") +
+  // Row 2
+  hot(31, 766, 332, 280, "expenseList") +
+  hot(381, 766, 321, 280, "funds") +
+  hot(719, 766, 331, 280, "projects") +
+  // Row 3
+  hot(31, 1066, 332, 271, "reports") +
+  hot(381, 1066, 321, 271, "history") +
+  hot(719, 1066, 331, 271, "help") +
+  // Text corrections on the design
+  cover(55, 626, 290, 36, "সদস্যের টাকা জমা এন্ট্রি", `font-size:${TXT(27)};font-weight:700;color:#0c5f1d;justify-content:flex-start;text-align:left;background:#eefaf3`) +
+  cover(405, 626, 260, 36, "সদস্যের টাকা খরচ এন্ট্রি", `font-size:${TXT(27)};font-weight:700;color:#0c5f1d;justify-content:flex-start;text-align:left;background:#fdf0f0`) +
+  cover(55, 968, 300, 34, "সব খরচের বিস্তারিত তালিকা", `font-size:${TXT(25)};color:#2f4a6b;justify-content:flex-start;text-align:left;background:#fdf6ec`) +
+  cover(55, 1258, 300, 60, "দৈনিক, মাসিক, বার্ষিক ও প্রকল্পভিত্তিক রিপোর্ট দেখুন।", `font-size:${TXT(24)};color:#4b5d8a;justify-content:flex-start;text-align:left;align-items:flex-start;background:#f3eefc`) +
+  cover(405, 1258, 300, 60, "পুরোনো লেনদেন দেখুন, প্রয়োজনে সংশোধন করুন ও ইতিহাস দেখুন।", `font-size:${TXT(24)};color:#2f4a6b;justify-content:flex-start;text-align:left;align-items:flex-start;background:#eaf6fb`));
+
+onUser(async (user) => {
+  if (!user) return go("welcome.html");
+  try {
+    const m = await getMember(fid, user.uid);
+    if (!m || m.status !== "active" || !["cashier", "president"].includes(m.role)) {
+      toast("এই পেজ শুধু ক্যাশিয়ারের জন্য।");
+      return go("settings.html");
+    }
+    const name = m.fullName || user.displayName || "";
+    const role = ROLE_LABELS[m.role] || m.role;
+    $("#who").innerHTML =
+      cover(738, 25, 86, 86, escHTML((name || "?").charAt(0)), `background:#2e7d32;color:#fff;font-size:${TXT(40)};font-weight:700;border-radius:50%`) +
+      cover(840, 36, 200, 34, escHTML(name), `font-size:${TXT(28)};font-weight:700;color:#111;justify-content:flex-start;text-align:left;background:#fff;white-space:nowrap`) +
+      cover(840, 74, 160, 28, escHTML(role), `font-size:${TXT(22)};color:#333;justify-content:flex-start;text-align:left;background:#fff;white-space:nowrap`);
+
+    // Totals: from approved deposits and all expenses (aggregates the cashier is allowed to see)
+    const f = await computeFunds(fid);
+    const [deps, exps] = await Promise.all([
+      listDocs(["foundations", fid, "deposits"]), listDocs(["foundations", fid, "expenses"]),
+    ]);
+    const count = deps.filter((d) => d.status === "approved").length + exps.length;
+    const v = (x, w, text, color, bg) => cover(x, 306, w, 50, text, `font-size:${TXT(38)};font-weight:700;color:${color};background:${bg}`);
+    $("#stats").innerHTML =
+      v(52, 230, money(f.totalIncome), "#0c5f1d", "#eefaf3") +
+      v(320, 200, money(f.totalExpense), "#c62828", "#fdf1f1") +
+      v(577, 215, money(f.totalIncome - f.totalExpense), "#1565c0", "#eef4fd") +
+      v(838, 120, bn(count), "#5b21b6", "#f5f1fd");
+  } catch (e) { toast(banglaError(e)); }
+});
+
+bindActs($("#app"), {
+  menu: () => {
+    const close = openSheet("মেনু", [
+      el("div", { class: "row" }, el("button", { class: "btn", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
+    ]);
+  },
+  profile: () => go("settings.html"),
+  finance: () => go("officer.html", { fid, tab: "finance" }),
+  deposit: () => go("officer.html", { fid, tab: "deposits" }),
+  expense: () => go("officer.html", { fid, tab: "expenses" }),
+  depositList: () => go("officer.html", { fid, tab: "deposits" }),
+  expenseList: () => go("officer.html", { fid, tab: "expenses" }),
+  funds: () => go("officer.html", { fid, tab: "finance" }),
+  projects: () => go("projects.html", { fid }),
+  reports: () => go("officer.html", { fid, tab: "finance" }),
+  history: () => go("officer.html", { fid, tab: "deposits" }),
+  // Cashier duties, as written in the specification (section 8.4)
+  help: () => {
+    const close = openSheet("ক্যাশিয়ারের দায়িত্ব ও সীমা", [
+      el("p", { class: "muted" }, "• অনুমোদিত সদস্যের জমা এন্ট্রি ও সংশোধন।"),
+      el("p", { class: "muted" }, "• অনুমোদিত খরচ এন্ট্রি ও ব্যবস্থাপনা।"),
+      el("p", { class: "muted" }, "• আর্থিক রিপোর্ট ও নির্ধারিত হিসাব দেখা।"),
+      el("p", { class: "muted" }, "• প্রকল্প তৈরি, সম্পাদনা বা বন্ধ করা ক্যাশিয়ারের কাজ নয়। এগুলো সভাপতি করেন।"),
+      el("p", { class: "muted" }, "• জমা এন্ট্রির পর প্রথম এক ঘণ্টার মধ্যে এন্ট্রিকারী নিজে সংশোধন করতে পারেন। এরপর শুধু সভাপতি বা ক্যাশিয়ার সংশোধন করতে পারেন।"),
+    ]);
+  },
+});
+</script>
+<style>
+  .row{padding:12px 0;border-bottom:1px solid #eef3ee}
+  .muted{color:#444;font-size:15px;line-height:1.7;margin:8px 0}
+  .btn{display:block;width:100%;padding:12px;border-radius:14px;border:1.5px solid #0c6e1e;background:#0c6e1e;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin:0}
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;z-index:30}
+  .sheet{background:#fff;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:18px 18px 26px;max-height:80vh;overflow:auto}
+  .sheet h3{margin:0 0 12px;color:#0c5f1d;font-size:18px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90%;z-index:40;font-size:15px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</body>
+</html>

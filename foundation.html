@@ -10,13 +10,27 @@
 <body>
 <div class="phone" id="app"></div>
 <script type="module">
-import { onUser, getFoundation, getMember, getApplication, go, param, $, banglaError, applyTheme, icon, headerHTML, WAVE_TOP, fmtDate } from "./connector.js";
+import { onUser, getFoundation, getMember, getApplication, go, param, $, applyTheme, icon, fmtDate, banglaError, toast,
+  stage, hot, cover, bindActs, TXT, escHTML } from "./connector.js";
 applyTheme();
 
 const fid = param("fid");
 if (!fid) go("index.html");
 
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Design screen 4. Sample logo, name, ID, text and rows are covered by the real foundation data.
+const LOGO = `<img src="images/asset-logo.png" alt="" style="width:100%;height:100%;object-fit:contain">`;
+const BLANK = "";
+$("#app").innerHTML = stage("images/screen-details.jpg",
+  hot(262, 100, 70, 70, "back") +
+  cover(350, 100, 330, 70, "ফাউন্ডেশনের তথ্য", `font-size:${TXT(40)};font-weight:700;color:#fff;background:transparent;justify-content:flex-start;text-align:left`) +
+  cover(330, 190, 370, 280, LOGO) +
+  cover(150, 470, 724, 90, BLANK, `font-size:${TXT(52)};font-weight:700;color:#111`, false) +
+  cover(250, 556, 524, 56, BLANK, `font-size:${TXT(36)};color:#222`) +
+  cover(180, 640, 664, 110, BLANK, `font-size:${TXT(32)};color:#222;align-items:flex-start;text-align:left;line-height:1.5`) +
+  cover(180, 775, 700, 56, BLANK, `font-size:${TXT(34)};color:#111;justify-content:flex-start;text-align:left`) +
+  cover(180, 852, 700, 56, BLANK, `font-size:${TXT(34)};color:#111;justify-content:flex-start;text-align:left`) +
+  cover(180, 927, 700, 56, BLANK, `font-size:${TXT(34)};color:#111;justify-content:flex-start;text-align:left`) +
+  "<div id=\"status-box\"></div>");
 
 onUser(async (user) => {
   if (!user) return go("welcome.html");
@@ -25,82 +39,70 @@ onUser(async (user) => {
     if (member && member.status !== "removed") return go("main.html", { fid });
 
     const f = await getFoundation(fid);
-    if (!f) return render(`<div class="card center"><p class="muted">এই ID-এর কোনো ফাউন্ডেশন পাওয়া যায়নি।</p></div>`);
-    if (f.status === "moved") return render(`<div class="card center"><p class="muted">ফাউন্ডেশনের ID পরিবর্তিত হয়েছে। নতুন ID দিয়ে খুঁজুন।</p></div>`);
-
+    if (!f) return fill(null);
     const app = await getApplication(fid, user.uid);
-    const founded = f.createdAt && f.createdAt.toDate ? f.createdAt.toDate().toLocaleDateString("bn-BD", { dateStyle: "long" }) : "—";
-
-    let action = "";
-    if (f.status !== "active") {
-      action = `<div class="notice bad">এই ফাউন্ডেশন এখন স্থগিত আছে। নতুন আবেদন নেওয়া হচ্ছে না।</div>`;
-    } else if (!app || app.status === "rejected") {
-      action = `
-        ${app ? `<div class="notice bad">দুঃখিত, আপনার আগের আবেদনটি অনুমোদিত হয়নি। আপনি আবার আবেদন করতে পারেন।</div>` : ""}
-        <div class="okbox"><span class="okic">${icon("check", 36)}</span><span>এই ফাউন্ডেশনের সদস্য হতে আবেদন করতে পারেন।</span></div>
-        <button class="pill-btn" id="apply">সদস্য হওয়ার আবেদন</button>`;
-    } else if (app.status === "pending") {
-      action = `
-        <div class="card">
-          <div class="info"><span class="ic">${icon("cal", 26)}</span>আবেদনের তারিখ: ${fmtDate(app.submittedAt)}</div>
-          <div class="info"><span class="ic">${icon("check", 26)}</span>অবস্থা: <span class="pill warn" style="margin-left:6px">অপেক্ষমাণ</span></div>
-          <p class="muted" style="margin:8px 0 0">ফাউন্ডেশনের সভাপতির অনুমোদনের অপেক্ষায় আছে।</p>
-        </div>
-        <button class="pill-btn" disabled>আবেদন অপেক্ষমাণ</button>`;
-    } else if (app.status === "approved") {
-      action = `
-        <div class="okbox"><span class="okic">${icon("check", 36)}</span><span>আবেদন অনুমোদিত হয়েছে। সদস্যপদ সক্রিয় করতে ১০০ টাকা জমা দিন। অ্যাপ আবার খুললে সদস্যপদের অবস্থা দেখা যাবে।</span></div>
-        <button class="pill-btn" id="to-main">ফাউন্ডেশনে যান</button>`;
-    }
-
-    render(`
-      <div class="center">
-        <img class="big-logo" src="asset-logo.png" alt="ফাউন্ডেশনের লোগো">
-        <h1 class="fname">${esc(f.name || fid)}</h1>
-        <div class="fid">ID: ${esc(fid)}</div>
-        ${f.description ? `<p class="desc">${esc(f.description)}</p>` : ""}
-      </div>
-      <div class="card">
-        <div class="info"><span class="ic">${icon("pin", 26)}</span><span>ঠিকানা: ${esc(f.address || "—")}</span></div>
-        <div class="info"><span class="ic">${icon("cal", 26)}</span><span>প্রতিষ্ঠার তারিখ: ${founded}</span></div>
-        <div class="info"><span class="ic">${icon("people", 26)}</span><span>সদস্য সংখ্যা: ${f.memberCount ?? 0}</span></div>
-      </div>
-      ${action}`);
-
-    $("#apply")?.addEventListener("click", () => go("apply.html", { fid }));
-    $("#to-main")?.addEventListener("click", () => go("main.html", { fid }));
-  } catch (e) {
-    render(`<div class="notice bad">${esc(banglaError(e))}</div>`);
-  }
+    fill({ f, app });
+  } catch (e) { toast(banglaError(e)); }
 });
 
-function render(bodyHTML) {
-  $("#app").innerHTML = headerHTML("ফাউন্ডেশনের তথ্য", { back: true }) + `<div class="body">${bodyHTML}</div>`;
-  $("#hdr-back").addEventListener("click", () => go("index.html"));
+function row(iconName, text) {
+  return `<span style="display:inline-flex;align-items:center;gap:2cqw">${icon(iconName, 30)}<span>${escHTML(text)}</span></span>`;
 }
+
+function fill(data) {
+  const { f, app } = data || {};
+  const name = f ? (f.name || fid) : "ফাউন্ডেশন পাওয়া যায়নি";
+  const founded = f?.createdAt?.toDate ? f.createdAt.toDate().toLocaleDateString("bn-BD", { dateStyle: "long" }) : "—";
+  const cov = (x, y, w, h, html, style = "") => `<div class="cov live2" style="left:${(x/10.24).toFixed(3)}%;top:${(y/15.36).toFixed(3)}%;width:${(w/10.24).toFixed(3)}%;height:${(h/15.36).toFixed(3)}%;${style}">${html}</div>`;
+
+  const stageEl = $("#app .stage");
+  // Re-draw the live texts on top of the covers (same places as in the design).
+  const extra = [
+    cover(330, 190, 370, 280, LOGO),
+    cover(150, 470, 724, 90, escHTML(name), `font-size:${TXT(52)};font-weight:700;color:#111`),
+    cover(250, 556, 524, 56, f ? `ID: ${escHTML(fid)}` : "", `font-size:${TXT(36)};color:#222`),
+    cover(180, 640, 664, 110, escHTML(f?.description || ""), `font-size:${TXT(32)};color:#222;align-items:flex-start;text-align:left;line-height:1.5`),
+    cover(180, 775, 700, 56, row("pin", `ঠিকানা: ${f?.address || "—"}`), `font-size:${TXT(34)};color:#111;justify-content:flex-start;text-align:left`),
+    cover(180, 852, 700, 56, row("cal", `প্রতিষ্ঠার তারিখ: ${founded}`), `font-size:${TXT(34)};color:#111;justify-content:flex-start;text-align:left`),
+    cover(180, 927, 700, 56, row("people", `সদস্য সংখ্যা: ${f?.memberCount ?? 0}`), `font-size:${TXT(34)};color:#111;justify-content:flex-start;text-align:left`),
+  ].join("");
+
+  // Action area (the button in the design, at 170,1212 / 685 x 95).
+  let action = "";
+  let canApply = false;
+  if (!f) action = "";
+  else if (f.status !== "active") {
+    action = cover(170, 1212, 685, 95, "এই ফাউন্ডেশন এখন স্থগিত", `background:#fdecea;color:#b71c1c;font-size:${TXT(32)};border-radius:60px`);
+  } else if (!app || app.status === "rejected") {
+    canApply = true;
+    action = hot(170, 1212, 685, 95, "apply");
+  } else if (app.status === "pending") {
+    action = cover(170, 1212, 685, 95, "আবেদন অপেক্ষমাণ", `background:#d8d8d8;color:#555;font-size:${TXT(38)};font-weight:700;border-radius:60px`);
+  } else if (app.status === "approved") {
+    action = cover(170, 1212, 685, 95, "ফাউন্ডেশনে যান", `background:#0c6e1e;color:#fff;font-size:${TXT(40)};font-weight:700;border-radius:60px`) +
+      hot(170, 1212, 685, 95, "main");
+  }
+  // Empty space for a rejected applicant's message.
+  const note = app?.status === "rejected" && f?.status === "active"
+    ? cover(180, 1020, 664, 90, "আগের আবেদনটি অনুমোদিত হয়নি। আবার আবেদন করতে পারেন।", `font-size:${TXT(28)};color:#b71c1c`) : "";
+  const pendingNote = app?.status === "pending"
+    ? cover(170, 1030, 685, 150, "আবেদন জমা হয়েছে। সভাপতির অনুমোদনের অপেক্ষায় আছে।", `font-size:${TXT(32)};color:#0c6e1e;background:#e3f4e3;border-radius:40px`) : "";
+
+  const box = $("#status-box");
+  box.innerHTML = extra + note + pendingNote + action;
+  bindActs(box, {
+    back: () => go("index.html"),
+    apply: () => go("apply.html", { fid }),
+    main: () => go("main.html", { fid }),
+  });
+  if (!f) toast("এই ID-এর কোনো ফাউন্ডেশন পাওয়া যায়নি।");
+}
+
+bindActs($("#app"), { back: () => go("index.html") });
 </script>
 <style>
-  .hdr{background:linear-gradient(160deg,#0a5c1a,#1f8a2e);color:#fff;padding:16px 16px 58px;position:relative;display:flex;align-items:center;gap:8px;min-height:110px}
-  .hdr h2{margin:0;font-size:22px;font-weight:700;flex:1;text-align:left;padding-left:8px}
-  .hdr .ib{background:none;border:0;color:#fff;padding:6px;margin:0;width:auto;cursor:pointer}
-  .hdr .wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px;display:block}
-  .body{position:relative;z-index:1;margin-top:-30px;padding:0 20px 130px}
-  .center{text-align:center}
-  .big-logo{width:210px;height:auto;margin:14px auto 0;display:block}
-  .fname{font-size:28px;font-weight:700;color:#111;margin:12px 0 4px}
-  .fid{font-size:18px;color:#222}
-  .desc{font-size:17px;color:#333;line-height:1.7;text-align:left;margin:16px 0 0}
-  .card{border:0;padding:6px 0;margin:14px 0 0;background:none}
-  .info{display:flex;gap:14px;align-items:center;padding:12px 0;font-size:18px;color:#111}
-  .info .ic{color:#0c6e1e;display:grid;flex:none;width:30px}
-  .okbox{display:flex;gap:14px;align-items:center;background:#dcf3dc;border-radius:18px;padding:18px 20px;margin-top:16px;font-size:18px;color:#0c6e1e;line-height:1.6}
-  .okic{width:40px;height:40px;flex:none;display:grid;color:#0c6e1e}
-  .pill-btn{display:block;width:100%;height:62px;border-radius:18px;border:0;background:#0c6e1e;color:#fff;font-size:20px;font-weight:700;cursor:pointer;margin:20px 0 0}
-  .pill-btn:disabled{opacity:.55}
-  .pill{font-size:16px;font-weight:600;padding:6px 14px;border-radius:12px;background:#ffe08a;color:#6b5000}
-  .notice{background:#fff8e1;border:1px solid #f0d98a;border-radius:14px;padding:12px;font-size:16px;line-height:1.6;margin-top:12px}
-  .notice.bad{background:#fdecea;border-color:#f5b5ad}
-  .muted{color:#666}
+  .live2{position:absolute;z-index:2;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;box-sizing:border-box;line-height:1.35;color:#111;pointer-events:none}
+  .live2 img{display:block}
 </style>
 </body>
 </html>

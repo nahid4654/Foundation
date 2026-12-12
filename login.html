@@ -10,92 +10,64 @@
 <body>
 <div class="phone" id="app"></div>
 <script type="module">
-import { onUser, login, signup, loginWithGoogle, resetPassword, banglaError, applyTheme, go, param, $, toast, icon, CORNER_SVG } from "./connector.js";
+import {
+  onUser, login, signup, loginWithGoogle, resetPassword, banglaError, applyTheme, go, param, $, toast,
+  stage, hot, cover, field, bindActs, TXT,
+} from "./connector.js";
 applyTheme();
+
 let mode = param("mode") === "signup" ? "signup" : "login";
 let busy = false;
 onUser((user) => { if (user) go("index.html"); });
 
-$("#app").innerHTML = `
-  ${CORNER_SVG}
-  <div class="lg">
-    <button class="lg-back" id="back" aria-label="পিছনে">${icon("back", 26)}</button>
-    <img class="lg-logo" src="asset-logo.png" alt="লোগো">
-    <h1 class="lg-title">ফাউন্ডেশন ম্যানেজমেন্ট</h1>
-    <p class="lg-sub" id="sub"></p>
+// Design screen 2. Texts in the design stay; in sign-up mode the three texts that change are covered.
+const covers = [
+  cover(255, 440, 515, 95, mode === "signup" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "আপনার অ্যাকাউন্টে প্রবেশ করুন", `font-size:${TXT(34)};color:#1B5E20;font-weight:600`),
+];
+if (mode === "signup") covers.push(
+  cover(170, 1078, 687, 102, "অ্যাকাউন্ট তৈরি করুন", `background:#0c6e1e;color:#fff;font-size:${TXT(40)};font-weight:700;border-radius:60px`),
+  cover(250, 1212, 520, 56, "আগে থেকে অ্যাকাউন্ট আছে? লগইন করুন", `font-size:${TXT(30)};color:#1B5E20;font-weight:600`),
+  cover(560, 1005, 300, 44, ""),
+);
+const signupCovers = covers.join("");
 
-    <button class="google" id="google"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.8 6C12.3 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.2-13.6-9.9l-7.8 6C6.5 42.6 14.6 48 24 48z"/></svg> Google দিয়ে লগইন</button>
-    <div class="divider"><span>অথবা</span></div>
+$("#app").innerHTML = stage("images/screen-login.jpg",
+  signupCovers +
+  hot(170, 562, 687, 108, "google") +
+  field(287, 780, 556, 90, { id: "email", type: "email", ph: "ইমেইল ঠিকানা", fs: 30 }) +
+  field(287, 898, 490, 92, { id: "pw", type: "password", ph: "পাসওয়ার্ড", fs: 30 }) +
+  hot(770, 912, 80, 70, "eye") +
+  (mode === "login" ? hot(560, 1005, 300, 44, "forgot") : "") +
+  hot(170, 1078, 687, 102, "submit") +
+  hot(300, 1212, 430, 56, "toggle"));
 
-    <form id="form" novalidate>
-      <div class="inp">${icon("mail", 26)}<input id="email" type="email" placeholder="ইমেইল ঠিকানা" autocomplete="email" required></div>
-      <div class="inp">${icon("lock", 26)}<input id="pw" type="password" placeholder="পাসওয়ার্ড" minlength="6" required>
-        <button type="button" class="eye" id="eye" aria-label="পাসওয়ার্ড দেখুন">${icon("eye", 24)}</button></div>
-      <div class="right" id="forgot-row"><button type="button" class="link" id="forgot">পাসওয়ার্ড ভুলে গেছেন?</button></div>
-      <button class="pill-btn" id="submit" type="submit">লগইন করুন</button>
-    </form>
-    <div class="center"><button type="button" class="link big" id="toggle"></button></div>
-  </div>
-  <img class="trees" src="asset-trees.png" alt="">`;
-
-function paint() {
-  $("#sub").textContent = mode === "login" ? "আপনার অ্যাকাউন্টে প্রবেশ করুন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
-  $("#submit").textContent = mode === "login" ? "লগইন করুন" : "অ্যাকাউন্ট তৈরি করুন";
-  $("#toggle").textContent = mode === "login" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "আগে থেকে অ্যাকাউন্ট আছে? লগইন করুন";
-  $("#forgot-row").classList.toggle("hidden", mode === "signup");
-}
-paint();
-
-$("#back").addEventListener("click", () => go("welcome.html"));
-$("#toggle").addEventListener("click", () => { mode = mode === "login" ? "signup" : "login"; paint(); });
-$("#eye").addEventListener("click", () => { const p = $("#pw"); p.type = p.type === "password" ? "text" : "password"; });
-
-$("#form").addEventListener("submit", async (e) => {
-  e.preventDefault();
+async function submit() {
   if (busy) return;
   const email = $("#email").value.trim(), pw = $("#pw").value;
   if (!email) return toast("ইমেইল ঠিকানা লিখুন।");
   if (pw.length < 6) return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-  busy = true; $("#submit").disabled = true;
+  busy = true;
   try {
     if (mode === "login") await login(email, pw); else await signup(email, pw);
     go("index.html");
   } catch (err) { toast(banglaError(err)); }
-  finally { busy = false; $("#submit").disabled = false; }
-});
+  finally { busy = false; }
+}
 
-$("#google").addEventListener("click", async () => {
-  try { await loginWithGoogle(); go("index.html"); }
-  catch (err) { toast(banglaError(err)); }
-});
-
-$("#forgot").addEventListener("click", async () => {
-  const email = $("#email").value.trim();
-  if (!email) return toast("আগে ইমেইল ঠিকানা লিখুন।");
-  try { await resetPassword(email); toast("পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।"); }
-  catch (err) { toast(banglaError(err)); }
+bindActs($("#app"), {
+  submit,
+  google: async () => {
+    try { await loginWithGoogle(); go("index.html"); } catch (err) { toast(banglaError(err)); }
+  },
+  eye: () => { const p = $("#pw"); p.type = p.type === "password" ? "text" : "password"; },
+  forgot: async () => {
+    const email = $("#email").value.trim();
+    if (!email) return toast("আগে ইমেইল ঠিকানা লিখুন।");
+    try { await resetPassword(email); toast("পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।"); }
+    catch (err) { toast(banglaError(err)); }
+  },
+  toggle: () => { mode = mode === "login" ? "signup" : "login"; location.search = mode === "signup" ? "?mode=signup" : ""; },
 });
 </script>
-<style>
-  .lg{position:relative;z-index:1;padding:44px 26px 0;text-align:center;min-height:100vh;display:flex;flex-direction:column}
-  .lg-back{position:absolute;left:14px;top:14px;background:none;border:0;color:#0c6e1e;padding:8px;margin:0;width:auto;cursor:pointer;z-index:2}
-  .lg-logo{width:150px;height:auto;margin:14px auto 0}
-  .lg-title{font-size:28px;font-weight:700;color:#0c6e1e;margin:10px 0 4px}
-  .lg-sub{font-size:18px;color:#1f8a2e;margin:0 0 16px}
-  .google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;border-radius:40px;border:0;background:#eef0f2;color:#111;font-size:18px;font-weight:600;cursor:pointer;margin:0}
-  .divider{display:flex;align-items:center;gap:12px;color:#0c6e1e;font-size:18px;margin:18px 0 6px}
-  .divider::before,.divider::after{content:"";flex:1;height:1.5px;background:#0c6e1e}
-  .inp{display:flex;align-items:center;gap:10px;height:60px;border:1.5px solid #c9d2c9;border-radius:40px;padding:0 14px 0 16px;margin-top:14px;background:#fff;position:relative}
-  .inp svg{color:#0c6e1e;flex:none}
-  .inp input{flex:1;border:0;outline:none;font-size:17px;background:transparent;color:#222;min-width:0;padding:0}
-  .eye{background:none;border:0;padding:4px;margin:0;width:auto;color:#0c6e1e;cursor:pointer}
-  .right{text-align:right;margin:12px 6px 0}
-  .link{background:none;border:0;padding:0;color:#0c6e1e;font-size:16px;font-weight:600;cursor:pointer}
-  .link.big{font-size:18px;margin-top:6px}
-  .pill-btn{display:block;width:100%;height:62px;border-radius:40px;border:0;background:#0c6e1e;color:#fff;font-size:21px;font-weight:700;cursor:pointer;margin:20px 0 0}
-  .pill-btn:disabled{opacity:.6}
-  .trees{height:auto}
-  .center{text-align:center}
-</style>
 </body>
 </html>

@@ -3,281 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1B5E20">
-<title>ফাউন্ডেশন</title>
+<title>আমার ফাউন্ডেশন | ড্যাশবোর্ড</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root { --g:#1B5E20; --g2:#2E7D32; --soft:#EEF6EE; --line:#D7E8D7; --text:#1d1d1d; --muted:#5d6b5d; --bg:#fbfdfb; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-  main { max-width:560px; margin:0 auto; padding:16px 16px 60px; }
-  h1 { font-size:21px; margin:4px 0 2px; color:var(--g); }
-  h2 { font-size:17px; margin:0 0 10px; color:var(--g); }
-  .muted { color:var(--muted); font-size:14px; }
-  .top { font-size:14px; }
-  .top a { color:var(--g); }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
-  label { display:block; font-size:14px; margin:10px 0 4px; color:var(--muted); }
-  input, textarea { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:1px solid #bcd3bc; border-radius:10px; background:#fff; }
-  textarea { min-height:64px; }
-  button, .btn { font:inherit; font-size:16px; padding:12px 14px; border-radius:12px; border:1px solid var(--g); background:var(--g); color:#fff; width:100%; margin-top:10px; cursor:pointer; text-align:center; display:block; text-decoration:none; }
-  button.ghost { background:#fff; color:var(--g); }
-  button.danger { background:#fff; color:#b71c1c; border-color:#b71c1c; }
-  button:disabled { opacity:.55; cursor:default; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .stat { background:var(--soft); border-radius:12px; padding:12px; }
-  .stat b { display:block; font-size:18px; color:var(--g); }
-  .bar { height:10px; background:#e3efe3; border-radius:99px; overflow:hidden; margin-top:8px; }
-  .bar > i { display:block; height:100%; background:var(--g2); }
-  .menu { display:grid; gap:8px; }
-  .menu a { text-align:center; text-decoration:none; color:var(--g); background:#fff; border:1px solid var(--g); border-radius:12px; padding:12px; font-size:15px; }
-  .menu button { margin:0; background:#fff; color:var(--muted); border:1px solid var(--line); font-size:15px; padding:12px; }
-  .notice { background:#fff8e1; border:1px solid #f0d98a; border-radius:12px; padding:12px; font-size:15px; }
-  .warn { background:#fdecea; border-color:#f5b5ad; }
-  .hidden { display:none !important; }
-  .item { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:10px; }
-  .item p { margin:4px 0; font-size:15px; }
-  .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  button.small { width:auto; padding:6px 10px; font-size:13px; margin:0; }
-  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#263238; color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; max-width:90%; z-index:9; }
-  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-</style>
 </head>
 <body>
-<main>
-  <div class="top"><a href="index.html">← সব ফাউন্ডেশন</a></div>
-  <h1 id="fname">লোড হচ্ছে…</h1>
-  <p class="muted" id="fid"></p>
-
-  <div id="banner" class="card notice warn hidden"></div>
-
-  <!-- Not a member yet: status or application form -->
-  <section id="guest" class="hidden">
-    <div class="card" id="guest-status"></div>
-    <form class="card hidden" id="apply-form">
-      <h2>সদস্য হওয়ার আবেদন</h2>
-      <label for="a-name">পূর্ণ নাম</label>
-      <input id="a-name" required>
-      <label for="a-mobile">মোবাইল নম্বর</label>
-      <input id="a-mobile" type="tel" required>
-      <label for="a-email">ইমেইল ঠিকানা</label>
-      <input id="a-email" type="email">
-      <label for="a-address">বর্তমান ঠিকানা</label>
-      <input id="a-address">
-      <label for="a-fb">Facebook Link (ঐচ্ছিক)</label>
-      <input id="a-fb" placeholder="Facebook Profile Link">
-      <label for="a-msg">Messenger Link (ঐচ্ছিক)</label>
-      <input id="a-msg" placeholder="Messenger Link">
-      <label for="a-ref">কে রেফার করেছেন (ঐচ্ছিক)</label>
-      <input id="a-ref">
-      <label for="a-intro">নিজের সম্পর্কে সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)</label>
-      <textarea id="a-intro"></textarea>
-      <button type="submit">রিকোয়েস্ট পাঠান</button>
-    </form>
-  </section>
-
-  <!-- Member panel -->
-  <section id="member" class="hidden">
-    <div class="card">
-      <div class="grid">
-        <div class="stat"><span class="muted">আমার পদ</span><b id="my-role">—</b></div>
-        <div class="stat"><span class="muted">সদস্যপদ</span><b id="my-status">—</b></div>
-      </div>
-      <div id="progress-wrap">
-        <p class="muted" style="margin:12px 0 0">১০০ টাকা সক্রিয়করণ: এ পর্যন্ত জমা <b id="my-total">০</b> টাকা, বাকি <b id="my-left">১০০</b> টাকা</p>
-        <div class="bar"><i id="my-bar" style="width:0%"></i></div>
-      </div>
-      <div id="inactive-note" class="notice hidden" style="margin-top:12px">
-        আপনার সদস্যপদ সম্পূর্ণ সক্রিয় করতে কমপক্ষে ১০০ টাকা জমা দিতে হবে। ১০০ টাকা পূর্ণ না হওয়া পর্যন্ত আপনি অ্যাপের সকল সদস্য-সুবিধা ব্যবহার করতে পারবেন না। তবে ফাউন্ডেশনের সাধারণ তথ্য ও আপনার নিজের জমার হিসাব দেখতে পারবেন।
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>মেনু</h2>
-      <nav class="menu" id="menu"></nav>
-    </div>
-
-    <div class="card hidden" id="apps-card">
-      <h2>সদস্য আবেদন (অপেক্ষমাণ)</h2>
-      <div id="apps"></div>
-    </div>
-  </section>
-  <section class="card" id="inbox-card">
-    <div class="row" style="border:0;padding:0"><h2>নোটিফিকেশন <span id="unread" class="muted"></span></h2>
-      <button class="ghost" id="btn-push" style="width:auto;margin:0;padding:6px 10px;font-size:13px">পুশ চালু করুন</button></div>
-    <div id="inbox"><p class="muted">লোড হচ্ছে…</p></div>
-  </section>
-</main>
-
+<div class="phone" id="app"></div>
 <script type="module">
-  import {
-    onUser, uid, go, param, $, el, toast, banglaError, getFoundation, watchMember, getApplication,
-    applyToFoundation, sumMyDeposits, can, ROLE_LABELS, STATUS_LABELS, ACTIVATION_AMOUNT,
-    watchPendingApplications, approveApplication, rejectApplication, configured,
-    watchNotifications, markRead, enablePush,
-  } from "./connector.js";
-  // Note: the office panel and member page are separate files; see officer.html and member.html.
+import {
+  onUser, getMember, getFoundation, getSummary, watchNotifications, logout, go, param, $, toast, banglaError,
+  applyTheme, icon, openSheet, el, ROLE_LABELS, can, fmtDate, stage, hot, cover, bindActs, TXT, escHTML, uid,
+} from "./connector.js";
+applyTheme();
 
-  const fid = param("fid");
-  if (!fid) go("index.html");
+const fid = param("fid");
+if (!fid) go("index.html");
 
-  let foundation = null;
-  let unsubMember = null, unsubApps = null;
-  if (!configured) { $("#banner").textContent = "Firebase সেটিংস বসানো হয়নি।"; $("#banner").classList.remove("hidden"); }
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const money = (n) => "৳ " + bn(Math.round(n || 0));
+const pct = (v) => (v === null || v === undefined) ? "—" : `${v < 0 ? "▼" : "▲"} ${bn(Math.abs(v))}%`;
+const pctColor = (v) => (v === null || v === undefined) ? "#666" : (v < 0 ? "#d32f2f" : "#1e8a2e");
+const TILE_HIDE = `background:#fff`;
 
-  // Menu. "office" opens officer.html, where each tab is further limited by the person's panel list.
-  const OFFICE_PERMS = ["members.view", "applications.review", "deposits.create", "deposits.edit",
-    "expenses.create", "reports.view", "notices.publish", "meetings.manage"];
-  const OFFICE_KEYS = ["members", "applications", "deposits", "expenses", "finance", "notices", "meetings", "settings", "audit"];
-  const MENU = [
-    { key: "myDeposits", label: "আমার জমা, নোটিশ ও মিটিং", page: "member.html", perm: () => true },
-    { key: "office", label: "অফিস প্যানেল", page: "officer.html",
-      perm: (m) => m.role === "president" || OFFICE_PERMS.some((p) => can(m, p)) },
-    { key: "votes", label: "ভোট", page: "vote.html", perm: () => true },
-    { key: "chat", label: "গ্রুপ চ্যাট", page: "chat.html", perm: () => true },
-  ];
+$("#app").innerHTML = stage("images/screen-dashboard.jpg",
+  hot(30, 40, 80, 70, "menu") +
+  `<div id="badge"></div>` +
+  hot(930, 25, 80, 85, "bell") +
+  // Foundation card
+  cover(48, 185, 145, 150, `<img src="images/asset-logo.png" alt="" style="width:100%;height:100%;object-fit:contain">`, "background:#eef9f3") +
+  `<div id="fname"></div><div id="fid"></div><div id="role"></div>` +
+  hot(640, 183, 345, 62, "switch") +
+  `<div id="pname"></div>` +
+  hot(640, 258, 345, 90, "profile") +
+  // Summary cards
+  `<div id="stats"></div>` +
+  // Pending applications banner (reviewers only)
+  `<div id="banner"></div>` +
+  // Quick actions
+  `<div id="tiles"></div>`);
 
-  onUser(async (user) => {
-    if (!user) return go("index.html");
-    if (!fid) return;
-    foundation = await getFoundation(fid);
-    if (!foundation) {
-      $("#fname").textContent = "ফাউন্ডেশন পাওয়া যায়নি";
-      return;
-    }
-    if (foundation.status === "moved") {
-      $("#fname").textContent = "ফাউন্ডেশনের ID পরিবর্তিত হয়েছে";
-      $("#banner").textContent = `নতুন ID: ${foundation.movedTo}`;
-      $("#banner").classList.remove("hidden");
-      $("#banner").innerHTML = "";
-      $("#banner").append(el("a", { class: "btn", href: `main.html?fid=${encodeURIComponent(foundation.movedTo)}` }, "নতুন ফাউন্ডেশন খুলুন"));
-      return;
-    }
-    $("#fname").textContent = foundation.name || fid;
-    $("#fid").textContent = `ID: ${fid}`;
-    if (foundation.status === "suspended") {
-      $("#banner").textContent = "এই ফাউন্ডেশন এখন স্থগিত আছে। নতুন কোনো কাজ করা যাবে না।";
-      $("#banner").classList.remove("hidden");
-    }
-    if (unsubMember) unsubMember();
-    unsubMember = watchMember(fid, user.uid, (m) => (m && m.status !== "removed" ? showMember(m, user.uid) : go("foundation.html", { fid })));
-  });
+let unsubNotes = null;
 
-  // ---------- Not a member ----------
-  async function showGuest(u) {
-    $("#member").classList.add("hidden");
-    $("#guest").classList.remove("hidden");
-    const app = await getApplication(fid, u);
-    const box = $("#guest-status");
-    const form = $("#apply-form");
-    if (!app) {
-      box.replaceChildren(el("p", {}, "আপনি এই ফাউন্ডেশনের সদস্য নন। নিচের ফর্মে আবেদন করুন।"));
-      form.classList.toggle("hidden", foundation.status !== "active");
+onUser(async (user) => {
+  if (!user) return go("welcome.html");
+  try {
+    const member = await getMember(fid, user.uid);
+    if (!member || member.status === "removed") return go("foundation.html", { fid });
+    const f = await getFoundation(fid);
+    const role = ROLE_LABELS[member.role] || member.role;
+    const { pub, adm } = await getSummary(fid);
+    const isActive = member.status === "active";
+    const reviewer = can(member, "applications.review");
+    const pending = adm?.pendingApplications ?? 0;
+
+    // Name, ID, role and the profile row
+    const ini = (member.fullName || user.displayName || "?").trim().charAt(0);
+    $("#fname").innerHTML = cover(218, 185, 420, 46, escHTML(f?.name || fid), `font-size:${TXT(40)};font-weight:700;color:#0c5f1d;justify-content:flex-start;text-align:left;background:#eef9f3`);
+    $("#fid").innerHTML = cover(218, 238, 420, 36, `Foundation ID: ${escHTML(fid)}`, `font-size:${TXT(26)};color:#333;justify-content:flex-start;text-align:left;background:#eef9f3`);
+    $("#role").innerHTML = cover(218, 280, 205, 50, escHTML(member.role === "president" ? "President" : role), `background:#0f6e22;color:#fff;font-size:${TXT(28)};border-radius:40px`);
+    $("#pname").innerHTML =
+      cover(655, 268, 76, 76, escHTML(ini), `background:#2e7d32;color:#fff;font-size:${TXT(36)};font-weight:700;border-radius:50%`) +
+      cover(752, 270, 205, 42, escHTML(member.fullName || user.displayName || ""), `font-size:${TXT(25)};font-weight:700;color:#111;justify-content:flex-start;text-align:left;background:#f4fbf6`) +
+      cover(752, 312, 200, 34, escHTML(role), `font-size:${TXT(24)};color:#333;justify-content:flex-start;text-align:left;background:#f4fbf6`);
+
+    // Summary: only for active members (inactive members see their own deposits only)
+    const p = pub || {};
+    const card = (x, y, w, h, bg) => cover(x, y, w, h, "", `background:${bg}`);
+    if (!isActive) {
+      $("#stats").innerHTML = cover(30, 440, 965, 400, "সদস্যপদ সক্রিয় হলে ফাউন্ডেশনের সারাংশ দেখা যাবে। ১০০ টাকা জমা দিন।",
+        `font-size:${TXT(34)};color:#333;background:#fff`);
     } else {
-      form.classList.add("hidden");
-      const text = {
-        pending: "আপনার আবেদন সভাপতির অনুমোদনের অপেক্ষায় আছে।",
-        approved: "আবেদন অনুমোদিত হয়েছে। অ্যাপ আবার খুললে সদস্যপদের অবস্থা দেখা যাবে।",
-        rejected: "দুঃখিত, এই আবেদনটি অনুমোদিত হয়নি।",
-      }[app.status] || "আবেদনের অবস্থা অজানা।";
-      box.replaceChildren(el("p", { style: "font-weight:600" }, text));
+      $("#stats").innerHTML =
+        cover(195, 500, 320, 56, money(p.totalIncome), `font-size:${TXT(46)};font-weight:700;color:#0a2b2b;justify-content:flex-start;text-align:left;background:#edf9f1`) +
+        cover(195, 562, 330, 40, `<span style="color:${pctColor(p.incomePctChange)}">${pct(p.incomePctChange)}</span>&nbsp;(গত মাসের তুলনায়)`, `font-size:${TXT(28)};justify-content:flex-start;text-align:left;background:#edf9f1`) +
+        cover(688, 500, 320, 56, money(p.totalExpense), `font-size:${TXT(46)};font-weight:700;color:#0a2b2b;justify-content:flex-start;text-align:left;background:#fdf0f0`) +
+        cover(688, 562, 330, 40, `<span style="color:${pctColor(p.expensePctChange)}">${pct(p.expensePctChange)}</span>&nbsp;(গত মাসের তুলনায়)`, `font-size:${TXT(28)};justify-content:flex-start;text-align:left;background:#fdf0f0`) +
+        cover(200, 712, 320, 56, money(p.balance), `font-size:${TXT(46)};font-weight:700;color:#0a2b2b;justify-content:flex-start;text-align:left;background:#eaf3fd`) +
+        cover(200, 772, 340, 40, `<span style="color:${pctColor(p.balancePctChange)}">${pct(p.balancePctChange)}</span>&nbsp;(গত মাসের তুলনায়)`, `font-size:${TXT(28)};justify-content:flex-start;text-align:left;background:#eaf3fd`) +
+        cover(688, 712, 320, 56, `${bn(p.activeMembers ?? 0)} জন`, `font-size:${TXT(46)};font-weight:700;color:#0a2b2b;justify-content:flex-start;text-align:left;background:#f1effb`) +
+        cover(688, 772, 320, 40, reviewer ? `সক্রিয়: ${bn(p.activeMembers ?? 0)}  |  আবেদন: ${bn(pending)}` : `সক্রিয়: ${bn(p.activeMembers ?? 0)}`,
+          `font-size:${TXT(28)};color:#333;justify-content:flex-start;text-align:left;background:#f1effb`);
     }
-  }
 
-  $("#apply-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      await applyToFoundation(fid, {
-        fullName: $("#a-name").value, mobile: $("#a-mobile").value, email: $("#a-email").value,
-        address: $("#a-address").value, facebookLink: $("#a-fb").value, messengerLink: $("#a-msg").value,
-        referrer: $("#a-ref").value, intro: $("#a-intro").value,
-      });
-      toast("আবেদন পাঠানো হয়েছে।");
-      showGuest(uid());
-    } catch (err) { toast(banglaError(err)); }
-  });
+    // Pending applications: only reviewers see this banner
+    if (reviewer && pending > 0) {
+      $("#banner").innerHTML =
+        cover(108, 866, 50, 50, bn(pending), `background:#e53935;color:#fff;font-size:${TXT(28)};font-weight:700;border-radius:50%`) +
+        cover(170, 878, 520, 46, `মোট ${bn(pending)} টি সদস্য আবেদন অপেক্ষা আছে`, `font-size:${TXT(36)};font-weight:700;color:#111;justify-content:flex-start;text-align:left;background:#fffbe9`) +
+        hot(722, 893, 252, 60, "applications");
+    } else if (reviewer) {
+      $("#banner").innerHTML = cover(30, 853, 965, 136, "নতুন কোনো সদস্য আবেদন নেই", `font-size:${TXT(34)};color:#555;background:#fffbe9`);
+    } else {
+      $("#banner").innerHTML = cover(30, 853, 965, 136, "", "background:#fff");
+    }
 
-  // ---------- Member ----------
-  async function showMember(m, u) {
-    $("#guest").classList.add("hidden");
-    $("#member").classList.remove("hidden");
-    $("#my-role").textContent = ROLE_LABELS[m.role] || m.role;
-    $("#my-status").textContent = STATUS_LABELS[m.status] || m.status;
+    // Quick actions: each tile is shown only if the member may use it.
+    const tile = (x, y, w, h, key, allowed) => allowed ? hot(x, y, w, h, key) : cover(x, y, w, h, "", TILE_HIDE);
+    const admin = can(member, "members.view") || member.role === "president";
+    const finance = can(member, "reports.view") || can(member, "expenses.create") || can(member, "deposits.create");
+    const projects = can(member, "projects.view") || member.role === "president";
+    let tiles = "";
+    if (!isActive) {
+      tiles = cover(30, 1080, 965, 420, "সদস্যপদ সক্রিয় হলে এখানে কাজগুলো খুলবে।", `font-size:${TXT(34)};color:#333;background:#fff`);
+    } else {
+      tiles =
+        tile(37, 1088, 300, 180, "members", admin) +
+        tile(361, 1088, 302, 180, "finance", finance) +
+        tile(687, 1088, 304, 180, "notices", true) +
+        tile(37, 1290, 300, 180, "meetings", true) +
+        tile(361, 1290, 302, 180, "vote", true) +
+        tile(687, 1290, 304, 180, "projects", true);
+    }
+    $("#tiles").innerHTML = tiles;
 
-    const total = await sumMyDeposits(fid, u);
-    const left = Math.max(0, ACTIVATION_AMOUNT - total);
-    $("#my-total").textContent = total;
-    $("#my-left").textContent = left;
-    $("#my-bar").style.width = Math.min(100, (total / ACTIVATION_AMOUNT) * 100) + "%";
-    $("#inactive-note").classList.toggle("hidden", m.status !== "inactive" && total >= ACTIVATION_AMOUNT);
-
-    renderMenu(m);
-    renderApplications(m);
-  }
-
-  function renderMenu(m) {
-    // Person's panel: the President's list (member.panel) can hide the office panel completely.
-    const panel = Array.isArray(m.panel) && m.role !== "president" ? new Set(m.panel) : null;
-    const active = m.status === "active";
-    const visible = MENU.filter((it) => it.key === "myDeposits" || (active && it.perm(m) &&
-      (!panel || it.key !== "office" || OFFICE_KEYS.some((k) => panel.has(k)))));
-    $("#menu").replaceChildren(...visible.map((it) => it.page
-      ? el("a", { href: `${it.page}?fid=${encodeURIComponent(fid)}` }, it.label)
-      : el("button", { type: "button", disabled: true }, it.label)));
-  }
-
-  function renderApplications(m) {
-    const card = $("#apps-card");
-    if (!can(m, "applications.review")) { card.classList.add("hidden"); return; }
-    card.classList.remove("hidden");
-    if (unsubApps) unsubApps();
-    unsubApps = watchPendingApplications(fid, (list) => {
-      if (list.length === 0) {
-        $("#apps").replaceChildren(el("p", { class: "muted" }, "এখনো কোনো অপেক্ষমাণ আবেদন নেই।"));
-        return;
-      }
-      $("#apps").replaceChildren(...list.map((a) => el("div", { class: "item" },
-        el("p", {}, el("b", {}, a.fullName || "")),
-        el("p", { class: "muted" }, `মোবাইল: ${a.mobile || "—"} • ইমেইল: ${a.email || "—"}`),
-        el("p", { class: "muted" }, `ঠিকানা: ${a.address || "—"}`),
-        a.facebookLink ? el("p", { class: "muted" }, `Facebook: ${a.facebookLink}`) : null,
-        a.messengerLink ? el("p", { class: "muted" }, `Messenger: ${a.messengerLink}`) : null,
-        a.referrer ? el("p", { class: "muted" }, `রেফারার: ${a.referrer}`) : null,
-        a.intro ? el("p", { class: "muted" }, a.intro) : null,
-        el("div", { class: "actions" },
-          el("button", { type: "button", onclick: async () => {
-            try { await approveApplication(fid, foundation.name || fid, a); toast("আবেদন অনুমোদিত হয়েছে।"); }
-            catch (err) { toast(banglaError(err)); }
-          } }, "অনুমোদন"),
-          el("button", { type: "button", class: "danger", onclick: async () => {
-            try { await rejectApplication(fid, a.id); toast("আবেদন প্রত্যাখ্যান করা হয়েছে।"); }
-            catch (err) { toast(banglaError(err)); }
-          } }, "প্রত্যাখ্যান"),
-        ),
-      )));
+    bindActs($("#app"), {
+      menu: () => {
+        const close = openSheet("মেনু", [
+          el("div", { class: "row" }, el("button", { class: "btn light", onclick: () => { close(); go("index.html"); } }, "ফাউন্ডেশন পরিবর্তন")),
+          el("div", { class: "row" }, el("button", { class: "btn light", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
+        ]);
+      },
+      bell: () => go("messages.html"),
+      switch: () => go("index.html"),
+      profile: () => go("settings.html"),
+      applications: () => go("officer.html", { fid }),
+      members: () => go("members.html", { fid }),
+      finance: () => go("officer.html", { fid }),
+      notices: () => go(can(member, "notices.publish") || member.role === "president" ? "officer.html" : "member.html", { fid }),
+      meetings: () => go(can(member, "meetings.manage") || member.role === "president" ? "officer.html" : "calendar.html", { fid }),
+      vote: () => go("vote.html", { fid }),
+      projects: () => go("projects.html", { fid }),
     });
-  }
 
-  // ---------- Inbox (this foundation only) ----------
-  let unsubInbox = null;
-  onUser((user) => {
-    if (!user || !fid) return;
-    if (unsubInbox) unsubInbox();
-    unsubInbox = watchNotifications((list) => {
-      const mine = list.filter((n) => n.fid === fid);
-      const unread = mine.filter((n) => !n.read).length;
-      $("#unread").textContent = unread ? `(${unread} নতুন)` : "";
-      if (!mine.length) return $("#inbox").replaceChildren(el("p", { class: "muted" }, "কোনো নোটিফিকেশন নেই।"));
-      $("#inbox").replaceChildren(...mine.slice(0, 30).map((n) => el("div", { class: "row", style: n.read ? "" : "font-weight:600" },
-        el("div", {}, n.title || "", el("div", { class: "muted", style: "font-weight:400" }, n.body || "")),
-        n.read ? null : el("button", { type: "button", class: "small ghost", onclick: () => markRead(n.id) }, "পড়া হয়েছে"))));
+    // Unread count on the bell
+    if (unsubNotes) unsubNotes();
+    unsubNotes = watchNotifications((list) => {
+      const unread = list.filter((n) => !n.read).length;
+      $("#badge").innerHTML = unread ? cover(958, 28, 46, 44, bn(unread), `background:#17702a;color:#fff;font-size:${TXT(26)};font-weight:700;border-radius:50%`) : "";
     });
-  });
-  $("#btn-push").addEventListener("click", async () => {
-    try { await enablePush(); toast("পুশ নোটিফিকেশন চালু হয়েছে।"); }
-    catch (e) { toast(banglaError(e)); }
-  });
+  } catch (e) { toast(banglaError(e)); }
+});
 </script>
 </body>
 </html>

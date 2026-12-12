@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20">
+<title>ভোট</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#1B5E20; --g2:#2E7D32; --soft:#EEF6EE; --line:#D7E8D7; --text:#1d1d1d; --muted:#5d6b5d; --bg:#fbfdfb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width:620px; margin:0 auto; padding:14px 14px 60px; }
+  h1 { font-size:21px; margin:4px 0 2px; color:var(--g); }
+  h2 { font-size:17px; margin:0 0 10px; color:var(--g); }
+  h3 { font-size:15px; margin:10px 0 6px; color:var(--g); }
+  a { color:var(--g); }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:14px; margin:9px 0 3px; color:var(--muted); }
+  input, textarea, select { width:100%; font:inherit; font-size:16px; padding:10px 11px; border:1px solid #bcd3bc; border-radius:10px; background:#fff; }
+  textarea { min-height:60px; }
+  button { font:inherit; font-size:15px; padding:10px 12px; border-radius:11px; border:1px solid var(--g); background:var(--g); color:#fff; width:100%; margin-top:8px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--g); }
+  button.small { width:auto; padding:6px 10px; font-size:13px; margin:0; }
+  button:disabled { opacity:.55; }
+  .row { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #eef3ee; }
+  .row:last-child { border-bottom:0; }
+  .opt { display:flex; gap:8px; align-items:center; padding:8px 0; font-size:16px; }
+  .opt input { width:auto; }
+  .bar { height:10px; background:#e3efe3; border-radius:99px; overflow:hidden; margin:6px 0; }
+  .bar > i { display:block; height:100%; background:var(--g2); }
+  .pill { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:var(--soft); color:var(--g); }
+  .hidden { display:none !important; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#263238; color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; max-width:90%; z-index:30; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<main>
+  <div><a id="back" href="index.html">← ফাউন্ডেশনের পেজ</a></div>
+  <h1>ভোট</h1>
+  <p class="muted" id="fname"></p>
+
+  <section class="card hidden" id="create-card">
+    <h2>নতুন ভোট</h2>
+    <label for="q">ভোটের প্রশ্ন</label>
+    <input id="q">
+    <label for="opts">উত্তর (প্রতি লাইনে একটি)</label>
+    <textarea id="opts"></textarea>
+    <label for="deadline">শেষ সময়</label>
+    <input id="deadline" type="datetime-local">
+    <label class="opt"><input id="secret" type="checkbox"> গোপন ভোট (কে কোন উত্তর দিয়েছেন তা প্রকাশ হবে না)</label>
+    <button id="btn-create">ভোট তৈরি করুন</button>
+  </section>
+
+  <section class="card">
+    <h2>ভোটসমূহ</h2>
+    <div id="votes"><p class="muted">লোড হচ্ছে…</p></div>
+  </section>
+
+  <section class="card hidden" id="detail">
+    <button class="ghost" id="btn-close-detail">← সব ভোট</button>
+    <div id="detail-body"></div>
+  </section>
+</main>
+
+<script type="module">
+import {
+  onUser, param, go, $, el, toast, banglaError, getFoundation, watchMember, can, watchVotes, voteIsOpen,
+  createVote, castVote, myVoteStatus, setVoteFlag, tallyVote, fmtDate, uid, configured,
+} from "./connector.js";
+
+const fid = param("fid");
+if (!fid) go("index.html");
+$("#back").href = `main.html?fid=${encodeURIComponent(fid)}`;
+if (!configured) toast("Firebase সেটিংস বসানো হয়নি।");
+
+let me = null, unsubVotes = null, votes = [];
+
+onUser((user) => {
+  if (!user) return go("index.html");
+  watchMember(fid, user.uid, async (m) => {
+    if (!m || m.status === "removed") return go("main.html", { fid });
+    me = m;
+    const f = await getFoundation(fid);
+    $("#fname").textContent = f?.name || fid;
+    $("#create-card").classList.toggle("hidden", !can(m, "votes.manage"));
+    if (!unsubVotes) unsubVotes = watchVotes(fid, (list) => { votes = list; renderList(); });
+  });
+});
+
+function renderList() {
+  const box = $("#votes");
+  if (!votes.length) return box.replaceChildren(el("p", { class: "muted" }, "এখনো কোনো ভোট নেই।"));
+  box.replaceChildren(...votes.map((v) => el("div", { class: "row" },
+    el("div", {},
+      el("b", {}, v.question),
+      el("div", { class: "muted" }, `শেষ সময়: ${fmtDate(v.deadline)}`),
+      el("div", {}, el("span", { class: "pill" }, voteIsOpen(v) ? "চলছে" : "শেষ"),
+        " ", v.secret ? el("span", { class: "pill" }, "গোপন ভোট") : null)),
+    el("button", { type: "button", class: "small ghost", onclick: () => openVote(v) }, "খুলুন"))));
+}
+
+$("#btn-create").addEventListener("click", async () => {
+  try {
+    const dl = new Date($("#deadline").value);
+    await createVote(fid, { question: $("#q").value, options: $("#opts").value.split("\n"), deadline: dl, secret: $("#secret").checked });
+    $("#q").value = ""; $("#opts").value = ""; $("#deadline").value = ""; $("#secret").checked = false;
+    toast("ভোট তৈরি হয়েছে।");
+  } catch (e) { toast(banglaError(e)); }
+});
+
+$("#btn-close-detail").addEventListener("click", () => { $("#detail").classList.add("hidden"); });
+
+async function openVote(v) {
+  const body = $("#detail-body");
+  const open = voteIsOpen(v);
+  const voted = await myVoteStatus(fid, v.id, v.secret);
+  const canManage = can(me, "votes.manage");
+  const parts = [
+    el("h2", {}, v.question),
+    el("p", { class: "muted" }, `${v.secret ? "গোপন ভোট" : "খোলা ভোট"} • শেষ সময়: ${fmtDate(v.deadline)}`),
+  ];
+
+  if (open && !voted) {
+    const name = "choice-" + v.id;
+    parts.push(...v.options.map((o, i) => el("label", { class: "opt" },
+      el("input", { type: "radio", name, value: String(i) }), o)));
+    parts.push(el("button", { type: "button", onclick: async () => {
+      const picked = document.querySelector(`input[name="${name}"]:checked`);
+      if (!picked) return toast("একটি উত্তর বেছে নিন।");
+      try {
+        await castVote(fid, v.id, v.secret, Number(picked.value));
+        toast("আপনার ভোট গ্রহণ করা হয়েছে।");
+        openVote(v);
+      } catch (e) { toast(banglaError(e)); }
+    } }, "ভোট দিন"));
+  } else if (open) {
+    parts.push(el("p", {}, "আপনি ইতোমধ্যে ভোট দিয়েছেন।"));
+  } else {
+    parts.push(el("p", {}, "ভোট শেষ হয়েছে।"));
+  }
+
+  // Results: the President always sees them; others only after publication.
+  const canSeeResults = canManage || v.resultsPublished === true;
+  if (canSeeResults) {
+    try {
+      const counts = await tallyVote(fid, v.id, v.secret, v.options.length);
+      const total = counts.reduce((a, b) => a + b, 0) || 1;
+      parts.push(el("h3", {}, canManage && !v.resultsPublished ? "ফলাফল (শুধু সভাপতি দেখছেন)" : "ফলাফল"));
+      v.options.forEach((o, i) => parts.push(el("div", {}, el("div", {}, `${o}: ${counts[i]} টি ভোট`),
+        el("div", { class: "bar" }, el("i", { style: `width:${Math.round((counts[i] / total) * 100)}%` })))));
+      parts.push(el("p", { class: "muted" }, `মোট ভোট: ${counts.reduce((a, b) => a + b, 0)}`));
+    } catch (e) { parts.push(el("p", { class: "muted" }, banglaError(e))); }
+  } else {
+    parts.push(el("p", { class: "muted" }, "ফলাফল প্রকাশ না হওয়া পর্যন্ত গোপন রাখা হয়েছে।"));
+  }
+
+  if (canManage) {
+    if (open) parts.push(el("button", { type: "button", class: "ghost", onclick: async () => {
+      try { await setVoteFlag(fid, v.id, { closed: true }); toast("ভোট বন্ধ করা হয়েছে।"); }
+      catch (e) { toast(banglaError(e)); }
+    } }, "ভোট এখনই বন্ধ করুন"));
+    if (!v.resultsPublished) parts.push(el("button", { type: "button", onclick: async () => {
+      try { await setVoteFlag(fid, v.id, { resultsPublished: true }); toast("ফলাফল প্রকাশ হয়েছে।"); }
+      catch (e) { toast(banglaError(e)); }
+    } }, "ফলাফল প্রকাশ করুন"));
+  }
+
+  body.replaceChildren(...parts);
+  $("#detail").classList.remove("hidden");
+  $("#detail").scrollIntoView({ behavior: "smooth" });
+}
+</script>
+</body>
+</html>

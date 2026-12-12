@@ -2,94 +2,219 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Foundation management app — initial web preview">
-<title>নূরী ফাউন্ডেশন | ডেমো</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20">
+<title>ফাউন্ডেশন ম্যানেজমেন্ট</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--green:#176b45;--green-dark:#145c3c;--pale:#e8f4ed;--ink:#183329;--muted:#718078;--line:#e5ece7;--bg:#f5f8f6}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink)}
-header{background:#fff;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800}
-.logo,.fundicon{width:42px;height:42px;border-radius:14px;background:var(--pale);color:var(--green);display:grid;place-items:center;font-size:22px;flex-shrink:0}
-button{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 15px;font-weight:700;cursor:pointer}
-button:focus-visible{outline:3px solid #8dc7a6;outline-offset:2px}
-main{max-width:1000px;margin:24px auto;padding:0 16px}
-.hero{background:linear-gradient(120deg,var(--green-dark),#25875b);color:white;border-radius:22px;padding:24px}
-.hero p{color:#e2f3e9;line-height:1.7}
-.pill{display:inline-block;background:#ffffff20;border:1px solid #ffffff40;padding:7px 12px;border-radius:999px;font-size:13px}
-h1{font-size:clamp(24px,5vw,34px);margin:14px 0 7px}
-h2{font-size:19px;margin:25px 0 13px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
-.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}
-.muted{color:var(--muted);font-size:13px}
-.metric{font-size:27px;font-weight:800;margin-top:8px}
-.row,.fund{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.fund{justify-content:flex-start}
-nav{display:flex;gap:8px;overflow:auto;margin:20px 0;padding-bottom:2px}
-nav button{white-space:nowrap;background:white;color:var(--muted);border:1px solid var(--line)}
-nav button.active{background:var(--pale);color:var(--green);border-color:#cfe1d5}
-.secondary{background:white;color:var(--green);border:1px solid #cfe1d5}
-.notice{border-left:4px solid #3b9b69;background:#f7fbf8;border-radius:10px;padding:13px;margin-top:12px;line-height:1.6}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 16px}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:440px){.grid{grid-template-columns:1fr}.row{align-items:flex-start;flex-direction:column}.hero{padding:20px}}
+  :root { --g:#1B5E20; --g2:#2E7D32; --soft:#EEF6EE; --line:#D7E8D7; --text:#1d1d1d; --muted:#5d6b5d; --bg:#fbfdfb; }
+  * { box-sizing: border-box; }
+  html { padding: env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0); }
+  body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:22px; margin:6px 0 12px; color:var(--g); }
+  h2 { font-size:17px; margin:0 0 10px; color:var(--g); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:14px; margin:10px 0 4px; color:var(--muted); }
+  input, textarea { width:100%; font:inherit; font-size:16px; padding:11px 12px; border:1px solid #bcd3bc; border-radius:10px; background:#fff; }
+  textarea { min-height:70px; }
+  button { font:inherit; font-size:16px; padding:12px 14px; border-radius:12px; border:1px solid var(--g); background:var(--g); color:#fff; width:100%; margin-top:10px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--g); }
+  button:disabled { opacity:.55; cursor:default; }
+  .row { display:flex; gap:8px; align-items:center; justify-content:space-between; }
+  .fcard { display:block; text-decoration:none; color:inherit; border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; background:var(--soft); }
+  .fcard strong { display:block; color:var(--g); }
+  .fcard span, .muted { color:var(--muted); font-size:14px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:var(--soft); border-radius:12px; padding:12px; }
+  .stat b { display:block; font-size:18px; color:var(--g); }
+  .bar { height:10px; background:#e3efe3; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar > i { display:block; height:100%; background:var(--g2); }
+  .menu { display:grid; gap:8px; }
+  .menu a, .menu button { text-align:center; text-decoration:none; color:var(--g); background:#fff; border:1px solid var(--g); border-radius:12px; padding:12px; margin:0; font-size:15px; }
+  .menu button[disabled] { color:var(--muted); border-color:var(--line); }
+  .notice { background:#fff8e1; border:1px solid #f0d98a; border-radius:12px; padding:12px; font-size:15px; }
+  .warn { background:#fdecea; border-color:#f5b5ad; }
+  .hidden { display:none !important; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#263238; color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; max-width:90%; z-index:9; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  .actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .actions button { margin-top:6px; }
+  .reject { background:#fff; color:#b71c1c; border-color:#b71c1c; }
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><div class="logo" aria-hidden="true">ন</div><div>নূরী ফাউন্ডেশন<div class="muted">সদস্য ব্যবস্থাপনা</div></div></div>
-  <button class="secondary" onclick="showDemo('লগইন')">লগইন</button>
-</header>
 <main>
-  <section class="hero">
-    <span class="pill">ফাউন্ডেশন ড্যাশবোর্ড</span>
-    <h1>একসাথে ভালো কাজের পথে</h1>
-    <p>সদস্য, জমা ও প্রকল্পের তথ্য এক জায়গায় পরিচালনা করুন।</p>
-    <span class="pill">ফাউন্ডেশন ID: FND-204851</span>
+  <div id="config-warning" class="card notice warn hidden">
+    Firebase সেটিংস এখনো বসানো হয়নি। <code>connector.js</code> ফাইলে <code>firebaseConfig</code> পূরণ করুন।
+  </div>
+
+  <!-- Login -->
+  <section id="view-login" class="hidden">
+    <h1>ফাউন্ডেশন ম্যানেজমেন্ট</h1>
+    <div class="card">
+      <h2 id="login-title">লগইন করুন</h2>
+      <form id="auth-form">
+        <label for="email">ইমেইল</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="password">পাসওয়ার্ড</label>
+        <input id="password" type="password" autocomplete="current-password" required minlength="6">
+        <button type="submit" id="auth-submit">লগইন</button>
+      </form>
+      <button type="button" class="ghost" id="btn-google">Google দিয়ে লগইন</button>
+      <button type="button" class="ghost" id="btn-toggle-mode">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+      <button type="button" class="ghost" id="btn-reset">পাসওয়ার্ড ভুলে গেছেন?</button>
+    </div>
   </section>
 
-  <nav aria-label="প্রধান মেনু">
-    <button class="active" onclick="showDemo('ড্যাশবোর্ড')">ড্যাশবোর্ড</button>
-    <button onclick="showDemo('সদস্য')">সদস্য</button>
-    <button onclick="showDemo('জমার হিসাব')">জমার হিসাব</button>
-    <button onclick="showDemo('প্রকল্প')">প্রকল্প</button>
-    <button onclick="showDemo('নোটিশ')">নোটিশ</button>
-  </nav>
+  <!-- Home -->
+  <section id="view-home" class="hidden">
+    <div class="row">
+      <h1>আমার ফাউন্ডেশনসমূহ</h1>
+      <button type="button" class="ghost" id="btn-logout" style="width:auto;margin:0;padding:8px 12px;">লগআউট</button>
+    </div>
+    <div class="card" id="memberships"><p class="muted">লোড হচ্ছে…</p></div>
 
-  <h2>সারসংক্ষেপ</h2>
-  <section class="grid">
-    <div class="card"><div class="muted">মোট সদস্য</div><div class="metric">১২৮</div></div>
-    <div class="card"><div class="muted">সক্রিয় সদস্য</div><div class="metric">৯৬</div></div>
-    <div class="card"><div class="muted">মোট জমা</div><div class="metric">৳ ৮৪,৫০০</div></div>
-    <div class="card"><div class="muted">মোট খরচ</div><div class="metric">৳ ৩২,৭৫০</div></div>
-    <div class="card"><div class="muted">সাধারণ তহবিল</div><div class="metric">৳ ২১,৭৫০</div></div>
-    <div class="card"><div class="muted">চলমান প্রকল্প</div><div class="metric">৩</div></div>
+    <div class="card">
+      <h2>ফাউন্ডেশন ID দিয়ে খুঁজুন</h2>
+      <label for="find-id">ফাউন্ডেশন ID</label>
+      <input id="find-id" placeholder="FND-204851" autocapitalize="characters">
+      <button type="button" id="btn-find">খুঁজুন</button>
+      <button type="button" class="ghost" id="btn-scan">QR কোড স্ক্যান করুন</button>
+      <video id="scan-video" class="hidden" playsinline style="width:100%;margin-top:10px;border-radius:12px"></video>
+    </div>
+
+    <div class="card">
+      <h2>নতুন ফাউন্ডেশন তৈরি করুন</h2>
+      <form id="create-form">
+        <label for="f-name">ফাউন্ডেশনের নাম</label>
+        <input id="f-name" required>
+        <label for="f-address">ঠিকানা</label>
+        <input id="f-address">
+        <label for="f-desc">সংক্ষিপ্ত পরিচিতি</label>
+        <textarea id="f-desc"></textarea>
+        <label for="f-id">ফাউন্ডেশন ID (ঐচ্ছিক, খালি রাখলে সিস্টেম তৈরি করবে)</label>
+        <input id="f-id" placeholder="FND-204851" autocapitalize="characters">
+        <button type="submit">ফাউন্ডেশন তৈরি করুন</button>
+      </form>
+    </div>
   </section>
-
-  <h2>আমার ফাউন্ডেশন</h2>
-  <div class="card row">
-    <div class="fund"><div class="fundicon" aria-hidden="true">🌱</div><div><b>নূরী ফাউন্ডেশন</b><div class="muted">আপনার ভূমিকা: সদস্য · ID: FND-204851</div></div></div>
-    <button onclick="showDemo('ফাউন্ডেশনের বিস্তারিত')">প্রবেশ করুন</button>
-  </div>
-
-  <h2>সাম্প্রতিক কার্যক্রম</h2>
-  <div class="card">
-    <b>শীতবস্ত্র বিতরণ</b>
-    <div class="muted">প্রকল্পের নমুনা তথ্য</div>
-    <div class="notice">এটি শুধু প্রাথমিক UI প্রিভিউ। এখানে দেখানো সংখ্যা ও তথ্য কাল্পনিক। কোনো বাস্তব হিসাব বা সদস্যের তথ্য দেখানো হচ্ছে না।</div>
-  </div>
-  <div class="actions">
-    <button onclick="showDemo('নতুন ফাউন্ডেশন তৈরি')">+ ফাউন্ডেশন তৈরি</button>
-    <button class="secondary" onclick="showDemo('ফাউন্ডেশনে যোগ দিন')">ফাউন্ডেশনে যোগ দিন</button>
-  </div>
 </main>
-<footer>Foundation App · প্রাথমিক ওয়েব প্রিভিউ · ডেমো ডেটা</footer>
-<script>
-function showDemo(page){
-  alert(page + ' অংশটি এখনো কার্যকরভাবে তৈরি হয়নি। এটি কেবল প্রাথমিক UI প্রিভিউ।');
-}
+
+<script type="module">
+  import {
+    configured, onUser, login, signup, loginWithGoogle, resetPassword, logout, watchMemberships,
+    createFoundation, findFoundation, ID_PATTERN, toast, banglaError, go, $, el,
+  } from "./connector.js";
+
+  let mode = "login";
+  let unsubMemberships = null;
+
+  if (!configured) $("#config-warning").classList.remove("hidden");
+
+  function show(view) {
+    for (const v of ["view-login", "view-home"]) $("#" + v).classList.toggle("hidden", v !== view);
+  }
+
+  onUser((user) => {
+    if (!user) {
+      if (unsubMemberships) unsubMemberships();
+      show("view-login");
+      return;
+    }
+    show("view-home");
+    if (unsubMemberships) unsubMemberships();
+    unsubMemberships = watchMemberships(renderMemberships);
+  });
+
+  function renderMemberships(list) {
+    const box = $("#memberships");
+    if (list.length === 0) {
+      box.replaceChildren(el("p", { class: "muted" }, "এখনো কোনো ফাউন্ডেশনে যুক্ত নন। নিচে ID দিয়ে খুঁজুন বা নতুন তৈরি করুন।"));
+      return;
+    }
+    box.replaceChildren(...list.map((m) => el("a", { class: "fcard", href: `main.html?fid=${encodeURIComponent(m.fid)}` },
+      el("strong", {}, m.foundationName || m.fid),
+      el("span", {}, `ID: ${m.fid}`), el("br"),
+      el("span", {}, `পদ: ${m.role === "president" ? "সভাপতি" : (m.role === "member" ? "সাধারণ সদস্য" : m.role)}`),
+    )));
+  }
+
+  $("#btn-toggle-mode").addEventListener("click", () => {
+    mode = mode === "login" ? "signup" : "login";
+    $("#login-title").textContent = mode === "login" ? "লগইন করুন" : "নতুন অ্যাকাউন্ট";
+    $("#auth-submit").textContent = mode === "login" ? "লগইন" : "অ্যাকাউন্ট তৈরি করুন";
+    $("#btn-toggle-mode").textContent = mode === "login" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "আগে থেকে অ্যাকাউন্ট আছে? লগইন";
+  });
+
+  $("#auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("#email").value, pw = $("#password").value;
+    try {
+      if (mode === "login") await login(email, pw);
+      else await signup(email, pw);
+    } catch (err) {
+      toast(banglaError(err));
+    }
+  });
+
+  $("#btn-google").addEventListener("click", async () => {
+    try { await loginWithGoogle(); } catch (err) { toast(banglaError(err)); }
+  });
+
+  $("#btn-reset").addEventListener("click", async () => {
+    const email = $("#email").value;
+    if (!email) return toast("আগে ইমেইল লিখুন।");
+    try {
+      await resetPassword(email);
+      toast("পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।");
+    } catch (err) { toast(banglaError(err)); }
+  });
+
+  $("#btn-logout").addEventListener("click", () => logout());
+
+  $("#btn-find").addEventListener("click", async () => {
+    const id = $("#find-id").value.trim().toUpperCase();
+    if (!ID_PATTERN.test(id)) return toast("ID হবে FND-204851 এর মতো।");
+    try {
+      const f = await findFoundation(id);
+      if (!f) return toast("এই ID-এর কোনো ফাউন্ডেশন পাওয়া যায়নি।");
+      go("main.html", { fid: id });
+    } catch (err) { toast(banglaError(err)); }
+  });
+
+  $("#create-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const id = await createFoundation({
+        name: $("#f-name").value,
+        address: $("#f-address").value,
+        description: $("#f-desc").value,
+        chosenId: $("#f-id").value,
+      });
+      go("main.html", { fid: id });
+    } catch (err) { toast(banglaError(err)); }
+  });
+
+  $("#btn-scan").addEventListener("click", async () => {
+    if (!("BarcodeDetector" in window)) return toast("এই ব্রাউজারে QR স্ক্যান সমর্থিত নয়। ID লিখে খুঁজুন।");
+    try {
+      const v = $("#scan-video");
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      v.srcObject = stream; v.classList.remove("hidden"); await v.play();
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
+      const timer = setInterval(async () => {
+        const codes = await detector.detect(v);
+        const raw = (codes[0]?.rawValue || "").trim().toUpperCase();
+        if (ID_PATTERN.test(raw)) {
+          clearInterval(timer);
+          stream.getTracks().forEach((t) => t.stop());
+          go("main.html", { fid: raw });
+        }
+      }, 500);
+    } catch (e) { toast("ক্যামেরা চালু করা যায়নি। ID লিখে খুঁজুন।"); }
+  });
 </script>
 </body>
 </html>

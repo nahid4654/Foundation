@@ -1,708 +1,247 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function uid() { return request.auth.uid; }
-    function foundationPath(fid) {
-      return /databases/$(database)/documents/foundations/$(fid);
+
+    function signedIn() {
+      return request.auth != null;
     }
-    function memberPath(fid, userId) {
-      return /databases/$(database)/documents/foundations/$(fid)/members/$(userId);
+    function memberDoc(fid) {
+      return /databases/$(database)/documents/foundations/$(fid)/members/$(request.auth.uid);
     }
-    function directoryPath(fid, userId) {
-      return /databases/$(database)/documents/foundations/$(fid)/memberDirectory/$(userId);
+    function isMember(fid) {
+      return signedIn() && exists(memberDoc(fid));
     }
-    function userMembershipPath(userId, fid) {
-      return /databases/$(database)/documents/users/$(userId)/memberships/$(fid);
-    }
-    function hasMembership(fid) {
-      return signedIn()
-        && exists(memberPath(fid, uid()))
-        && get(memberPath(fid, uid())).data.status in ['active', 'pending_payment'];
-    }
-    function fullMember(fid) {
-      return signedIn()
-        && exists(memberPath(fid, uid()))
-        && get(memberPath(fid, uid())).data.status == 'active';
-    }
-    function memberRole(fid) {
-      return get(memberPath(fid, uid())).data.role;
-    }
-    function additionalRoles(fid) {
-      return get(memberPath(fid, uid())).data.additionalRoles is list
-        ? get(memberPath(fid, uid())).data.additionalRoles
-        : [];
+    function memberData(fid) {
+      return get(memberDoc(fid)).data;
     }
     function isPresident(fid) {
-      return fullMember(fid) && memberRole(fid) == 'president';
+      return isMember(fid) && memberData(fid).role == 'president' && memberData(fid).status != 'removed';
     }
-    function isCashier(fid) {
-      return fullMember(fid)
-        && (memberRole(fid) == 'cashier' || additionalRoles(fid).hasAny(['cashier']));
+    function foundationActive(fid) {
+      return get(/databases/$(database)/documents/foundations/$(fid)).data.status == 'active';
     }
-    function isAdmin(fid) {
-      return fullMember(fid)
-        && (memberRole(fid) == 'admin' || additionalRoles(fid).hasAny(['admin']));
+    // Sensitive actions need a fresh OTP verification written by Cloud Functions.
+    function otpOk(fid) {
+      return exists(/databases/$(database)/documents/foundations/$(fid)/otpChallenges/$(request.auth.uid))
+        && get(/databases/$(database)/documents/foundations/$(fid)/otpChallenges/$(request.auth.uid)).data.verifiedUntil != null
+        && get(/databases/$(database)/documents/foundations/$(fid)/otpChallenges/$(request.auth.uid)).data.verifiedUntil > request.time;
     }
-    function hasPermission(fid, permission) {
-      return fullMember(fid)
-        && (isPresident(fid)
-          || (get(memberPath(fid, uid())).data.permissions is map
-            && get(memberPath(fid, uid())).data.permissions[permission] == true));
+    function inGoodStanding(fid) {
+      return isMember(fid) && foundationActive(fid)
+        && memberData(fid).status != 'removed' && memberData(fid).status != 'suspended';
     }
-    function financeOperator(fid) {
-      return fullMember(fid)
-        && (isPresident(fid) || isCashier(fid) || hasPermission(fid, 'manageFinance'));
+    function hasPerm(fid, key) {
+      return inGoodStanding(fid) && (
+        memberData(fid).role == 'president' ||
+        memberData(fid).get('permissions', {}).get(key, false) == true
+      );
     }
-    function seniorFinance(fid) {
-      return fullMember(fid) && (isPresident(fid) || isCashier(fid));
+    function voteDoc(fid, vid) {
+      return get(/databases/$(database)/documents/foundations/$(fid)/votes/$(vid)).data;
     }
-    function memberManager(fid) { return hasPermission(fid, 'manageMembers'); }
-    function noticeManager(fid) { return hasPermission(fid, 'manageNotices'); }
-    function validFoundationId(fid) { return fid.matches('^[A-Z]{3}-[0-9]{6}$'); }
-
-    // Link aggregate changes to the exact ledger document written in the same
-    // transaction. This prevents a client from freely changing foundation totals.
-    function validDepositSummary(fid) {
-      let entryId = request.resource.data.lastFinanceEntryId;
-      let entryPath = /databases/$(database)/documents/foundations/$(fid)/deposits/$(entryId);
-      let oldAmount = exists(entryPath) ? get(entryPath).data.amount : 0;
-      let afterData = getAfter(entryPath).data;
-      return entryId is string
-        && existsAfter(entryPath)
-        && afterData.amount is number
-        && afterData.amount > 0
-        && (afterData.createdBy == uid() || afterData.lastEditedBy == uid())
-        && request.resource.data.totalDeposits == resource.data.totalDeposits + afterData.amount - oldAmount
-        && request.resource.data.totalExpenses == resource.data.totalExpenses
-        && request.resource.data.totalDeposits >= 0
-        && request.resource.data.totalExpenses >= 0
-        && request.resource.data.totalBalance == request.resource.data.totalDeposits - request.resource.data.totalExpenses;
-    }
-    function validExpenseSummary(fid) {
-      let entryId = request.resource.data.lastFinanceEntryId;
-      let entryPath = /databases/$(database)/documents/foundations/$(fid)/expenses/$(entryId);
-      let oldAmount = exists(entryPath) ? get(entryPath).data.amount : 0;
-      let afterData = getAfter(entryPath).data;
-      return entryId is string
-        && existsAfter(entryPath)
-        && afterData.amount is number
-        && (afterData.amount > 0 || (afterData.status == 'void' && oldAmount > 0))
-        && (afterData.createdBy == uid() || afterData.lastEditedBy == uid())
-        && request.resource.data.totalExpenses == resource.data.totalExpenses + afterData.amount - oldAmount
-        && request.resource.data.totalDeposits == resource.data.totalDeposits
-        && request.resource.data.totalDeposits >= 0
-        && request.resource.data.totalExpenses >= 0
-        && request.resource.data.totalBalance == request.resource.data.totalDeposits - request.resource.data.totalExpenses;
-    }
-    function validDepositMemberUpdate(fid, targetUid) {
-      let entryId = request.resource.data.lastDepositEntryId;
-      let entryPath = /databases/$(database)/documents/foundations/$(fid)/deposits/$(entryId);
-      let oldAmount = exists(entryPath) ? get(entryPath).data.amount : 0;
-      let afterData = getAfter(entryPath).data;
-      let delta = afterData.amount - oldAmount;
-      return entryId is string
-        && existsAfter(entryPath)
-        && afterData.memberUid == targetUid
-        && afterData.amount is number
-        && afterData.amount > 0
-        && (afterData.createdBy == uid() || afterData.lastEditedBy == uid())
-        && request.resource.data.lastDepositDelta == delta
-        && request.resource.data.depositedTotal == resource.data.depositedTotal + delta
-        && request.resource.data.depositedTotal >= 0
-        && (request.resource.data.status == resource.data.status
-          || (resource.data.status == 'pending_payment'
-            && request.resource.data.status == 'active'
-            && request.resource.data.depositedTotal >= 100));
-    }
-    function validProjectFinanceUpdate(fid, projectId) {
-      let collectionName = request.resource.data.lastFinanceCollection;
-      let entryId = request.resource.data.lastFinanceEntryId;
-      let depositPath = /databases/$(database)/documents/foundations/$(fid)/deposits/$(entryId);
-      let expensePath = /databases/$(database)/documents/foundations/$(fid)/expenses/$(entryId);
-      return resource.data.status == 'active'
-        && entryId is string
-        && ((collectionName == 'deposits'
-          && existsAfter(depositPath)
-          && getAfter(depositPath).data.projectId == projectId
-          && (getAfter(depositPath).data.createdBy == uid()
-            || getAfter(depositPath).data.lastEditedBy == uid())
-          && request.resource.data.income == resource.data.income
-            + getAfter(depositPath).data.amount
-            - (exists(depositPath) ? get(depositPath).data.amount : 0)
-          && request.resource.data.expense == resource.data.expense
-          && request.resource.data.income >= 0
-          && request.resource.data.expense >= 0)
-        || (collectionName == 'expenses'
-          && existsAfter(expensePath)
-          && getAfter(expensePath).data.projectId == projectId
-          && (getAfter(expensePath).data.createdBy == uid()
-            || getAfter(expensePath).data.lastEditedBy == uid())
-          && request.resource.data.expense == resource.data.expense
-            + getAfter(expensePath).data.amount
-            - (exists(expensePath) ? get(expensePath).data.amount : 0)
-          && request.resource.data.income == resource.data.income
-          && request.resource.data.income >= 0
-          && request.resource.data.expense >= 0));
+    function voteOpen(fid, vid) {
+      return voteDoc(fid, vid).closed == false && request.time < voteDoc(fid, vid).deadline;
     }
 
-    function validMemberApprovalCountUpdate(fid) {
-      let targetUid = request.resource.data.lastMemberChangeUid;
-      let memberRef = memberPath(fid, targetUid);
-      let applicationRef = /databases/$(database)/documents/foundations/$(fid)/applications/$(targetUid);
-      return targetUid is string
-        && request.resource.data.lastMemberChangeType == 'application_approved'
-        && request.resource.data.memberCount == resource.data.memberCount + 1
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'memberCount', 'lastMemberChangeUid', 'lastMemberChangeType', 'updatedAt'
-        ])
-        && existsAfter(memberRef)
-        && getAfter(memberRef).data.status == 'pending_payment'
-        && existsAfter(applicationRef)
-        && getAfter(applicationRef).data.status == 'approved'
-        && getAfter(applicationRef).data.approvedBy == uid();
-    }
-
-    function validMemberStatusCountUpdate(fid) {
-      let targetUid = request.resource.data.lastMemberChangeUid;
-      let memberRef = memberPath(fid, targetUid);
-      let beforeMember = get(memberRef).data;
-      let afterMember = getAfter(memberRef).data;
-      let wasCounted = beforeMember.status in ['active', 'pending_payment'];
-      let willBeCounted = afterMember.status in ['active', 'pending_payment'];
-      let delta = (willBeCounted ? 1 : 0) - (wasCounted ? 1 : 0);
-      return isPresident(fid)
-        && targetUid is string
-        && exists(memberRef)
-        && existsAfter(memberRef)
-        && beforeMember.role != 'president'
-        && afterMember.status != beforeMember.status
-        && afterMember.statusChangedBy == uid()
-        && request.resource.data.lastMemberChangeType == 'status_changed'
-        && delta != 0
-        && request.resource.data.memberCount == resource.data.memberCount + delta
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'memberCount', 'lastMemberChangeUid', 'lastMemberChangeType', 'updatedAt'
-        ]);
-    }
-
-    function validMemberStatusFinanceUpdate(fid, targetUid) {
-      let memberRef = memberPath(fid, targetUid);
-      return isPresident(fid)
-        && exists(memberRef)
-        && existsAfter(memberRef)
-        && resource.data.status == get(memberRef).data.status
-        && request.resource.data.status == getAfter(memberRef).data.status
-        && request.resource.data.status in ['active', 'pending_payment', 'suspended', 'removed']
-        && request.resource.data.depositedTotal == resource.data.depositedTotal
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
-    }
-
-    function validProfileChangeApply(fid, targetUid) {
-      let requestId = request.resource.data.lastProfileChangeRequestId;
-      let requestRef = /databases/$(database)/documents/foundations/$(fid)/profileChangeRequests/$(requestId);
-      let change = getAfter(requestRef).data.changes;
-      return requestId is string
-        && existsAfter(requestRef)
-        && getAfter(requestRef).data.uid == targetUid
-        && getAfter(requestRef).data.status == 'approved'
-        && getAfter(requestRef).data.reviewedBy == uid()
-        && change is map
-        && (!('phone' in change.keys()) || request.resource.data.phone == change.phone)
-        && (!('address' in change.keys()) || request.resource.data.address == change.address)
-        && (!('facebookLink' in change.keys()) || request.resource.data.facebookLink == change.facebookLink)
-        && (!('messengerLink' in change.keys()) || request.resource.data.messengerLink == change.messengerLink)
-        && (!('intro' in change.keys()) || request.resource.data.intro == change.intro)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'phone', 'address', 'facebookLink', 'messengerLink', 'intro', 'updatedAt', 'lastProfileChangeRequestId'
-        ]);
-    }
-
-    function validApplicationApprovalBundle(fid, targetUid) {
-      let appRef = /databases/$(database)/documents/foundations/$(fid)/applications/$(targetUid);
-      let memberRef = memberPath(fid, targetUid);
-      let financeRef = /databases/$(database)/documents/foundations/$(fid)/memberFinances/$(targetUid);
-      let directoryRef = directoryPath(fid, targetUid);
-      let membershipRef = userMembershipPath(targetUid, fid);
-      let foundationAfter = getAfter(foundationPath(fid)).data;
-      return existsAfter(appRef)
-        && getAfter(appRef).data.status == 'approved'
-        && getAfter(appRef).data.approvedBy == uid()
-        && existsAfter(memberRef)
-        && getAfter(memberRef).data.role == 'member'
-        && getAfter(memberRef).data.status == 'pending_payment'
-        && existsAfter(financeRef)
-        && getAfter(financeRef).data.uid == targetUid
-        && getAfter(financeRef).data.depositedTotal == 0
-        && getAfter(financeRef).data.status == 'pending_payment'
-        && existsAfter(directoryRef)
-        && getAfter(directoryRef).data.uid == targetUid
-        && getAfter(directoryRef).data.status == 'pending_payment'
-        && existsAfter(membershipRef)
-        && getAfter(membershipRef).data.status == 'pending_payment'
-        && foundationAfter.memberCount == get(foundationPath(fid)).data.memberCount + 1
-        && foundationAfter.lastMemberChangeUid == targetUid
-        && foundationAfter.lastMemberChangeType == 'application_approved';
-    }
-
-    function validMemberExitApprovalBundle(fid, targetUid) {
-      let memberRef = memberPath(fid, targetUid);
-      let financeRef = /databases/$(database)/documents/foundations/$(fid)/memberFinances/$(targetUid);
-      let directoryRef = directoryPath(fid, targetUid);
-      let membershipRef = userMembershipPath(targetUid, fid);
-      let beforeMember = get(memberRef).data;
-      let foundationAfter = getAfter(foundationPath(fid)).data;
-      let wasCounted = beforeMember.status in ['active', 'pending_payment'];
-      return existsAfter(memberRef)
-        && getAfter(memberRef).data.status == 'removed'
-        && getAfter(memberRef).data.statusChangedBy == uid()
-        && existsAfter(financeRef)
-        && getAfter(financeRef).data.status == 'removed'
-        && existsAfter(directoryRef)
-        && getAfter(directoryRef).data.status == 'removed'
-        && existsAfter(membershipRef)
-        && getAfter(membershipRef).data.status == 'removed'
-        && (wasCounted
-          ? (foundationAfter.memberCount == get(foundationPath(fid)).data.memberCount - 1
-            && foundationAfter.lastMemberChangeUid == targetUid
-            && foundationAfter.lastMemberChangeType == 'status_changed')
-          : foundationAfter.memberCount == get(foundationPath(fid)).data.memberCount);
-    }
-
-    function validMemberMirrorBundle(fid, targetUid) {
-      let memberRef = memberPath(fid, targetUid);
-      let directoryRef = directoryPath(fid, targetUid);
-      let membershipRef = userMembershipPath(targetUid, fid);
-      let memberAfter = getAfter(memberRef).data;
-      let directoryAfter = getAfter(directoryRef).data;
-      let membershipAfter = getAfter(membershipRef).data;
-      return existsAfter(memberRef)
-        && existsAfter(directoryRef)
-        && existsAfter(membershipRef)
-        && directoryAfter.role == memberAfter.role
-        && directoryAfter.status == memberAfter.status
-        && membershipAfter.role == memberAfter.role
-        && membershipAfter.status == memberAfter.status
-        && directoryAfter.additionalRoles == memberAfter.additionalRoles
-        && membershipAfter.additionalRoles == memberAfter.additionalRoles;
-    }
-
-    match /users/{userId} {
-      allow read: if signedIn() && uid() == userId;
-      allow create, update: if signedIn() && uid() == userId
-        && request.resource.data.uid == userId;
-      allow delete: if false;
-
-      match /memberships/{fid} {
-        allow read: if signedIn() && uid() == userId;
-        allow create: if signedIn() && (
-          (uid() == userId
-            && existsAfter(memberPath(fid, userId))
-            && request.resource.data.role == getAfter(memberPath(fid, userId)).data.role
-            && request.resource.data.status == getAfter(memberPath(fid, userId)).data.status)
-          || (memberManager(fid)
-            && request.resource.data.role == 'member'
-            && request.resource.data.status == 'pending_payment'
-            && validApplicationApprovalBundle(fid, userId)));
-        allow update: if signedIn() && (
-          (isPresident(fid)
-            && existsAfter(memberPath(fid, userId))
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'additionalRoles', 'status', 'foundationName', 'updatedAt'])
-            && request.resource.data.role == getAfter(memberPath(fid, userId)).data.role
-            && request.resource.data.status == getAfter(memberPath(fid, userId)).data.status
-            && validMemberMirrorBundle(fid, userId))
-          || (financeOperator(fid)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-            && resource.data.status == 'pending_payment'
-            && request.resource.data.status == 'active'
-            && getAfter(memberPath(fid, userId)).data.status == 'active'
-            && getAfter(memberPath(fid, userId)).data.depositedTotal >= 100
-            && validMemberMirrorBundle(fid, userId)));
-        allow delete: if false;
-      }
+    match /foundationIdIndex/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if false;
     }
 
     match /foundations/{fid} {
-      // Signed-in users may inspect a foundation card before applying.
-      allow get, list: if signedIn();
-      allow create: if signedIn()
-        && validFoundationId(fid)
-        && request.resource.data.ownerUid == uid()
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 1;
-      allow update: if signedIn() && (
-        (isPresident(fid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'nameLower', 'description', 'address', 'settings', 'updatedAt']))
-        || (financeOperator(fid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalDeposits', 'totalExpenses', 'totalBalance', 'lastFinanceEntryId', 'lastFinanceCollection', 'updatedAt'])
-          && ((request.resource.data.lastFinanceCollection == 'deposits' && validDepositSummary(fid))
-            || (request.resource.data.lastFinanceCollection == 'expenses' && validExpenseSummary(fid))))
-        || (memberManager(fid) && validMemberApprovalCountUpdate(fid))
-        || (isPresident(fid) && validMemberStatusCountUpdate(fid)));
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update: if isPresident(fid) && resource.data.status != 'moved';
       allow delete: if false;
 
-      match /memberFinances/{memberUid} {
-        // Finance operators see only the financial summary, never private profile fields.
-        allow get: if signedIn() && (
-          uid() == memberUid || seniorFinance(fid) || hasPermission(fid, 'manageFinance'));
-        allow list: if seniorFinance(fid);
+      // OTP challenge records: written only by Cloud Functions.
+      match /otpChallenges/{uid} {
+        allow read, write: if false;
+      }
+
+      match /members/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || isMember(fid));
         allow create: if signedIn() && (
-          (uid() == memberUid
-            && getAfter(foundationPath(fid)).data.ownerUid == uid()
-            && existsAfter(memberPath(fid, memberUid))
-            && getAfter(memberPath(fid, memberUid)).data.role == 'president'
-            && request.resource.data.uid == memberUid
-            && request.resource.data.depositedTotal == 0
-            && request.resource.data.status == 'active')
-          || (memberManager(fid)
-            && request.resource.data.uid == memberUid
-            && request.resource.data.depositedTotal == 0
-            && request.resource.data.status == 'pending_payment'
-            && validApplicationApprovalBundle(fid, memberUid))
-          || (isPresident(fid)
-            && request.resource.data.uid == memberUid
-            && request.resource.data.depositedTotal == get(memberPath(fid, memberUid)).data.depositedTotal
-            && request.resource.data.status == get(memberPath(fid, memberUid)).data.status));
-        allow update: if (financeOperator(fid)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'depositedTotal', 'status', 'lastDepositEntryId', 'lastDepositDelta', 'updatedAt'
-            ])
-            && validDepositMemberUpdate(fid, memberUid))
-          || (isPresident(fid) && validMemberStatusFinanceUpdate(fid, memberUid));
+          (request.auth.uid == uid && request.resource.data.role == 'president')
+          || (isPresident(fid) && request.resource.data.role == 'member'
+              && request.resource.data.status == 'inactive')
+        );
+        // Role/permission changes and removal need OTP; profile and status changes do not.
+        allow update: if (isPresident(fid) && (
+            (request.resource.data.role == resource.data.role
+              && request.resource.data.get('permissions', {}) == resource.data.get('permissions', {})
+              && request.resource.data.status != 'removed')
+            || otpOk(fid)))
+          || (hasPerm(fid, 'members.suspend') && request.resource.data.status != 'removed'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusUpdatedAt']))
+          || (hasPerm(fid, 'deposits.create') && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
         allow delete: if false;
       }
 
-      match /members/{memberUid} {
-        allow get: if signedIn() && (
-          uid() == memberUid || isPresident(fid) || memberManager(fid));
-        allow list: if memberManager(fid);
-        allow create: if signedIn() && (
-          (uid() == memberUid
-            && getAfter(foundationPath(fid)).data.ownerUid == uid()
-            && request.resource.data.role == 'president'
-            && request.resource.data.status == 'active')
-          || (memberManager(fid)
-            && request.resource.data.role == 'member'
-            && request.resource.data.status == 'pending_payment'
-            && request.resource.data.permissions is map
-            && request.resource.data.permissions.size() == 0
-            && validApplicationApprovalBundle(fid, memberUid)));
-        allow update: if signedIn() && (
-          (isPresident(fid)
-            && memberUid != uid()
-            && resource.data.role != 'president'
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'role', 'additionalRoles', 'permissions', 'status', 'statusReason',
-              'statusChangedBy', 'statusChangedAt', 'displayName', 'phone', 'address',
-              'facebookLink', 'messengerLink', 'intro', 'updatedAt'
-            ])
-            && request.resource.data.role in ['vicePresident', 'generalSecretary', 'cashier', 'assistantCashier', 'admin', 'member']
-            && request.resource.data.permissions is map
-            && request.resource.data.permissions.keys().hasOnly(['manageMembers', 'manageFinance', 'manageNotices', 'viewAuditLogs'])
-            && (!('additionalRoles' in request.resource.data.keys())
-              || (request.resource.data.additionalRoles is list
-                && request.resource.data.additionalRoles.hasOnly(['vicePresident', 'generalSecretary', 'cashier', 'assistantCashier', 'admin'])
-                && !request.resource.data.additionalRoles.hasAny(['president'])))
-            && validMemberMirrorBundle(fid, memberUid))
-          || (memberManager(fid) && validProfileChangeApply(fid, memberUid))
-          || (financeOperator(fid)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['depositedTotal', 'status', 'updatedAt', 'lastDepositEntryId', 'lastDepositDelta'])
-            && validDepositMemberUpdate(fid, memberUid)
-            && validMemberMirrorBundle(fid, memberUid)));
+      match /memberContacts/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || hasPerm(fid, 'members.view'));
+        allow create: if isPresident(fid);
+        allow update: if isPresident(fid) || hasPerm(fid, 'members.edit')
+          || (request.auth.uid == uid && inGoodStanding(fid));
         allow delete: if false;
       }
 
-      match /memberDirectory/{memberUid} {
-        allow get, list: if fullMember(fid);
-        allow create: if signedIn() && (
-          (uid() == memberUid && existsAfter(memberPath(fid, memberUid)) && getAfter(memberPath(fid, memberUid)).data.status in ['active', 'pending_payment'])
-          || (memberManager(fid)
-            && request.resource.data.uid == memberUid
-            && request.resource.data.role == 'member'
-            && request.resource.data.status == 'pending_payment'
-            && validApplicationApprovalBundle(fid, memberUid)));
-        allow update: if (isPresident(fid)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'additionalRoles', 'status', 'updatedAt'])
-            && request.resource.data.role in ['president', 'vicePresident', 'generalSecretary', 'cashier', 'assistantCashier', 'admin', 'member']
-            && request.resource.data.status in ['active', 'pending_payment', 'suspended', 'removed']
-            && existsAfter(memberPath(fid, memberUid))
-            && request.resource.data.role == getAfter(memberPath(fid, memberUid)).data.role
-            && request.resource.data.status == getAfter(memberPath(fid, memberUid)).data.status
-            && validMemberMirrorBundle(fid, memberUid))
-          || (financeOperator(fid)
-            && resource.data.status == 'pending_payment'
-            && request.resource.data.status == 'active'
-            && getAfter(memberPath(fid, memberUid)).data.status == 'active'
-            && getAfter(memberPath(fid, memberUid)).data.depositedTotal >= 100
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-            && validMemberMirrorBundle(fid, memberUid));
+      match /applications/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid || hasPerm(fid, 'applications.review'));
+        allow create: if signedIn() && request.auth.uid == uid && request.resource.data.status == 'pending';
+        allow update: if hasPerm(fid, 'applications.review');
         allow delete: if false;
       }
 
-      match /applications/{applicantUid} {
-        allow create: if signedIn() && uid() == applicantUid
-          && get(foundationPath(fid)).data.settings.applicationsEnabled != false
-          && !exists(memberPath(fid, applicantUid))
-          && !exists(/databases/$(database)/documents/foundations/$(fid)/applications/$(applicantUid))
-          && request.resource.data.uid == applicantUid
-          && request.resource.data.status == 'pending'
-          && request.resource.data.name is string;
-        allow get, list: if signedIn() && (uid() == applicantUid || memberManager(fid));
-        allow update: if (memberManager(fid)
-          && resource.data.status == 'pending'
-          && request.resource.data.status in ['approved', 'declined']
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedBy', 'approvedAt', 'reviewedBy', 'reviewedAt', 'updatedAt'])
-          && ((request.resource.data.status == 'approved'
-              && request.resource.data.approvedBy == uid()
-              && request.resource.data.approvedAt is timestamp
-              && validApplicationApprovalBundle(fid, applicantUid))
-            || (request.resource.data.status == 'declined'
-              && request.resource.data.reviewedBy == uid()
-              && request.resource.data.reviewedAt is timestamp)))
-          || (signedIn() && uid() == applicantUid && resource.data.status == 'declined'
-            && request.resource.data.status == 'pending'
-            && request.resource.data.uid == applicantUid
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'name', 'phone', 'address', 'facebookLink', 'messengerLink', 'referralName',
-              'intro', 'email', 'photoUrl', 'status', 'createdAt', 'updatedAt'
-            ]));
-        allow delete: if false;
-      }
-
-      match /profileChangeRequests/{requestId} {
-        allow get, list: if signedIn() && (uid() == resource.data.uid || memberManager(fid));
-        allow create: if fullMember(fid)
-          && request.resource.data.uid == uid()
-          && request.resource.data.status == 'pending'
-          && request.resource.data.changes is map
-          && request.resource.data.changes.size() > 0
-          && request.resource.data.changes.keys().hasOnly(['phone', 'address', 'facebookLink', 'messengerLink', 'intro'])
-          && (!('phone' in request.resource.data.changes.keys()) || request.resource.data.changes.phone is string)
-          && (!('address' in request.resource.data.changes.keys()) || request.resource.data.changes.address is string)
-          && (!('facebookLink' in request.resource.data.changes.keys()) || request.resource.data.changes.facebookLink is string)
-          && (!('messengerLink' in request.resource.data.changes.keys()) || request.resource.data.changes.messengerLink is string)
-          && (!('intro' in request.resource.data.changes.keys()) || request.resource.data.changes.intro is string);
-        allow update: if memberManager(fid)
-          && resource.data.status == 'pending'
-          && request.resource.data.status in ['approved', 'rejected']
-          && request.resource.data.reviewedBy == uid()
-          && request.resource.data.reviewedAt is timestamp
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'updatedAt'])
-          && (request.resource.data.status == 'rejected'
-            || (existsAfter(memberPath(fid, resource.data.uid))
-              && getAfter(memberPath(fid, resource.data.uid)).data.lastProfileChangeRequestId == requestId));
-        allow delete: if false;
-      }
-
-      match /deposits/{entryId} {
-        allow read: if signedIn() && (seniorFinance(fid) || (hasMembership(fid) && resource.data.memberUid == uid()));
-        allow create: if financeOperator(fid)
-          && request.resource.data.createdBy == uid()
-          && request.resource.data.amount is number
-          && request.resource.data.amount > 0
-          && request.resource.data.status == 'active'
-          && request.resource.data.memberUid is string
-          && exists(memberPath(fid, request.resource.data.memberUid))
-          && get(memberPath(fid, request.resource.data.memberUid)).data.status in ['active', 'pending_payment'];
-        allow update: if resource.data.status == 'active'
-          && (seniorFinance(fid)
-            || (fullMember(fid)
-              && resource.data.createdBy == uid()
-              && request.time < resource.data.createdAt + duration.value(1, 'h')))
-          && request.resource.data.amount is number
-          && request.resource.data.amount > 0
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'title', 'amount', 'note', 'method', 'updatedAt', 'editReason', 'lastEditedBy'
-          ])
-          && request.resource.data.lastEditedBy == uid();
-        allow delete: if false;
-      }
-
-      match /expenses/{entryId} {
-        allow read: if fullMember(fid) || financeOperator(fid);
-        allow create: if seniorFinance(fid)
-          && request.resource.data.createdBy == uid()
-          && request.resource.data.status == 'active'
-          && request.resource.data.amount is number
+      match /deposits/{depId} {
+        allow read: if signedIn() && (
+          resource.data.memberUid == request.auth.uid
+          || hasPerm(fid, 'reports.view') || hasPerm(fid, 'deposits.create') || hasPerm(fid, 'deposits.edit')
+        );
+        allow create: if hasPerm(fid, 'deposits.create')
+          && request.resource.data.enteredBy == request.auth.uid
           && request.resource.data.amount > 0;
-        allow update: if seniorFinance(fid)
-          && resource.data.status == 'active'
-          && request.resource.data.amount is number
-          && ((request.resource.data.status == 'active' && request.resource.data.amount > 0)
-            || (request.resource.data.status == 'void' && resource.data.status == 'active' && request.resource.data.amount == 0
-              && request.resource.data.voidedAmount == resource.data.amount
-              && request.resource.data.voidReason is string && request.resource.data.voidReason.size() > 0
-              && request.resource.data.voidedBy == uid()))
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'title', 'amount', 'note', 'updatedAt', 'editReason', 'lastEditedBy',
-            'status', 'voidedAmount', 'voidedAt', 'voidedBy', 'voidReason'
-          ])
-          && request.resource.data.lastEditedBy == uid();
+        // Correction: President/Cashier with deposits.edit at any time; the person who entered it, within 1 hour.
+        allow update: if (
+          hasPerm(fid, 'deposits.edit')
+          || (resource.data.enteredBy == request.auth.uid && request.time < resource.data.date + duration.value(1, 'h'))
+        ) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note']);
         allow delete: if false;
       }
 
-      match /projects/{projectId} {
-        allow read: if fullMember(fid);
-        // Only the President can create, edit or close projects.
-        allow create: if isPresident(fid) && request.resource.data.createdBy == uid();
-        allow update: if isPresident(fid)
-          || (financeOperator(fid)
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'income', 'expense', 'updatedAt', 'lastFinanceEntryId', 'lastFinanceCollection'
-            ])
-            && validProjectFinanceUpdate(fid, projectId));
+      match /expenses/{expId} {
+        allow read: if signedIn() && (hasPerm(fid, 'reports.view') || hasPerm(fid, 'expenses.create'));
+        allow create: if hasPerm(fid, 'expenses.create')
+          && request.resource.data.enteredBy == request.auth.uid
+          && request.resource.data.amount > 0;
+        allow update: if hasPerm(fid, 'expenses.create')
+          && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'amount', 'description', 'projectId', 'lastEditedBy', 'lastEditedAt', 'attachments']);
         allow delete: if false;
       }
 
-      match /notices/{noticeId} {
-        allow read: if fullMember(fid) && get(foundationPath(fid)).data.settings.notificationsEnabled != false;
-        allow create: if noticeManager(fid)
-          && get(foundationPath(fid)).data.settings.notificationsEnabled != false
-          && request.resource.data.authorUid == uid();
-        allow update: if hasPermission(fid, 'manageNotices')
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'category', 'target', 'updatedAt']);
+      match /projects/{pid} {
+        allow read: if isMember(fid);
+        allow create, update: if isPresident(fid);
         allow delete: if false;
       }
 
-      match /groups/{groupId} {
-        allow read: if fullMember(fid) && get(foundationPath(fid)).data.settings.groupChatEnabled == true;
-        allow create: if isPresident(fid)
-          && get(foundationPath(fid)).data.settings.groupChatEnabled == true
-          && request.resource.data.createdBy == uid()
-          && request.resource.data.retentionDays in [7, 30, 90, 365];
-        allow update: if isPresident(fid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'retentionDays', 'updatedAt'])
-          && request.resource.data.retentionDays in [7, 30, 90, 365];
-        allow delete: if false;
-
-        match /messages/{messageId} {
-          allow read: if fullMember(fid) && get(foundationPath(fid)).data.settings.groupChatEnabled == true;
-          allow create: if fullMember(fid)
-            && get(foundationPath(fid)).data.settings.groupChatEnabled == true
-            && request.resource.data.senderUid == uid()
-            && request.resource.data.text is string
-            && request.resource.data.text.size() > 0
-            && request.resource.data.text.size() <= 4000
-            && request.resource.data.expireAt is timestamp
-            && exists(/databases/$(database)/documents/foundations/$(fid)/groups/$(groupId))
-            && get(/databases/$(database)/documents/foundations/$(fid)/groups/$(groupId)).data.retentionDays in [7, 30, 90, 365]
-            && request.resource.data.expireAt > request.time
-            && request.resource.data.expireAt <= request.time + duration.value(get(/databases/$(database)/documents/foundations/$(fid)/groups/$(groupId)).data.retentionDays, 'd');
-          allow update, delete: if false;
-        }
-      }
-
-      match /meetings/{meetingId} {
-        allow read: if fullMember(fid);
-        allow create: if isPresident(fid)
-          && request.resource.data.createdBy == uid()
-          && request.resource.data.title is string
-          && request.resource.data.title.size() > 0
-          && request.resource.data.startAt is timestamp;
-        allow update, delete: if isPresident(fid);
-      }
-
-      match /polls/{pollId} {
-        allow read: if fullMember(fid) && get(foundationPath(fid)).data.settings.pollsEnabled == true;
-        allow create: if isPresident(fid)
-          && get(foundationPath(fid)).data.settings.pollsEnabled == true
-          && request.resource.data.createdBy == uid()
-          && request.resource.data.secret is bool
-          && request.resource.data.status == 'open'
-          && request.resource.data.endAt is timestamp
-          && request.resource.data.endAt > request.time
-          && request.resource.data.options is list
-          && request.resource.data.options.size() >= 2
-          && request.resource.data.options.size() <= 5;
-        allow update: if isPresident(fid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'closedAt', 'resultsPublished', 'resultCounts', 'totalVotes'])
-          && ((resource.data.status == 'open'
-              && request.resource.data.status == 'closed'
-              && request.resource.data.closedAt is timestamp
-              && request.resource.data.resultsPublished != true
-              && !('resultCounts' in request.resource.data.keys())
-              && !('totalVotes' in request.resource.data.keys()))
-            || (resource.data.status == 'closed'
-              && request.resource.data.status == 'closed'
-              && resource.data.resultsPublished != true
-              && request.resource.data.resultsPublished == true
-              && request.resource.data.resultCounts is map
-              && request.resource.data.totalVotes is number));
-        allow delete: if false;
-
-        match /ballots/{ballotId} {
-          allow get, list: if fullMember(fid)
-            && ((isPresident(fid)
-                && get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.status == 'closed')
-              || (get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.secret == false
-                && get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.resultsPublished == true));
-          allow create: if fullMember(fid)
-            && get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.status == 'open'
-            && get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.endAt is timestamp
-            && request.time < get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.endAt
-            && request.resource.data.keys().hasOnly(['option', 'createdAt'])
-            && existsAfter(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/receipts/$(uid()))
-            && getAfter(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/receipts/$(uid())).data.ballotId == ballotId
-            && request.resource.data.option is string
-            && request.resource.data.option in get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.options
-            && existsAfter(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/receipts/$(uid()))
-            && !exists(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/receipts/$(uid()));
-          allow update, delete: if false;
-        }
-
-        match /receipts/{voterUid} {
-          allow get: if fullMember(fid) && uid() == voterUid;
-          allow list: if false;
-          allow create: if fullMember(fid)
-            && uid() == voterUid
-            && get(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)).data.status == 'open'
-            && request.resource.data.uid == uid()
-            && request.resource.data.keys().hasOnly(['uid', 'ballotId', 'createdAt'])
-            && request.resource.data.ballotId is string
-            && request.resource.data.ballotId.size() > 0
-            && existsAfter(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/ballots/$(request.resource.data.ballotId))
-            && getAfter(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/ballots/$(request.resource.data.ballotId)).data.option is string
-            && !exists(/databases/$(database)/documents/foundations/$(fid)/polls/$(pollId)/receipts/$(voterUid));
-          allow update, delete: if false;
-        }
-
-      }
-
-      match /auditLogs/{logId} {
-        allow read: if hasPermission(fid, 'viewAuditLogs');
-        allow create: if fullMember(fid)
-          && (isPresident(fid) || financeOperator(fid) || memberManager(fid) || noticeManager(fid))
-          && request.resource.data.actorUid == uid()
-          && request.resource.data.action is string
-          && request.resource.data.message is string;
+      match /transfers/{tid} {
+        allow read: if signedIn() && (isPresident(fid) || hasPerm(fid, 'reports.view'));
+        allow create: if isPresident(fid) && request.resource.data.amount > 0
+          && request.resource.data.from == 'general';
         allow update, delete: if false;
       }
 
-      match /membershipRequests/{requestUid} {
-        allow create: if fullMember(fid)
-          && uid() == requestUid
-          && request.resource.data.uid == uid()
-          && request.resource.data.status == 'pending'
-          && request.resource.data.reason is string
-          && request.resource.data.reason.size() > 0;
-        allow get, list: if isPresident(fid) || uid() == requestUid;
-        allow update: if (isPresident(fid)
-            && resource.data.uid == requestUid
-            && resource.data.status == 'pending'
-            && request.resource.data.status in ['approved', 'declined']
-            && request.resource.data.reviewedBy == uid()
-            && request.resource.data.reviewedAt is timestamp
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt', 'reason'])
-            && (request.resource.data.status == 'declined' || validMemberExitApprovalBundle(fid, requestUid)))
-          || (fullMember(fid) && uid() == requestUid
-            && resource.data.status in ['declined', 'rejected']
-            && request.resource.data.status == 'pending'
-            && request.resource.data.uid == uid()
-            && request.resource.data.reason is string
-            && request.resource.data.reason.size() > 0
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid', 'displayName', 'reason', 'status', 'requestedAt']));
+      // Notices: members read; only those with notices.publish write.
+      match /notices/{nid} {
+        allow read: if isMember(fid);
+        allow create: if hasPerm(fid, 'notices.publish') && request.resource.data.publisherUid == request.auth.uid;
+        allow update: if hasPerm(fid, 'notices.publish')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'body', 'category', 'audience']);
         allow delete: if false;
       }
+
+      match /meetings/{mid} {
+        allow read: if isMember(fid);
+        allow create, update: if hasPerm(fid, 'meetings.manage');
+        allow delete: if false;
+      }
+
+      match /votes/{vid} {
+        allow read: if isMember(fid);
+        allow create: if hasPerm(fid, 'votes.manage')
+          && request.resource.data.closed == false && request.resource.data.resultsPublished == false;
+        allow update: if hasPerm(fid, 'votes.manage')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed', 'resultsPublished']);
+        allow delete: if false;
+
+        // Open (non-secret) ballot: one per member, enforced by create-only.
+        match /ballots/{uid} {
+          allow read: if signedIn() && (
+            request.auth.uid == uid || isPresident(fid)
+            || (voteDoc(fid, vid).resultsPublished == true && voteDoc(fid, vid).secret == false)
+          );
+          allow create: if signedIn() && request.auth.uid == uid && inGoodStanding(fid)
+            && voteDoc(fid, vid).secret == false && voteOpen(fid, vid);
+          allow update, delete: if false;
+        }
+
+        // Secret ballot step 1: a receipt marks that the member may vote once.
+        match /voteReceipts/{uid} {
+          allow read: if signedIn() && (request.auth.uid == uid || isPresident(fid));
+          allow create: if signedIn() && request.auth.uid == uid && inGoodStanding(fid)
+            && voteDoc(fid, vid).secret == true && voteOpen(fid, vid)
+            && request.resource.data.used == false;
+          allow update: if request.auth.uid == uid && resource.data.used == false
+            && request.resource.data.used == true && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used']);
+          allow delete: if false;
+        }
+
+        // Secret ballot step 2: anonymous choice, allowed only while the receipt is unused.
+        match /secretBallots/{bid} {
+          allow read: if isPresident(fid) || voteDoc(fid, vid).resultsPublished == true;
+          allow create: if signedIn() && inGoodStanding(fid) && voteOpen(fid, vid)
+            && voteDoc(fid, vid).secret == true
+            && get(/databases/$(database)/documents/foundations/$(fid)/votes/$(vid)/voteReceipts/$(request.auth.uid)).data.used == false
+            && request.resource.data.keys().hasOnly(['choice']);
+          allow update, delete: if false;
+        }
+      }
+
+      // Group chat only. There is no one-to-one or private chat collection.
+      function chatOn(fid) {
+        return get(/databases/$(database)/documents/foundations/$(fid)).data.chatEnabled == true;
+      }
+      match /messages/{mid} {
+        allow read: if inGoodStanding(fid) && chatOn(fid);
+        allow create: if inGoodStanding(fid) && chatOn(fid)
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000;
+        // Any member may report a message; only the President may delete one.
+        allow update: if inGoodStanding(fid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportedBy']);
+        allow delete: if isPresident(fid);
+      }
+
+      match /auditLogs/{logId} {
+        allow read: if isPresident(fid);
+        allow create: if isMember(fid) && request.resource.data.byUid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // Global profile and personal inbox: each person edits only their own profile.
+    // Inbox entries can be written by a member of the same foundation (sender),
+    // to a member of that foundation or, for approvals and rejections, to any person.
+    match /users/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+
+      match /notifications/{nid} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+          && request.resource.data.sender == request.auth.uid
+          && exists(/databases/$(database)/documents/foundations/$(request.resource.data.fid)/members/$(request.auth.uid))
+          && (
+            exists(/databases/$(database)/documents/foundations/$(request.resource.data.fid)/members/$(uid))
+            || get(/databases/$(database)/documents/foundations/$(request.resource.data.fid)/members/$(request.auth.uid)).data.role == 'president'
+          );
+        allow update: if signedIn() && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    match /users/{uid}/memberships/{fid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && (
+        (request.auth.uid == uid && (!exists(/databases/$(database)/documents/foundations/$(fid))
+                                     || exists(memberDoc(fid))))
+        || isPresident(fid)
+      );
+      allow update, delete: if isPresident(fid) && otpOk(fid);
     }
   }
 }

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20">
+<title>আমার সদস্যপদ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#1B5E20; --g2:#2E7D32; --soft:#EEF6EE; --line:#D7E8D7; --text:#1d1d1d; --muted:#5d6b5d; --bg:#fbfdfb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width:560px; margin:0 auto; padding:14px 14px 60px; }
+  h1 { font-size:21px; margin:4px 0 2px; color:var(--g); }
+  h2 { font-size:17px; margin:0 0 10px; color:var(--g); }
+  a { color:var(--g); }
+  .muted { color:var(--muted); font-size:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .stat { background:var(--soft); border-radius:12px; padding:10px; }
+  .stat b { display:block; font-size:17px; color:var(--g); }
+  .bar { height:10px; background:#e3efe3; border-radius:99px; overflow:hidden; margin-top:8px; }
+  .bar > i { display:block; height:100%; background:var(--g2); }
+  .notice { background:#fff8e1; border:1px solid #f0d98a; border-radius:12px; padding:12px; font-size:15px; }
+  .row { display:flex; justify-content:space-between; gap:8px; padding:9px 0; border-bottom:1px solid #eef3ee; }
+  .row:last-child { border-bottom:0; }
+  .hidden { display:none !important; }
+  button { font:inherit; font-size:15px; padding:10px 12px; border-radius:11px; border:1px solid var(--g); background:var(--g); color:#fff; width:100%; margin-top:8px; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--g); }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#263238; color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; max-width:90%; z-index:9; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<main>
+  <div><a id="back" href="index.html">← ফাউন্ডেশনের পেজ</a></div>
+  <h1 id="fname">লোড হচ্ছে…</h1>
+  <p class="muted" id="fid"></p>
+
+  <section class="card">
+    <div class="grid">
+      <div class="stat"><span class="muted">আমার পদ</span><b id="role">—</b></div>
+      <div class="stat"><span class="muted">সদস্যপদ</span><b id="status">—</b></div>
+    </div>
+    <p class="muted" style="margin:12px 0 0">১০০ টাকা সক্রিয়করণ: এ পর্যন্ত জমা <b id="total">০</b> টাকা, বাকি <b id="left">১০০</b> টাকা</p>
+    <div class="bar"><i id="bar" style="width:0%"></i></div>
+    <div id="inactive-note" class="notice hidden" style="margin-top:12px">
+      আপনার সদস্যপদ সম্পূর্ণ সক্রিয় করতে কমপক্ষে ১০০ টাকা জমা দিতে হবে। ১০০ টাকা পূর্ণ না হওয়া পর্যন্ত আপনি অ্যাপের সকল সদস্য-সুবিধা ব্যবহার করতে পারবেন না। তবে ফাউন্ডেশনের সাধারণ তথ্য ও আপনার নিজের জমার হিসাব দেখতে পারবেন।
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>আমার জমার ইতিহাস</h2>
+    <div id="deposits"><p class="muted">লোড হচ্ছে…</p></div>
+  </section>
+
+  <section class="card">
+    <h2>নোটিশ</h2>
+    <div id="notices"><p class="muted">লোড হচ্ছে…</p></div>
+  </section>
+
+  <section class="card">
+    <h2>আসন্ন মিটিং</h2>
+    <div id="meetings"><p class="muted">লোড হচ্ছে…</p></div>
+  </section>
+
+  <section class="card">
+    <h2>ভোট</h2>
+    <p class="muted">ভোট পেজ পরের ধাপে যুক্ত হবে।</p>
+    <a id="vote-link" href="#" style="display:block;text-align:center;padding:10px;border:1px solid #1B5E20;border-radius:11px;color:#1B5E20;text-decoration:none">ভোট দেখুন</a>
+    <a id="chat-link" href="#" style="display:block;text-align:center;padding:10px;margin-top:8px;border:1px solid #1B5E20;border-radius:11px;color:#1B5E20;text-decoration:none">গ্রুপ চ্যাট</a>
+  </section>
+</main>
+
+<script type="module">
+import {
+  onUser, param, go, $, el, toast, banglaError, getFoundation, watchMember, ROLE_LABELS, STATUS_LABELS,
+  ACTIVATION_AMOUNT, listDocs, myDeposits, fmtDate, configured, sumOf,
+} from "./connector.js";
+
+const fid = param("fid");
+if (!fid) go("index.html");
+$("#back").href = `main.html?fid=${encodeURIComponent(fid)}`;
+if (!configured) toast("Firebase সেটিংস বসানো হয়নি।");
+
+const dateNum = (r) => (r.date && r.date.toMillis ? r.date.toMillis() : (r.publishedAt && r.publishedAt.toMillis ? r.publishedAt.toMillis() : 0));
+
+onUser((user) => {
+  if (!user) return go("index.html");
+  watchMember(fid, user.uid, async (m) => {
+    if (!m || m.status === "removed") return go("main.html", { fid });
+    const f = await getFoundation(fid);
+    $("#fname").textContent = f?.name || fid;
+    $("#fid").textContent = `ID: ${fid}`;
+    $("#role").textContent = ROLE_LABELS[m.role] || m.role;
+    $("#vote-link").href = `vote.html?fid=${encodeURIComponent(fid)}`;
+    $("#chat-link").href = `chat.html?fid=${encodeURIComponent(fid)}`;
+    $("#status").textContent = STATUS_LABELS[m.status] || m.status;
+    await loadDeposits(user.uid);
+    await loadNotices(m.role);
+    await loadMeetings();
+  });
+});
+
+async function loadDeposits(u) {
+  const deps = (await myDeposits(fid, u))
+    .filter((d) => d.memberUid === u && d.status === "approved")
+    .sort((a, b) => dateNum(b) - dateNum(a));
+  const total = sumOf(deps);
+  const left = Math.max(0, ACTIVATION_AMOUNT - total);
+  $("#total").textContent = total;
+  $("#left").textContent = left;
+  $("#bar").style.width = Math.min(100, (total / ACTIVATION_AMOUNT) * 100) + "%";
+  $("#inactive-note").classList.toggle("hidden", total >= ACTIVATION_AMOUNT);
+  $("#deposits").replaceChildren(...(deps.length ? deps.map((d) => el("div", { class: "row" },
+    el("div", {}, el("b", {}, `${d.amount} টাকা`), el("div", { class: "muted" }, `মাধ্যম: ${d.method || "—"} • ${fmtDate(d.date)}`)))) :
+    [el("p", { class: "muted" }, "এখনো কোনো জমা নেই।")]));
+}
+
+async function loadNotices(role) {
+  const all = (await listDocs(["foundations", fid, "notices"])).sort((a, b) => dateNum(b) - dateNum(a));
+  const mine = all.filter((n) => !n.audience || n.audience === "all" || n.audience === role).slice(0, 30);
+  $("#notices").replaceChildren(...(mine.length ? mine.map((n) => el("div", { class: "row" },
+    el("div", {}, el("b", {}, n.title || ""), el("div", { class: "muted" }, `${n.publisherName || ""} • ${fmtDate(n.publishedAt)}`),
+      el("div", {}, n.body || "")))) : [el("p", { class: "muted" }, "এখনো কোনো নোটিশ নেই।")]));
+}
+
+async function loadMeetings() {
+  const now = Date.now();
+  const ms = (await listDocs(["foundations", fid, "meetings"]))
+    .filter((m) => (m.date && m.date.toMillis ? m.date.toMillis() : 0) >= now)
+    .sort((a, b) => dateNum(a) - dateNum(b));
+  $("#meetings").replaceChildren(...(ms.length ? ms.map((m) => el("div", { class: "row" },
+    el("div", {}, el("b", {}, m.title || ""), el("div", { class: "muted" }, `${fmtDate(m.date)} • ${m.location || "—"}`),
+      m.onlineLink ? el("div", { class: "muted" }, `অনলাইন: ${m.onlineLink}`) : null))) :
+    [el("p", { class: "muted" }, "কোনো আসন্ন মিটিং নেই।")]));
+}
+</script>
+</body>
+</html>

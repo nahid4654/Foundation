@@ -1,0 +1,22 @@
+rules_version = '2';
+// Files (expense bills) live under foundations/{fid}/expenses/{expId}/.
+// Only members with expenses.create (or the President) can upload; members can view.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /foundations/{fid}/expenses/{expId}/{file} {
+      function memberData() {
+        return firestore.get(/databases/(default)/documents/foundations/$(fid)/members/$(request.auth.uid)).data;
+      }
+      allow read: if request.auth != null
+        && exists(/databases/(default)/documents/foundations/$(fid)/members/$(request.auth.uid));
+      allow write: if request.auth != null
+        && exists(/databases/(default)/documents/foundations/$(fid)/members/$(request.auth.uid))
+        && (memberData().role == 'president' || memberData().permissions.get('expenses.create', false) == true)
+        && request.resource.size < 5 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

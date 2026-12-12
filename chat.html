@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1B5E20">
+<title>গ্রুপ চ্যাট</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --g:#1B5E20; --soft:#EEF6EE; --line:#D7E8D7; --muted:#5d6b5d; --bg:#fbfdfb; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:var(--bg); color:#1d1d1d; display:flex; flex-direction:column; }
+  header { padding:12px 14px; background:#fff; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header h1 { font-size:17px; margin:0; color:var(--g); }
+  header a { color:var(--g); font-size:14px; text-decoration:none; }
+  .switch { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  #log { flex:1; overflow-y:auto; padding:12px; display:flex; flex-direction:column-reverse; }
+  .msg { max-width:80%; padding:8px 10px; border-radius:12px; margin:4px 0; background:#f2f2f2; align-self:flex-start; }
+  .msg.mine { background:#dcefd9; align-self:flex-end; }
+  .msg small { display:block; color:var(--muted); font-size:11px; }
+  .msg .acts { margin-top:4px; }
+  .msg .acts button { font:inherit; font-size:12px; background:none; border:0; color:var(--g); padding:0 6px 0 0; cursor:pointer; }
+  .msg .acts button.del { color:#b71c1c; }
+  form { display:flex; gap:8px; padding:10px; background:#fff; border-top:1px solid var(--line); }
+  input { flex:1; font:inherit; font-size:16px; padding:10px 12px; border:1px solid #bcd3bc; border-radius:12px; }
+  button.send { font:inherit; padding:10px 16px; border-radius:12px; border:0; background:var(--g); color:#fff; cursor:pointer; }
+  .notice { margin:12px; padding:12px; background:#fff8e1; border:1px solid #f0d98a; border-radius:12px; font-size:15px; }
+  .hidden { display:none !important; }
+  .toast { position:fixed; left:50%; bottom:80px; transform:translateX(-50%); background:#263238; color:#fff; padding:10px 16px; border-radius:12px; opacity:0; transition:.25s; max-width:90%; z-index:30; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <a id="back" href="index.html">← ফিরুন</a>
+  <h1 id="title">গ্রুপ চ্যাট</h1>
+  <label class="switch hidden" id="switch-wrap"><input type="checkbox" id="chat-on"> চালু</label>
+</header>
+<div id="auto" class="hidden" style="padding:8px 12px;font-size:13px;background:#fff;border-bottom:1px solid #D7E8D7">
+  অটো-মুছুন (দিন, ০ = বন্ধ): <input id="auto-days" type="number" min="0" style="width:80px;padding:4px"> <button id="auto-save" style="padding:4px 10px;border:0;background:#1B5E20;color:#fff;border-radius:8px">সংরক্ষণ</button>
+</div>
+<div class="notice hidden" id="off">গ্রুপ চ্যাট এখন বন্ধ আছে। সভাপতি চালু করলে সদস্যরা বার্তা পাঠাতে পারবেন। শুধু গ্রুপ চ্যাট; ব্যক্তিগত চ্যাট নেই।</div>
+<div id="log"></div>
+<form id="send-form" class="hidden">
+  <input id="text" maxlength="2000" placeholder="বার্তা লিখুন" autocomplete="off">
+  <button class="send" type="submit">পাঠান</button>
+</form>
+
+<script type="module">
+import {
+  onUser, param, go, $, el, toast, banglaError, getFoundation, watchMember, can, uid, fmtDate,
+  watchMessages, sendMessage, reportMessage, deleteMessage, setChatEnabled, setAutoDelete, configured,
+} from "./connector.js";
+
+const fid = param("fid");
+if (!fid) go("index.html");
+$("#back").href = `main.html?fid=${encodeURIComponent(fid)}`;
+if (!configured) toast("Firebase সেটিংস বসানো হয়নি।");
+
+let me = null, unsub = null, enabled = false;
+
+onUser((user) => {
+  if (!user) return go("index.html");
+  watchMember(fid, user.uid, async (m) => {
+    if (!m || m.status === "removed") return go("main.html", { fid });
+    me = m;
+    const f = await getFoundation(fid);
+    $("#title").textContent = `গ্রুপ চ্যাট: ${f?.name || fid}`;
+    const isPres = m.role === "president";
+    $("#switch-wrap").classList.toggle("hidden", !isPres);
+    $("#chat-on").checked = f?.chatEnabled === true;
+    $("#auto").classList.toggle("hidden", !isPres);
+    $("#auto-days").value = f?.autoDeleteDays || 0;
+    enabled = f?.chatEnabled === true;
+    $("#off").classList.toggle("hidden", enabled);
+    $("#send-form").classList.toggle("hidden", !enabled || m.status === "suspended");
+    if (enabled && !unsub) unsub = watchMessages(fid, render);
+    if (!enabled && unsub) { unsub(); unsub = null; $("#log").replaceChildren(); }
+  });
+});
+
+$("#chat-on").addEventListener("change", async (e) => {
+  try { await setChatEnabled(fid, e.target.checked); toast(e.target.checked ? "গ্রুপ চ্যাট চালু হয়েছে।" : "গ্রুপ চ্যাট বন্ধ হয়েছে।"); }
+  catch (err) { e.target.checked = !e.target.checked; toast(banglaError(err)); }
+});
+
+$("#auto-save").addEventListener("click", async () => {
+  try { await setAutoDelete(fid, $("#auto-days").value); toast("সংরক্ষিত হয়েছে।"); }
+  catch (err) { toast(banglaError(err)); }
+});
+
+$("#send-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const t = $("#text").value;
+  try { await sendMessage(fid, t); $("#text").value = ""; }
+  catch (err) { toast(banglaError(err)); }
+});
+
+// Newest first; the column is reversed so the newest message sits at the bottom.
+function render(list) {
+  const me_ = uid();
+  $("#log").replaceChildren(...list.map((m) => {
+    const mine = m.senderUid === me_;
+    const reported = (m.reportedBy || []).includes(me_);
+    const acts = el("div", { class: "acts" });
+    if (!mine && !reported) acts.append(el("button", { type: "button", onclick: async () => {
+      try { await reportMessage(fid, m.id); toast("রিপোর্ট পাঠানো হয়েছে।"); } catch (err) { toast(banglaError(err)); }
+    } }, "রিপোর্ট"));
+    if (me.role === "president") acts.append(el("button", { type: "button", class: "del", onclick: async () => {
+      try { await deleteMessage(fid, m.id); toast("বার্তা মোছা হয়েছে।"); } catch (err) { toast(banglaError(err)); }
+    } }, "মুছুন"));
+    return el("div", { class: "msg" + (mine ? " mine" : "") },
+      mine ? null : el("b", { style: "font-size:12px" }, m.senderName || ""),
+      el("div", {}, m.text || ""),
+      el("small", {}, fmtDate(m.createdAt)),
+      acts.childNodes.length ? acts : null);
+  }));
+}
+</script>
+</body>
+</html>

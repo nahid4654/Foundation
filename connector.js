@@ -262,7 +262,8 @@ export async function rejectApplication(fid, appId) {
 }
 
 // ================= Phase B: finance, members, notices, meetings, settings =================
-import { addDoc, deleteDoc, limit, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { addDoc, deleteDoc, limit, Timestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
 const fns = getFunctions(app);
@@ -427,4 +428,47 @@ export async function computeFunds(fid) {
     listDocs([...base, "projects"]),
   ]);
   const generalIncome = sumOf(deps.filter((d) => (d.fund || "general") === "general"));
-  const others = sumOf(exps.filter((e) => !e.pr
+  const others = sumOf(exps.filter((e) => !e.projectId));
+  const generalOut = sumOf(trs);
+  const projects = {};
+  for (const p of projs) {
+    const income = sumOf(deps.filter((d) => d.fund === p.id));
+    const moved = sumOf(trs.filter((t) => t.to === p.id));
+    const spent = sumOf(exps.filter((e) => e.projectId === p.id));
+    projects[p.id] = { name: p.name || p.id, income: income + moved, spent, balance: income + moved - spent };
+  }
+  return {
+    generalIncome,
+    others,
+    generalBalance: generalIncome - generalOut - others,
+    projectList: projs.map((p) => ({ id: p.id, name: p.name || p.id })),
+    projects,
+  };
+}
+
+// ---------- Notifications (this user's inbox) ----------
+export function watchNotifications(cb) {
+  return onSnapshot(
+    query(collection(db, "users", uid(), "notifications"), orderBy("createdAt", "desc"), limit(100)),
+    (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() }))),
+  );
+}
+
+export const markRead = (id) => updateDoc(doc(db, "users", uid(), "notifications", id), { read: true });
+
+// ---------- Push (needs a Web Push key from Firebase Console > Cloud Messaging) ----------
+export const VAPID_KEY = "PASTE_WEB_PUSH_VAPID_KEY";
+
+export async function enablePush() {
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+    throw new Error("এই ব্রাউজারে পুশ নোটিফিকেশন সমর্থিত নয়।");
+  }
+  if (String(VAPID_KEY).startsWith("PASTE")) {
+    throw new Error("পুশ নোটিফিকেশনের কী এখনো বসানো হয়নি।");
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") throw new Error("নোটিফিকেশনের অনুমতি দেওয়া হয়নি।");
+  const reg = await navigator.serviceWorker.register("firebase-messaging-sw.js");
+  const token = await getToken(getMessaging(app), { vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+  await setDoc(doc(db, "users", uid()), { fcmTokens: arrayUnion(token) }, { merge: true });
+}

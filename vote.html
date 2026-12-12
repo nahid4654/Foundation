@@ -86,6 +86,11 @@ onUser((user) => {
     me = m;
     const f = await getFoundation(fid);
     $("#fname").textContent = f?.name || fid;
+    if (m.status !== "active") {
+      $("#votes").replaceChildren(el("p", { class: "notice" }, "সদস্যপদ সক্রিয় হলে ভোটে অংশ নেওয়া যাবে।"));
+      $("#create-card").classList.add("hidden");
+      return;
+    }
     $("#create-card").classList.toggle("hidden", !can(m, "votes.manage"));
     if (!unsubVotes) unsubVotes = watchVotes(fid, (list) => { votes = list; renderList(); });
   });

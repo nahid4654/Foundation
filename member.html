@@ -55,19 +55,18 @@
     <div id="deposits"><p class="muted">লোড হচ্ছে…</p></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="sec-notices">
     <h2>নোটিশ</h2>
     <div id="notices"><p class="muted">লোড হচ্ছে…</p></div>
   </section>
 
-  <section class="card">
+  <section class="card" id="sec-meetings">
     <h2>আসন্ন মিটিং</h2>
     <div id="meetings"><p class="muted">লোড হচ্ছে…</p></div>
   </section>
 
-  <section class="card">
-    <h2>ভোট</h2>
-    <p class="muted">ভোট পেজ পরের ধাপে যুক্ত হবে।</p>
+  <section class="card" id="sec-votes">
+    <h2>ভোট ও গ্রুপ চ্যাট</h2>
     <a id="vote-link" href="#" style="display:block;text-align:center;padding:10px;border:1px solid #1B5E20;border-radius:11px;color:#1B5E20;text-decoration:none">ভোট দেখুন</a>
     <a id="chat-link" href="#" style="display:block;text-align:center;padding:10px;margin-top:8px;border:1px solid #1B5E20;border-radius:11px;color:#1B5E20;text-decoration:none">গ্রুপ চ্যাট</a>
   </section>
@@ -98,8 +97,15 @@ onUser((user) => {
     $("#chat-link").href = `chat.html?fid=${encodeURIComponent(fid)}`;
     $("#status").textContent = STATUS_LABELS[m.status] || m.status;
     await loadDeposits(user.uid);
-    await loadNotices(m.role);
-    await loadMeetings();
+    // Notices, meetings, votes and chat open only after activation (100 taka).
+    const active = m.status === "active";
+    $("#sec-notices").classList.toggle("hidden", !active);
+    $("#sec-meetings").classList.toggle("hidden", !active);
+    $("#sec-votes").classList.toggle("hidden", !active);
+    if (active) {
+      await loadNotices(m.role);
+      await loadMeetings();
+    }
   });
 });
 

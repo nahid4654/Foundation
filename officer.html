@@ -58,7 +58,7 @@ import {
   PERMISSION_LABELS, PRESIDENT_ONLY, ASSIGNABLE_ROLES, ACTIVATION_AMOUNT, PANEL_KEYS, PANEL_LABELS,
   NOTICE_CATEGORIES, CATEGORY_LABELS, METHODS, sumOf, listMembers, getMember, getContacts, editMember,
   setMemberStatus, setMemberPanel, setMemberRole, removeMember, recordDeposit, cancelDeposit, addExpense,
-  updateExpense, uploadExpenseBill, computeFunds, createProject, transferToProject, publishNotice, createMeeting,
+  updateExpense, uploadExpenseBill, computeFunds, listProjects, closeProject, getBillUrl, createProject, transferToProject, publishNotice, createMeeting,
   updateFoundationSettings, setFoundationStatus, changeFoundationId, requireOtp, listDocs,
   watchPendingApplications, approveApplication, rejectApplication, buildPermissions, uid, fmtDate, configured,
 } from "./connector.js";
@@ -291,9 +291,10 @@ function renderApps(box) {
 async function renderDeposits(box) {
   const members = (await listMembers(fid)).filter((m) => m.status !== "removed");
   const names = Object.fromEntries(members.map((m) => [m.id, m.fullName || m.id]));
-  const funds = await computeFunds(fid);
+  const projs = await listProjects(fid);
+  const projName = Object.fromEntries(projs.map((p) => [p.id, p.name || p.id]));
   const fundSel = el("select", {}, el("option", { value: "general" }, "সাধারণ তহবিল"),
-    ...funds.projectList.map((p) => el("option", { value: p.id }, `প্রকল্প: ${p.name || p.id}`)));
+    ...projs.filter((p) => p.status !== "closed").map((p) => el("option", { value: p.id }, `প্রকল্প: ${p.name || p.id}`)));
   const memSel = el("select", {}, ...members.map((m) => el("option", { value: m.id }, m.fullName || m.id)));
   const amount = el("input", { type: "number", min: "1", inputmode: "numeric" });
   const method = el("select", {}, ...METHODS.map((x) => el("option", { value: x }, x)));
@@ -319,7 +320,7 @@ async function renderDeposits(box) {
   const recent = card(el("h2", {}, "সাম্প্রতিক জমা"),
     ...deps.map((d) => el("div", { class: "row" },
       el("div", {}, el("b", {}, `${names[d.memberUid] || "—"} • ${d.amount} টাকা`),
-        el("div", { class: "muted" }, `${d.method || ""} • ${d.fund === "general" || !d.fund ? "সাধারণ তহবিল" : (funds.projects[d.fund]?.name || d.fund)} • ${fmtDate(d.date)}`),
+        el("div", { class: "muted" }, `${d.method || ""} • ${d.fund === "general" || !d.fund ? "সাধারণ তহবিল" : (projName[d.fund] || d.fund)} • ${fmtDate(d.date)}`),
         el("div", { class: "muted" }, d.status === "approved" ? "অনুমোদিত" : (d.status === "cancelled" ? "বাতিল" : d.status))),
       ((can(me, "deposits.edit") || (d.enteredBy === uid() && Date.now() - dateNum(d) < 3600000)) && d.status === "approved") ? el("button", { type: "button", class: "small danger", onclick: async () => {
         try { await cancelDeposit(fid, d.id); toast("জমা বাতিল করা হয়েছে।"); refresh(); }
@@ -333,7 +334,8 @@ const dateNum = (r) => (r.date && r.date.toMillis ? r.date.toMillis() : Date.now
 
 // ---------- Expenses ----------
 async function renderExpenses(box) {
-  const funds = await computeFunds(fid);
+  const projs = await listProjects(fid);
+  const projName = Object.fromEntries(projs.map((p) => [p.id, p.name || p.id]));
   const exps = (await listDocs(["foundations", fid, "expenses"])).sort((a, b) => dateNum(b) - dateNum(a));
   const canAdd = can(me, "expenses.create");
   let editId = null, editing = null;
@@ -341,7 +343,7 @@ async function renderExpenses(box) {
   const name = el("input"), amt = el("input", { type: "number", min: "1" }), desc = el("input");
   const bill = el("input", { type: "file", accept: "image/*,application/pdf" });
   const proj = el("select", {}, el("option", { value: "" }, "Others (সাধারণ খরচ)"),
-    ...funds.projectList.map((p) => el("option", { value: p.id }, `প্রকল্প: ${p.name || p.id}`)));
+    ...projs.filter((p) => p.status !== "closed").map((p) => el("option", { value: p.id }, `প্রকল্প: ${p.name || p.id}`)));
   const saveBtn = el("button", { type: "button" }, "খরচ যোগ করুন");
   const cancelBtn = el("button", { type: "button", class: "ghost", onclick: () => { editId = null; openTab("expenses"); } }, "বাতিল");
 
@@ -352,7 +354,10 @@ async function renderExpenses(box) {
         toast("খরচ আপডেট হয়েছে।");
       } else {
         const newId = await addExpense(fid, { name: name.value, amount: amt.value, projectId: proj.value, description: desc.value });
-        if (bill.files && bill.files[0]) await uploadExpenseBill(fid, newId, bill.files[0]);
+        if (bill.files && bill.files[0]) {
+          try { await uploadExpenseBill(fid, newId, bill.files[0]); }
+          catch (e) { toast("খরচ যোগ হয়েছে, কিন্তু বিল আপলোড হয়নি: " + banglaError(e)); }
+        }
         toast("খরচ যোগ হয়েছে।");
       }
       openTab("expenses");
@@ -370,9 +375,12 @@ async function renderExpenses(box) {
   const list = card(el("h2", {}, "খরচের তালিকা (নতুন আগে)"),
     ...exps.map((e) => el("div", { class: "row" },
       el("div", {}, el("b", {}, e.name || ""),
-        el("div", { class: "muted" }, e.projectId ? `প্রকল্প: ${funds.projects[e.projectId]?.name || e.projectId}` : "Others"),
+        el("div", { class: "muted" }, e.projectId ? `প্রকল্প: ${projName[e.projectId] || e.projectId}` : "Others"),
         e.description ? el("div", { class: "muted" }, e.description) : null,
-        ...(e.attachments || []).map((u) => el("a", { href: u, target: "_blank", rel: "noopener" }, "বিল দেখুন"))),
+        ...(e.attachments || []).map((path) => el("button", { type: "button", class: "small ghost", onclick: async () => {
+          try { window.open(await getBillUrl(fid, path), "_blank", "noopener"); }
+          catch (err) { toast(banglaError(err)); }
+        } }, "বিল দেখুন"))),
       el("div", { style: "text-align:right" }, el("b", {}, `${e.amount} টাকা`),
         canAdd ? el("div", {}, el("button", { type: "button", class: "small ghost", onclick: () => {
           editId = e.id; editing = e;
@@ -401,8 +409,13 @@ async function renderFinance(box) {
       const pr = f.projects[p.id];
       return el("div", { class: "row" },
         el("div", {}, el("b", {}, pr.name), el("div", { class: "muted" },
-          `লক্ষ্য: ${pr.goal} • জমা: ${pr.income} • স্থানান্তর: ${pr.transferIn} • খরচ: ${pr.expense}`)),
-        el("b", {}, `${pr.balance} টাকা`));
+          `লক্ষ্য: ${pr.goal} • জমা: ${pr.income} • স্থানান্তর: ${pr.transferIn} • খরচ: ${pr.expense}`),
+          pr.status === "closed" ? el("div", { class: "muted" }, "প্রকল্পটি বন্ধ") : null),
+        el("div", {}, el("b", {}, `${pr.balance} টাকা`),
+          (me.role === "president" && pr.status !== "closed") ? el("button", { type: "button", class: "small danger", onclick: async () => {
+            try { await closeProject(fid, p.id); toast("প্রকল্প বন্ধ করা হয়েছে।"); refresh(); }
+            catch (e) { toast(banglaError(e)); }
+          } }, "বন্ধ করুন") : null));
     }) : [el("p", { class: "muted" }, "এখনো কোনো প্রকল্প নেই।")]));
 
   const parts = [summary, projects];
@@ -416,7 +429,7 @@ async function renderFinance(box) {
         catch (e) { toast(banglaError(e)); }
       } }, "প্রকল্প তৈরি")));
 
-    const ps = el("select", {}, ...f.projectList.map((p) => el("option", { value: p.id }, p.name || p.id)));
+    const ps = el("select", {}, ...f.projectList.filter((p) => p.status !== "closed").map((p) => el("option", { value: p.id }, p.name || p.id)));
     const ta = el("input", { type: "number" });
     parts.push(card(el("h3", {}, "সাধারণ তহবিল থেকে প্রকল্পে স্থানান্তর"),
       el("p", { class: "muted" }, `সাধারণ তহবিলের ব্যালেন্স: ${f.generalBalance} টাকা`),
@@ -511,7 +524,7 @@ async function renderSettings(box) {
           try {
             const res = await changeFoundationId(fid, newId);
             toast("ID পরিবর্তিত হয়েছে।");
-            go("main.html", { fid: res.data?.newId || newId });
+            go("main.html", { fid: res.newId || newId });
           } catch (e) { toast(banglaError(e)); }
         } }, "ID পরিবর্তন করুন"));
       })()));

@@ -6,14 +6,125 @@
 <title>সদস্য ব্যবস্থাপনা | আমার ফাউন্ডেশন</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  .phone{background:linear-gradient(#fff,#f1f9f4)}
+  .m-hdr{background:linear-gradient(120deg,#0a5a25,#12802f 60%,#0b6a28);color:#fff;display:flex;align-items:center;gap:6px;padding:8px 8px}
+  .m-hdr .ib{background:none;border:0;width:40px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;position:relative;flex:none}
+  .m-hdr .brand{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+  .m-hdr .brand img{width:42px;height:42px;flex:none}
+  .m-hdr .brand b{display:block;font-size:19px;line-height:1.2}
+  .m-hdr .brand span{display:block;font-size:12.5px;opacity:.95}
+  .bell-badge{position:absolute;top:3px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e53935;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+  .m-body{padding:10px 10px 110px}
+  .fcard{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;background:#eef9f3;border:1px solid #cfe6d6;border-radius:14px;padding:10px;margin-bottom:12px}
+  .fcard .left{display:flex;gap:9px;align-items:center;min-width:0}
+  .fcard .flogo{width:58px;height:58px;flex:none;object-fit:contain}
+  .fcard .fname{font-size:18px;font-weight:700;color:#0c5f1d;line-height:1.25;word-break:break-word}
+  .fcard .fid{font-size:11px;color:#333;margin:2px 0 5px;overflow-wrap:anywhere}
+  .rolepill{display:inline-flex;align-items:center;gap:5px;background:#0f6e22;color:#fff;font-size:12px;padding:3px 11px;border-radius:99px}
+  .fcard .right{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .swbtn{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #cfdcd3;border-radius:10px;padding:8px 9px;font-size:12.5px;color:#222;cursor:pointer;width:100%;text-align:left;font-family:inherit}
+  .prow{display:flex;align-items:center;gap:7px;background:#f4fbf6;border:1px solid #dcebe0;border-radius:10px;padding:5px 7px;cursor:pointer;min-width:0}
+  .prow img{width:30px;height:30px;border-radius:50%;flex:none}
+  .prow .pn{font-size:12px;font-weight:700;color:#111;line-height:1.25;word-break:break-word}
+  .prow .pr{font-size:11px;color:#444}
+  .prow .grow{flex:1;min-width:0}
+  .sec{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:#0c5f1d;margin:6px 2px 10px}
+  .mst{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+  .mst div{border:1px solid;border-radius:12px;padding:8px 2px;text-align:center;font-size:10.5px;color:#12315e;min-width:0}
+  .mst .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px}
+  .mst b{display:block;font-size:18px;color:#0a2b2b;margin:2px 0}
+  .mst .a{background:#eef9f2;border-color:#cde8d6}.mst .a .ic{background:#12873a}
+  .mst .b{background:#e9f8ee;border-color:#c5e8d0}.mst .b .ic{background:#4cbf5a}
+  .mst .c{background:#fdeeee;border-color:#f3cfd2}.mst .c .ic{background:#e5484d}
+  .mst .d{background:#e9f3fd;border-color:#c5dff2}.mst .d .ic{background:#2f8be0}
+  .mst .e{background:#f2effc;border-color:#d9d0f0}.mst .e .ic{background:#7a4fd0}
+  .acts2{display:grid;grid-template-columns:1fr 1.1fr;gap:8px;margin-bottom:10px}
+  .qrbtn{display:flex;align-items:center;justify-content:center;gap:8px;background:#0c6e1e;color:#fff;border:0;border-radius:40px;font-family:inherit;font-size:14px;font-weight:700;padding:13px 8px;cursor:pointer}
+  .appsbtn{display:flex;align-items:center;justify-content:space-between;background:#fff;color:#0c5f1d;border:1.5px solid #cfe5d8;border-radius:40px;font-family:inherit;font-size:13px;padding:11px 14px;cursor:pointer}
+  .srow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+  .sbox{position:relative}
+  .sbox svg{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+  .sbox input{width:100%;font-size:13.5px;padding:12px 10px 12px 40px;border:1.5px solid #cfe5d8;border-radius:12px;background:#fff;outline:none;font-family:inherit}
+  .fbtn{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #cfe5d8;border-radius:12px;font-family:inherit;font-size:13.5px;color:#0c5f1d;font-weight:600;padding:0 12px;cursor:pointer}
+  .lh{display:flex;align-items:center;gap:8px;margin:4px 2px 8px}
+  .lh .t{flex:1;font-size:17px;font-weight:700;color:#0c5f1d;display:flex;align-items:center;gap:8px}
+  .lh .n{font-size:12.5px;color:#333}
+  .lh button{background:none;border:0;cursor:pointer;padding:2px;display:grid}
+  .rows{display:flex;flex-direction:column;gap:9px}
+  .rows .row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #d3e7da;border-radius:14px;padding:9px;cursor:pointer;border-bottom:1px solid #d3e7da}
+  .avatar{width:52px;height:52px;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+  .rinfo{flex:1;min-width:0}
+  .rname{font-size:15px;font-weight:700;color:#0c5f1d;margin-bottom:2px}
+  .rline{font-size:11.5px;color:#2f6b55;line-height:1.7;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rright{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none;max-width:38%}
+  .spill{font-size:12px;font-weight:600;padding:2px 10px;border-radius:9px;white-space:nowrap}
+  .spill.ok{background:#c9f2d6;color:#0c6e1e}.spill.wait{background:#fff0b3;color:#7a5f00}.spill.bad{background:#fde0e0;color:#c62828}
+  .dots{background:none;border:0;font-size:20px;color:#2f6b55;padding:0 2px;margin:0;width:auto;cursor:pointer;flex:none}
+  .empty{font-size:15px;color:#666;text-align:center;margin:24px 0}
+  .row2{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;font-size:16px;color:#333}
+  .row2 b{font-weight:600;color:#111;text-align:right}
+  .row2.pick{cursor:pointer;justify-content:flex-start;font-weight:600}
+  .row2.pick.on{color:#0c6e1e}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .btn.small{width:auto;padding:9px 14px;font-size:14px}
+  .btn.light{background:#fff;color:#0c6e1e}
+  .btn.danger{background:#fff;color:#c62828;border-color:#c62828}
+  .muted{color:#666;font-size:14px}
+  .bottom .nb svg{display:block}
+  .bottom .nb.on{color:#0c6e1e}
+</style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app">
+  <div class="m-hdr">
+    <button class="ib" id="btnBack" aria-label="পিছনে"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <div class="brand"><img src="images/icons/logo-white.png" alt=""><div><b>আমার ফাউন্ডেশন</b><span>সদস্য ব্যবস্থাপনা</span></div></div>
+    <button class="ib" id="btnSearch" aria-label="খুঁজুন"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button>
+    <button class="ib" id="btnBell" aria-label="বিজ্ঞপ্তি"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.400 2.400 0 0 0 2.400-2.400H9.600A2.400 2.400 0 0 0 12 22zm7-6.500V11a7 7 0 0 0-5.200-6.800V3.300a1.800 1.800 0 0 0-3.600 0v.9A7 7 0 0 0 5 11v4.500L3 17.500v1h18v-1l-2-2z"/></svg><span class="bell-badge" id="badge" hidden></span></button>
+  </div>
+  <div class="m-body">
+    <div class="fcard">
+      <div class="left"><img class="flogo" src="images/icons/logo-card.png" alt=""><div style="min-width:0"><div class="fname" id="fname"></div><div class="fid" id="fid"></div><span class="rolepill" id="role"></span></div></div>
+      <div class="right">
+        <button class="swbtn" id="btnSwitch" type="button"><span id="swname"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="prow" id="btnProfile"><img src="images/icons/avatar.png" alt=""><div class="grow"><div class="pn" id="pname"></div><div class="pr" id="prole"></div></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+      </div>
+    </div>
+    <div class="sec"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0c5f1d"><circle cx="12" cy="8" r="3.500"/><circle cx="5" cy="9.500" r="2.500"/><circle cx="19" cy="9.500" r="2.500"/><path d="M12 13c-3.500 0-6.500 1.800-6.500 4.200V20h13v-2.800c0-2.400-3-4.200-6.500-4.200z"/></svg>সদস্য সারসংক্ষেপ</div>
+    <div class="mst">
+      <div class="a"><span class="ic" style="background:#12873a"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="3.200"/><circle cx="5.500" cy="9.500" r="2.200"/><circle cx="18.500" cy="9.500" r="2.200"/><path d="M12 13c-3.300 0-6 1.700-6 4v2h12v-2c0-2.300-2.700-4-6-4z"/></svg></span><b id="s-all">০</b>মোট সদস্য</div>
+      <div class="b"><span class="ic" style="background:#4cbf5a"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.500"/><path d="M5 20a7 7 0 0 1 14 0M14.500 17l2 2 3.500-4"/></svg></span><b id="s-act">০</b>সক্রিয় সদস্য</div>
+      <div class="c"><span class="ic" style="background:#e5484d"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="3.500"/><path d="M5 20a7 7 0 0 1 14 0M15.500 14.500l5 5M20.500 14.500l-5 5"/></svg></span><b id="s-sus">০</b>নিষ্ক্রিয় সদস্য</div>
+      <div class="d"><span class="ic" style="background:#2f8be0"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm8 1.500V8h4.500zM8 12h8v1.600H8zm0 3.200h8v1.600H8zm0 3.200h5v1.600H8z"/></svg></span><b id="s-pen">০</b>অপেক্ষমাণ আবেদন</div>
+      <div class="e"><span class="ic" style="background:#7a4fd0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M6.500 6.500l11 11"/></svg></span><b id="s-rej">০</b>বাতিল আবেদন</div>
+    </div>
+    <div class="acts2">
+      <button class="qrbtn" id="btnQr" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>ফাউন্ডেশনের QR কোড</button>
+      <button class="appsbtn" id="btnApps" type="button" hidden><span>সদস্য আবেদনসমূহ (<span id="appsCount">০</span>)</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0c5f1d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="srow">
+      <div class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0c5f1d" stroke-width="2.600" stroke-linecap="round"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input id="q" placeholder="সদস্যের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন..."></div>
+      <button class="fbtn" id="btnFilter" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0c5f1d" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>ফিল্টার ⌄</button>
+    </div>
+    <div class="lh"><div class="t"><svg width="24" height="24" viewBox="0 0 24 24" fill="#0c5f1d"><circle cx="12" cy="8" r="3.500"/><circle cx="5" cy="9.500" r="2.500"/><circle cx="19" cy="9.500" r="2.500"/><path d="M12 13c-3.500 0-6.500 1.800-6.500 4.200V20h13v-2.800c0-2.400-3-4.200-6.500-4.200z"/></svg>সদস্য তালিকা</div><span class="n" id="total"></span>
+      <button id="btnSort" type="button" aria-label="সাজান"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0c6e1e" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg></button></div>
+    <div id="list"></div>
+  </div>
+  <nav class="bottom">
+    <button class="nb" id="nvHome" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="#5b6b74"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>হোম</button>
+    <button class="nb on" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0c6e1e"><circle cx="12" cy="8" r="3.500"/><circle cx="5" cy="9.500" r="2.500"/><circle cx="19" cy="9.500" r="2.500"/><path d="M12 13c-3.500 0-6.500 1.800-6.500 4.200V20h13v-2.800c0-2.400-3-4.200-6.500-4.200z"/></svg>সদস্য</button>
+    <button class="plus" id="nvPlus" type="button" aria-label="QR কোড"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+    <button class="nb" id="nvFinance" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="#5b6b74"><path d="M4 6h14a2 2 0 0 1 2 2v1h-5a3 3 0 0 0 0 6h5v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>হিসাব</button>
+    <button class="nb" id="nvProjects" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="#5b6b74"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>প্রকল্প</button>
+    <button class="nb" id="nvMore" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="#5b6b74"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>আরও</button>
+  </nav>
+</div>
 <script type="module">
 import {
-  onUser, getMember, getFoundation, getSummary, listMembers, listDocs, watchNotifications, logout, go, param, $, el,
-  toast, banglaError, applyTheme, icon, markup, openSheet, ROLE_LABELS, STATUS_LABELS, can, fmtDate, requireOtp,
-  setMemberStatus, removeMember, stage, hot, cover, field, bindActs, TXT, escHTML, uid, buildPermissions,
+  onUser, getMember, getFoundation, getSummary, listMembers, listDocs, watchNotifications, go, param, $, el,
+  toast, banglaError, applyTheme, icon, markup, openSheet, ROLE_LABELS, can, requireOtp,
+  setMemberStatus, removeMember, uid,
 } from "./connector.js";
 applyTheme();
 
@@ -24,33 +135,6 @@ const initial = (name) => (name || "?").trim().charAt(0);
 const dateOnly = (v) => (v && v.toDate ? v.toDate().toLocaleDateString("bn-BD", { dateStyle: "long" }) : "—");
 const STATUS_TEXT = { active: "সক্রিয়", inactive: "সক্রিয় নয়", suspended: "নিষ্ক্রিয়" };
 const STATUS_CLASS = { active: "ok", inactive: "wait", suspended: "bad" };
-
-// Design screen: member management. The image is the screen; live data is placed where the sample text is.
-$("#app").innerHTML = stage("images/screen-members.jpg",
-  hot(30, 30, 60, 60, "back") +
-  hot(855, 28, 62, 62, "search") +
-  hot(930, 25, 72, 72, "bell") +
-  `<div id="badge"></div>` +
-  cover(45, 137, 125, 125, `<img src="images/asset-logo.png" alt="" style="width:100%;height:100%;object-fit:contain">`, "background:#fff") +
-  `<div id="fhead"></div>` +
-  hot(700, 132, 288, 50, "switch") +
-  hot(700, 192, 288, 80, "profile") +
-  `<div id="prof"></div>` +
-  `<div id="stats"></div>` +
-  `<div id="actions"></div>` +
-  field(32, 612, 785, 58, { id: "q", ph: "সদস্যের নাম বা মোবাইল নম্বর দিয়ে খুঁজুন...", fs: 26 }) +
-  hot(836, 612, 156, 58, "filter") +
-  `<div id="listhead"></div>` +
-  hot(955, 690, 50, 50, "sort") +
-  cover(32, 745, 960, 695, `<div id="list" style="width:100%"></div>`, "background:#f6fbf8;align-items:flex-start;justify-content:flex-start;padding:0;overflow:auto", true) +
-  hot(455, 1420, 115, 90, "qr") +
-  hot(32, 536, 323, 56, "qr") +
-  hot(60, 1448, 110, 85, "home") +
-  hot(245, 1448, 130, 85, "members") +
-  hot(605, 1448, 120, 85, "finance") +
-  hot(750, 1448, 120, 85, "projects") +
-  cover(885, 1488, 130, 36, "প্রোফাইল", `font-size:${TXT(26)};color:#555;background:#fff`) +
-  hot(895, 1448, 110, 85, "more"));
 
 let members = [], contacts = {}, me = null, admin = {}, sortNewest = true, statusFilter = "all", query = "", unsubNotes = null;
 const canView = () => me && (me.role === "president" || can(me, "members.view"));
@@ -68,8 +152,8 @@ onUser(async (user) => {
     await reload();
     if (unsubNotes) unsubNotes();
     unsubNotes = watchNotifications((list) => {
-      const unread = list.filter((n) => !n.read).length;
-      $("#badge").innerHTML = unread ? cover(965, 22, 42, 40, bn(unread), `background:#e53935;color:#fff;font-size:${TXT(26)};font-weight:700;border-radius:50%`) : "";
+      const unread = list.filter((n) => !n.read).length, b = $("#badge");
+      b.hidden = !unread; b.textContent = unread ? bn(unread) : "";
     });
   } catch (e) { toast(banglaError(e)); }
 });
@@ -87,16 +171,12 @@ async function reload() {
 function paintHeader(f, user) {
   const role = ROLE_LABELS[me.role] || me.role;
   const name = me.fullName || user.displayName || "";
-  $("#fhead").innerHTML =
-    cover(198, 137, 500, 50, escHTML(f?.name || fid), `font-size:${TXT(40)};font-weight:700;color:#0c5f1d;justify-content:flex-start;text-align:left;background:#f1faf6`) +
-    cover(198, 182, 500, 36, `Foundation ID: ${escHTML(fid)}`, `font-size:${TXT(27)};color:#333;justify-content:flex-start;text-align:left;background:#f1faf6`) +
-    cover(198, 218, 170, 44, me.role === "president" ? "President" : escHTML(role), `background:#0f6e22;color:#fff;font-size:${TXT(28)};border-radius:40px`);
-  $("#prof").innerHTML =
-    cover(716, 202, 60, 60, escHTML(initial(name)), `background:#2e7d32;color:#fff;font-size:${TXT(30)};font-weight:700;border-radius:50%`) +
-    cover(797, 206, 200, 36, escHTML(name), `font-size:${TXT(24)};font-weight:700;color:#111;justify-content:flex-start;text-align:left;background:#fff;white-space:nowrap`) +
-    cover(797, 242, 140, 30, escHTML(role), `font-size:${TXT(21)};color:#333;justify-content:flex-start;text-align:left;background:#fff;white-space:nowrap`);
-  // Foundation switcher text
-  $("#fhead").insertAdjacentHTML("beforeend", cover(718, 141, 260, 40, escHTML(f?.name || fid), `font-size:${TXT(28)};color:#111;justify-content:flex-start;text-align:left;background:#fff`));
+  $("#fname").textContent = f?.name || fid;
+  $("#fid").textContent = `Foundation ID: ${fid}`;
+  $("#role").textContent = me.role === "president" ? "President" : role;
+  $("#swname").textContent = f?.name || fid;
+  $("#pname").textContent = name;
+  $("#prole").textContent = role;
 }
 
 function paintStats() {
@@ -104,22 +184,14 @@ function paintStats() {
   const active = list.filter((m) => m.status === "active").length;
   const suspended = list.filter((m) => m.status === "suspended").length;
   const reviewer = canReview();
-  const card = (x, y, w, bg, value) =>
-    cover(x, y + 74, w, 46, value, `font-size:${TXT(44)};font-weight:700;color:#0a2b2b;background:${bg}`);
-  $("#stats").innerHTML =
-    card(32, 352, 181, "#eef9f2", bn(list.length)) +
-    card(232, 352, 175, "#e9f8ee", bn(active)) +
-    card(424, 352, 176, "#fdeeee", bn(suspended)) +
-    card(618, 352, 180, "#e9f3fd", reviewer ? bn(admin.pendingApplications ?? 0) : "—") +
-    card(816, 352, 176, "#f2effc", reviewer ? bn(admin.rejectedApplications ?? 0) : "—");
-  $("#actions").innerHTML =
-    cover(32, 536, 323, 56, "ফাউন্ডেশনের QR কোড", `background:#0c6e1e;color:#fff;font-size:${TXT(30)};font-weight:700;border-radius:40px`) +
-    (reviewer
-      ? cover(617, 536, 375, 56, `সদস্য আবেদনসমূহ (${bn(admin.pendingApplications ?? 0)})`, `font-size:${TXT(28)};color:#0c5f1d;background:#fff;border:1.5px solid #cfe5d8;border-radius:40px;box-sizing:border-box`)
-      : cover(617, 536, 375, 56, "", "background:#f6f9f7"));
-  if (reviewer) $("#actions").insertAdjacentHTML("beforeend", hot(617, 536, 375, 56, "apps"));
-  $("#listhead").innerHTML =
-    cover(700, 700, 240, 34, `মোট সদস্য: ${bn(list.length)}`, `font-size:${TXT(26)};color:#333;background:#f6f9f7;white-space:nowrap;justify-content:flex-end;text-align:right`);
+  $("#s-all").textContent = bn(list.length);
+  $("#s-act").textContent = bn(active);
+  $("#s-sus").textContent = bn(suspended);
+  $("#s-pen").textContent = reviewer ? bn(admin.pendingApplications ?? 0) : "—";
+  $("#s-rej").textContent = reviewer ? bn(admin.rejectedApplications ?? 0) : "—";
+  $("#btnApps").hidden = !reviewer;
+  $("#appsCount").textContent = bn(admin.pendingApplications ?? 0);
+  $("#total").textContent = `মোট সদস্য: ${bn(list.length)}`;
 }
 
 function filtered() {
@@ -195,37 +267,28 @@ function openMember(m) {
   const close = openSheet(m.fullName || "সদস্য", [...rows, el("div", { class: "acts" }, ...actions)]);
 }
 
-// Bindings for the image's header, cards and bottom bar
-bindActs($("#app"), {
-  back: () => go("main.html", { fid }),
-  search: () => $("#q").focus(),
-  bell: () => go("messages.html"),
-  switch: () => go("index.html"),
-  profile: () => go("settings.html"),
-  filter: () => {
-    const opts = [["all", "সব"], ["active", "সক্রিয়"], ["inactive", "সক্রিয় নয়"], ["suspended", "নিষ্ক্রিয়"]];
-    const close = openSheet("ফিল্টার", opts.map(([v, t]) => el("div", { class: "row2 pick" + (statusFilter === v ? " on" : ""), onclick: () => {
-      statusFilter = v; paintList(); close();
-    } }, t)));
-  },
-  sort: () => { sortNewest = !sortNewest; paintList(); },
-  qr: () => showQr(),
-  apps: () => go("officer.html", { fid }),
-  home: () => go("main.html", { fid }),
-  members: () => {},
-  finance: () => go("officer.html", { fid }),
-  projects: () => go("projects.html", { fid }),
-  more: () => go("settings.html"),
-});
 
+// Page controls
+$("#btnBack").onclick = () => go("main.html", { fid });
+$("#btnSearch").onclick = () => $("#q").focus();
+$("#btnBell").onclick = () => go("messages.html");
+$("#btnSwitch").onclick = () => go("index.html");
+$("#btnProfile").onclick = () => go("settings.html");
+$("#btnQr").onclick = () => showQr();
+$("#btnApps").onclick = () => go("officer.html", { fid });
+$("#btnFilter").onclick = () => {
+  const opts = [["all", "সব"], ["active", "সক্রিয়"], ["inactive", "সক্রিয় নয়"], ["suspended", "নিষ্ক্রিয়"]];
+  const close = openSheet("ফিল্টার", opts.map(([v, t]) => el("div", { class: "row2 pick" + (statusFilter === v ? " on" : ""), onclick: () => {
+    statusFilter = v; paintList(); close();
+  } }, t)));
+};
+$("#btnSort").onclick = () => { sortNewest = !sortNewest; paintList(); };
 $("#q").addEventListener("input", (e) => { query = e.target.value; paintList(); });
-
-// The applications button is painted later, so bind it once it appears.
-new MutationObserver(() => {
-  document.querySelectorAll("#actions [data-act]").forEach((b) => {
-    if (!b.dataset.bound) { b.dataset.bound = "1"; b.addEventListener("click", () => go("officer.html", { fid })); }
-  });
-}).observe(document.body, { childList: true, subtree: true });
+$("#nvHome").onclick = () => go("main.html", { fid });
+$("#nvFinance").onclick = () => go("officer.html", { fid });
+$("#nvProjects").onclick = () => go("projects.html", { fid });
+$("#nvMore").onclick = () => go("settings.html");
+$("#nvPlus").onclick = () => showQr();
 
 // Foundation QR (members join only through a QR-linked application form)
 function showQr() {
@@ -244,36 +307,5 @@ function showQr() {
   document.head.append(s);
 }
 </script>
-<style>
-  .rows{display:flex;flex-direction:column;gap:2.4cqw;padding:0 0 4cqw}
-  .row{display:flex;align-items:center;gap:2.5cqw;background:#fff;border:1px solid #cfe5d8;border-radius:3cqw;padding:2.6cqw 2.6cqw 2.6cqw 2.6cqw;cursor:pointer}
-  .avatar{width:15cqw;height:15cqw;border-radius:50%;background:#2e7d32;color:#fff;display:grid;place-items:center;font-size:6cqw;font-weight:700;flex:none}
-  .rinfo{flex:1;min-width:0}
-  .rname{font-size:4.2cqw;font-weight:700;color:#0c5f1d;margin-bottom:1cqw}
-  .rline{font-size:3.1cqw;color:#2f6b55;line-height:1.7;display:flex;align-items:center;gap:1cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rright{display:flex;flex-direction:column;align-items:flex-end;gap:1cqw;flex:none;max-width:38%}
-  .spill{font-size:3.2cqw;font-weight:600;padding:1cqw 3cqw;border-radius:2.5cqw;white-space:nowrap}
-  .spill.ok{background:#c9f2d6;color:#0c6e1e}
-  .spill.wait{background:#fff0b3;color:#7a5f00}
-  .spill.bad{background:#fde0e0;color:#c62828}
-  .dots{background:none;border:0;font-size:5cqw;color:#2f6b55;padding:0 1cqw;margin:0;width:auto;cursor:pointer;flex:none}
-  .empty{font-size:4cqw;color:#666;text-align:center;margin:6cqw 0}
-  .row2{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;font-size:16px;color:#333}
-  .row2 b{font-weight:600;color:#111;text-align:right}
-  .row2.pick{cursor:pointer;justify-content:flex-start;font-weight:600}
-  .row2.pick.on{color:#0c6e1e}
-  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .btn{display:block;width:100%;padding:12px;border-radius:14px;border:1.5px solid #0c6e1e;background:#0c6e1e;color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin:0}
-  .btn.small{width:auto;padding:9px 14px;font-size:14px}
-  .btn.light{background:#fff;color:#0c6e1e}
-  .btn.danger{background:#fff;color:#c62828;border-color:#c62828}
-  .muted{color:#666;font-size:14px}
-  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;justify-content:center;z-index:30}
-  .sheet{background:#fff;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:18px 18px 26px;max-height:80vh;overflow:auto}
-  .sheet h3{margin:0 0 12px;color:#0c5f1d;font-size:18px}
-  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#263238;color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;max-width:90%;z-index:40;font-size:15px;pointer-events:none}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  .badge{position:absolute}
-</style>
 </body>
 </html>

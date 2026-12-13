@@ -6,12 +6,54 @@
 <title>সদস্য হওয়ার আবেদন</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  .phone{background:linear-gradient(#fff,#f6fbf7);position:relative;overflow:hidden}
+  .a-hdr{background:linear-gradient(180deg,#0f6e22,#0c5f1d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px}
+  .a-hdr h2{margin:0;font-size:21px;font-weight:700}
+  .a-hdr .ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer}
+  .a-body{position:relative;z-index:1;padding:14px 14px 150px}
+  .ar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .ar .ico{width:34px;flex:none;display:grid;place-items:center}
+  .ar input,.ar textarea,.ar .pick{flex:1;min-width:0;font:inherit;font-size:16px;padding:14px;border:1.5px solid #c6d9cc;border-radius:14px;background:#fff;outline:none;color:#111}
+  .ar input:focus,.ar textarea:focus{border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.15)}
+  .ar textarea{min-height:112px;resize:vertical;align-self:stretch}
+  .ar.top{align-items:flex-start}
+  .ar.top .ico{margin-top:14px}
+  .pick{display:flex;align-items:center;color:#777;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .pick.has{color:#222}
+  .pbtn{width:56px;height:56px;border-radius:14px;background:#dcf3e0;border:0;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+  .send{width:100%;background:#0c6e1e;color:#fff;border:0;border-radius:60px;font-size:19px;font-weight:700;padding:15px;cursor:pointer;margin-top:6px;box-shadow:0 4px 12px rgba(12,110,30,.25)}
+  .send:disabled{opacity:.6}
+  .hills{position:absolute;bottom:0;left:0;width:100%;pointer-events:none;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+</style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app">
+  <img class="hills" src="images/welcome-hills.jpg" alt="">
+  <div class="a-hdr">
+    <button class="ib" id="btnBack" aria-label="পিছনে"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+    <h2>সদস্য হওয়ার আবেদন</h2>
+    <span style="width:44px"></span>
+  </div>
+  <div class="a-body">
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="#0f6e22"><circle cx="12" cy="7.5" r="4.5"/><path d="M3 21a9 9 0 0 1 18 0z"/></svg></span><input id="a-name" placeholder="পূর্ণ নাম" autocomplete="name"></div>
+    <div class="ar"><span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="#0f6e22"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z"/></svg></span><input id="a-mobile" type="tel" placeholder="মোবাইল নম্বর" autocomplete="tel"></div>
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="#0f6e22"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.6 7v.1L12 13l7.4-5.9V7L12 12.2z"/></svg></span><input id="a-email" type="email" placeholder="ইমেইল ঠিকানা" autocomplete="email"></div>
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="#0f6e22"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></span><input id="a-address" placeholder="বর্তমান ঠিকানা" autocomplete="street-address"></div>
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1565c0"/><path fill="#fff" d="M13.2 20v-6.9h2.3l.4-2.7h-2.7V8.7c0-.8.3-1.3 1.4-1.3H16V5.1c-.3 0-1.1-.1-2-.1-2 0-3.4 1.200-3.400 3.500v2H8.300v2.700h2.300V20z"/></svg></span><input id="a-fb" placeholder="Facebook Profile Link (ঐচ্ছিক)"></div>
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24"><defs><linearGradient id="mg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#0099ff"/><stop offset=".6" stop-color="#a033ff"/><stop offset="1" stop-color="#ff5280"/></linearGradient></defs><circle cx="12" cy="12" r="11" fill="url(#mg)"/><path fill="#fff" d="M5.500 14.800l3.300-5.200c.5-.8 1.600-1 2.300-.4l2.600 2 2.400-1.300c.7-.4 1.400.4.900 1l-3.300 5.200c-.5.8-1.600 1-2.300.4l-2.600-2-2.400 1.300c-.7.400-1.300-.4-.9-1z"/></svg></span><input id="a-msg" placeholder="Messenger Link (ঐচ্ছিক)"></div>
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="#0f6e22"><path d="M9 3L7.200 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.200L15 3H9zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2.200a2.800 2.800 0 1 0 0 5.600 2.800 2.800 0 0 0 0-5.600z"/></svg></span>
+      <div class="pick" id="pickName">প্রোফাইল ছবি (ঐচ্ছিক)</div>
+      <button class="pbtn" id="btnPick" type="button" aria-label="ছবি বাছাই"><svg width="30" height="30" viewBox="0 0 24 24" fill="#0f6e22"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm1 13h14l-4.500-6-3.500 4.500-2.500-3z"/></svg></button>
+      <input type="file" id="a-photo" accept="image/*" hidden>
+    </div>
+    <div class="ar"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="#0f6e22"><circle cx="10" cy="7.500" r="4.200"/><path d="M2 21a8 8 0 0 1 16 0z"/><path d="M19 9v2.500h-2.500V13.500H19V16h2v-2.500h2.500V11.500H21V9z"/></svg></span><input id="a-ref" placeholder="কে রেফার করেছেন তার নাম (ঐচ্ছিক)"></div>
+    <div class="ar top"><span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="#0f6e22"><path d="M5 3h9l5 5v3.500l-7 7V21H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm8 1.500V9h4.500zM7 12h6v1.600H7zm0 3.200h4v1.600H7zM20.300 12.200l1.500 1.500-6.600 6.600-2.200.7.7-2.200z"/></svg></span><textarea id="a-intro" placeholder="নিজের সম্পর্কে লিখুন... (ঐচ্ছিক)"></textarea></div>
+    <button class="send" id="btnSend" type="button">রিকোয়েস্ট পাঠান</button>
+  </div>
+</div>
 <script type="module">
-import { onUser, getFoundation, getMember, getApplication, applyToFoundation, go, param, $, toast, banglaError, applyTheme,
-  stage, hot, cover, field, bindActs, TXT } from "./connector.js";
+import { onUser, getFoundation, getMember, getApplication, applyToFoundation, go, param, $, toast, banglaError, applyTheme } from "./connector.js";
 applyTheme();
 
 const fid = param("fid");
@@ -20,24 +62,13 @@ const PHONE = /^[0-9+\-\s]{8,16}$/;
 
 // Design screen 5: every field in the image is a real input placed on it.
 // The image has no submit button, so a green "রিকোয়েস্ট পাঠান" button is placed at the bottom.
-$("#app").innerHTML = stage("images/screen-apply.jpg",
-  hot(50, 40, 90, 85, "back") +
-  field(200, 192, 770, 78, { id: "a-name", ph: "পূর্ণ নাম", fs: 32 }) +
-  field(200, 320, 770, 78, { id: "a-mobile", type: "tel", ph: "মোবাইল নম্বর", fs: 32 }) +
-  field(200, 450, 770, 78, { id: "a-email", type: "email", ph: "ইমেইল ঠিকানা", fs: 32 }) +
-  field(200, 585, 770, 78, { id: "a-address", ph: "বর্তমান ঠিকানা", fs: 32 }) +
-  field(200, 722, 770, 78, { id: "a-fb", ph: "Facebook Profile Link (ঐচ্ছিক)", fs: 30 }) +
-  field(200, 858, 770, 78, { id: "a-msg", ph: "Messenger Link (ঐচ্ছিক)", fs: 30 }) +
-  `<input type="file" id="a-photo" accept="image/*" class="fld" style="left:${(180/10.24).toFixed(3)}%;top:${(980/15.36).toFixed(3)}%;width:${(800/10.24).toFixed(3)}%;height:${(108/15.36).toFixed(3)}%;opacity:0;cursor:pointer;z-index:4">` +
-  `<div id="pname-cover"></div>` +
-  field(200, 1125, 770, 78, { id: "a-ref", ph: "কে রেফার করেছেন তার নাম (ঐচ্ছিক)", fs: 30 }) +
-  `<textarea id="a-intro" class="fld" placeholder="নিজের সম্পর্কে লিখুন... (ঐচ্ছিক)" style="left:${(150/10.24).toFixed(3)}%;top:${(1255/15.36).toFixed(3)}%;width:${(800/10.24).toFixed(3)}%;height:${(150/15.36).toFixed(3)}%;font-size:${TXT(30)}"></textarea>` +
-  cover(170, 1440, 685, 68, `${""}<span>রিকোয়েস্ট পাঠান</span>`, `background:#0c6e1e;color:#fff;font-size:${TXT(34)};font-weight:700;border-radius:60px`) +
-  hot(170, 1440, 685, 68, "submit"));
-
+$("#btnPick").onclick = () => $("#a-photo").click();
+$("#pickName").onclick = () => $("#a-photo").click();
 $("#a-photo").addEventListener("change", (e) => {
   const f = e.target.files[0];
-  $("#pname-cover").innerHTML = f ? `<div class="cov live" style="left:${(200/10.24).toFixed(3)}%;top:${(990/15.36).toFixed(3)}%;width:${(620/10.24).toFixed(3)}%;height:${(78/15.36).toFixed(3)}%;background:#fff;font-size:${TXT(30)};justify-content:flex-start;text-align:left;pointer-events:none;color:#222;z-index:3">${f.name.replace(/[<>&]/g, "")}</div>` : "";
+  const p = $("#pickName");
+  p.textContent = f ? f.name : "প্রোফাইল ছবি (ঐচ্ছিক)";
+  p.classList.toggle("has", !!f);
 });
 
 onUser(async (user) => {
@@ -52,16 +83,15 @@ onUser(async (user) => {
   } catch (e) { toast(banglaError(e)); }
 });
 
-bindActs($("#app"), {
-  back: () => go("foundation.html", { fid }),
-  submit: async () => {
+$("#btnBack").onclick = () => go("foundation.html", { fid });
+$("#btnSend").onclick = async () => {
     const name = $("#a-name").value.trim(), mobile = $("#a-mobile").value.trim();
     if (!name) return toast("পূর্ণ নাম লিখুন।");
     if (!PHONE.test(mobile)) return toast("সঠিক মোবাইল নম্বর লিখুন।");
     const email = $("#a-email").value.trim();
     if (email && !/^\S+@\S+\.\S+$/.test(email)) return toast("ইমেইল ঠিকানা ঠিক নেই।");
-    const btn = document.querySelector(".hot[data-act='submit']");
-    if (btn) btn.style.pointerEvents = "none";
+    const btn = $("#btnSend");
+    btn.disabled = true;
     try {
       await applyToFoundation(fid, {
         fullName: name, mobile, email,
@@ -75,10 +105,9 @@ bindActs($("#app"), {
       go("submitted.html", { fid });
     } catch (err) {
       toast(banglaError(err));
-      if (btn) btn.style.pointerEvents = "";
+      btn.disabled = false;
     }
-  },
-});
+};
 </script>
 </body>
 </html>

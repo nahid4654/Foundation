@@ -6,23 +6,46 @@
 <title>ফাউন্ডেশন ম্যানেজমেন্ট</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  .phone{background:linear-gradient(#ffffff,#f7fcf7);position:relative;overflow:hidden;min-height:100vh}
+  .deco{position:absolute;pointer-events:none;mix-blend-mode:multiply;display:block}
+  .wave{top:0;left:0;width:52%;-webkit-mask-image:radial-gradient(ellipse 110% 110% at 0 0,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 110% 110% at 0 0,#000 78%,transparent 100%)}
+  .hills{bottom:0;left:0;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+  .w-main{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:52px 22px 130px;min-height:100vh}
+  .w-logo{width:32%;max-width:150px;mix-blend-mode:multiply;margin-top:4px;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+  .w-title{font-size:27px;font-weight:700;color:#0d6b1e;margin:8px 0 4px;line-height:1.3}
+  .w-tag{font-size:17px;color:#188a28;font-weight:600;line-height:1.4;margin:0 0 14px}
+  .w-hands{width:88%;max-width:360px;mix-blend-mode:multiply;margin:0 0 18px;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 70%,transparent 100%)}
+  .w-btns{width:100%;display:flex;flex-direction:column;align-items:center;margin-top:auto}
+  .w-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:370px;font-family:inherit;font-weight:700;border-radius:60px;cursor:pointer}
+  .w-btn.pri{background:#0c6e1e;color:#fff;border:0;font-size:20px;padding:16px;margin-bottom:12px;box-shadow:0 4px 12px rgba(12,110,30,.25)}
+  .w-btn.sec{background:#fff;color:#0c5f1d;border:2px solid #0c6e1e;font-size:17px;padding:14px}
+</style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app">
+  <img class="deco wave" src="images/welcome-wave.jpg" alt="">
+  <img class="deco hills" src="images/welcome-hills.jpg" alt="">
+  <div class="w-main">
+    <img class="w-logo" src="images/welcome-logo.jpg" alt="">
+    <h1 class="w-title">ফাউন্ডেশন ম্যানেজমেন্ট</h1>
+    <p class="w-tag">সামাজিক কাজের পাশে,<br>সবার সাথে</p>
+    <img class="w-hands" src="images/welcome-hands.jpg" alt="">
+    <div class="w-btns">
+    <button class="w-btn pri" id="btnLogin" type="button">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+      লগইন করুন
+    </button>
+    <button class="w-btn sec" id="btnSignup" type="button">নতুন অ্যাকাউন্ট তৈরি করুন</button>
+    </div>
+  </div>
+</div>
 <script type="module">
-import { onUser, applyTheme, go, $, stage, hot, bindActs } from "./connector.js";
+import { onUser, applyTheme, go, $ } from "./connector.js";
 applyTheme();
 onUser((user) => { if (user) go("index.html"); });
-
-// Design screen 1: the image is the screen; the two buttons are clickable.
-$("#app").innerHTML = stage("images/screen-welcome.jpg",
-  hot(100, 1013, 822, 115, "login") +
-  hot(97, 1162, 829, 113, "signup"));
-
-bindActs($("#app"), {
-  login: () => go("login.html"),
-  signup: () => go("login.html", { mode: "signup" }),
-});
+$("#btnLogin").onclick = () => go("login.html");
+$("#btnSignup").onclick = () => go("login.html", { mode: "signup" });
 </script>
 </body>
 </html>

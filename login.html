@@ -6,68 +6,104 @@
 <title>লগইন | ফাউন্ডেশন ম্যানেজমেন্ট</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  .phone{background:linear-gradient(#ffffff,#f7fcf7);position:relative;overflow:hidden;min-height:100vh}
+  .deco{position:absolute;pointer-events:none;mix-blend-mode:multiply;display:block}
+  .wave{top:0;left:0;width:52%;-webkit-mask-image:radial-gradient(ellipse 110% 110% at 0 0,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 110% 110% at 0 0,#000 78%,transparent 100%)}
+  .hills{bottom:0;left:0;width:100%;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+  .l-main{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:44px 22px 150px}
+  .l-logo{width:30%;max-width:130px;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+  .l-title{font-size:26px;font-weight:700;color:#0d6b1e;margin:6px 0 2px;line-height:1.3}
+  .l-sub{font-size:16px;color:#188a28;font-weight:600;margin:0 0 18px}
+  .l-form{width:100%;max-width:370px}
+  .gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;background:#eef0f2;border:1px solid #e1e4e7;border-radius:40px;padding:14px;font-size:17px;font-weight:600;color:#111;cursor:pointer}
+  .or{display:flex;align-items:center;gap:12px;color:#0d6b1e;font-weight:700;font-size:15px;margin:16px 0}
+  .or::before,.or::after{content:"";flex:1;height:1.5px;background:#2e8b3a}
+  .fld{position:relative;margin-bottom:12px}
+  .fld .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:grid}
+  .fld input{width:100%;font-size:16px;padding:15px 46px 15px 52px;border:1.5px solid #cfd8d1;border-radius:14px;background:#fff;outline:none;color:#111}
+  .fld input:focus{border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.15)}
+  .fld .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;padding:6px;cursor:pointer;display:grid}
+  .forgot{display:block;margin:-2px 2px 14px auto;background:none;border:0;color:#0d6b1e;font-weight:700;font-size:14px;cursor:pointer;padding:2px 0}
+  .submit{width:100%;background:#0c6e1e;color:#fff;border:0;border-radius:60px;font-size:20px;font-weight:700;padding:16px;cursor:pointer;box-shadow:0 4px 12px rgba(12,110,30,.25)}
+  .submit:disabled{opacity:.6}
+  .toggle{margin-top:16px;background:none;border:0;color:#0d6b1e;font-weight:700;font-size:16px;cursor:pointer;padding:6px}
+</style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app">
+  <img class="deco wave" src="images/welcome-wave.jpg" alt="">
+  <img class="deco hills" src="images/welcome-hills.jpg" alt="">
+  <div class="l-main">
+    <img class="l-logo" src="images/welcome-logo.jpg" alt="">
+    <h1 class="l-title">ফাউন্ডেশন ম্যানেজমেন্ট</h1>
+    <p class="l-sub" id="sub"></p>
+    <div class="l-form">
+      <button class="gbtn" id="btnGoogle" type="button">
+        <svg width="26" height="26" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.5-4.2 7-10.3 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Google দিয়ে লগইন
+      </button>
+      <div class="or">অথবা</div>
+      <div class="fld">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0f7a24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm9 7.2L4.6 7v.1L12 13l7.4-5.9V7L12 12.2z"/></svg></span>
+        <input id="email" type="email" placeholder="ইমেইল ঠিকানা" autocomplete="email">
+      </div>
+      <div class="fld">
+        <span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0f7a24"><path d="M6 10V8a6 6 0 0 1 12 0v2h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1h1zm2 0h8V8a4 4 0 0 0-8 0v2zm4 4a1.6 1.6 0 0 0-1 2.9V19h2v-2.1A1.6 1.6 0 0 0 12 14z"/></svg></span>
+        <input id="pw" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password">
+        <button class="eye" id="btnEye" type="button" aria-label="পাসওয়ার্ড দেখান">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f5a1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>
+        </button>
+      </div>
+      <button class="forgot" id="btnForgot" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+      <button class="submit" id="btnSubmit" type="button"></button>
+      <button class="toggle" id="btnToggle" type="button"></button>
+    </div>
+  </div>
+</div>
 <script type="module">
 import {
   onUser, login, signup, loginWithGoogle, resetPassword, banglaError, applyTheme, go, param, $, toast,
-  stage, hot, cover, field, bindActs, TXT,
 } from "./connector.js";
 applyTheme();
 
-let mode = param("mode") === "signup" ? "signup" : "login";
+const signupMode = param("mode") === "signup";
 let busy = false;
 onUser((user) => { if (user) go("index.html"); });
 
-// Design screen 2. Texts in the design stay; in sign-up mode the three texts that change are covered.
-const covers = [
-  cover(255, 440, 515, 95, mode === "signup" ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "আপনার অ্যাকাউন্টে প্রবেশ করুন", `font-size:${TXT(34)};color:#1B5E20;font-weight:600`),
-];
-if (mode === "signup") covers.push(
-  cover(170, 1078, 687, 102, "অ্যাকাউন্ট তৈরি করুন", `background:#0c6e1e;color:#fff;font-size:${TXT(40)};font-weight:700;border-radius:60px`),
-  cover(250, 1212, 520, 56, "আগে থেকে অ্যাকাউন্ট আছে? লগইন করুন", `font-size:${TXT(30)};color:#1B5E20;font-weight:600`),
-  cover(560, 1005, 300, 44, ""),
-);
-const signupCovers = covers.join("");
-
-$("#app").innerHTML = stage("images/screen-login.jpg",
-  signupCovers +
-  hot(170, 562, 687, 108, "google") +
-  field(287, 780, 556, 90, { id: "email", type: "email", ph: "ইমেইল ঠিকানা", fs: 30 }) +
-  field(287, 898, 490, 92, { id: "pw", type: "password", ph: "পাসওয়ার্ড", fs: 30 }) +
-  hot(770, 912, 80, 70, "eye") +
-  (mode === "login" ? hot(560, 1005, 300, 44, "forgot") : "") +
-  hot(170, 1078, 687, 102, "submit") +
-  hot(300, 1212, 430, 56, "toggle"));
+$("#sub").textContent = signupMode ? "নতুন অ্যাকাউন্ট তৈরি করুন" : "আপনার অ্যাকাউন্টে প্রবেশ করুন";
+$("#btnSubmit").textContent = signupMode ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
+$("#btnToggle").textContent = signupMode ? "আগে থেকে অ্যাকাউন্ট আছে? লগইন করুন" : "নতুন অ্যাকাউন্ট তৈরি করুন";
+$("#pw").autocomplete = signupMode ? "new-password" : "current-password";
+if (signupMode) $("#btnForgot").style.display = "none";
 
 async function submit() {
   if (busy) return;
   const email = $("#email").value.trim(), pw = $("#pw").value;
   if (!email) return toast("ইমেইল ঠিকানা লিখুন।");
   if (pw.length < 6) return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।");
-  busy = true;
+  busy = true; $("#btnSubmit").disabled = true;
   try {
-    if (mode === "login") await login(email, pw); else await signup(email, pw);
+    if (signupMode) await signup(email, pw); else await login(email, pw);
     go("index.html");
   } catch (err) { toast(banglaError(err)); }
-  finally { busy = false; }
+  finally { busy = false; $("#btnSubmit").disabled = false; }
 }
 
-bindActs($("#app"), {
-  submit,
-  google: async () => {
-    try { await loginWithGoogle(); go("index.html"); } catch (err) { toast(banglaError(err)); }
-  },
-  eye: () => { const p = $("#pw"); p.type = p.type === "password" ? "text" : "password"; },
-  forgot: async () => {
-    const email = $("#email").value.trim();
-    if (!email) return toast("আগে ইমেইল ঠিকানা লিখুন।");
-    try { await resetPassword(email); toast("পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।"); }
-    catch (err) { toast(banglaError(err)); }
-  },
-  toggle: () => { mode = mode === "login" ? "signup" : "login"; location.search = mode === "signup" ? "?mode=signup" : ""; },
-});
+$("#btnSubmit").onclick = submit;
+$("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+$("#email").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#pw").focus(); });
+$("#btnGoogle").onclick = async () => {
+  try { await loginWithGoogle(); go("index.html"); } catch (err) { toast(banglaError(err)); }
+};
+$("#btnEye").onclick = () => { const p = $("#pw"); p.type = p.type === "password" ? "text" : "password"; };
+$("#btnForgot").onclick = async () => {
+  const email = $("#email").value.trim();
+  if (!email) return toast("আগে ইমেইল ঠিকানা লিখুন।");
+  try { await resetPassword(email); toast("পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।"); }
+  catch (err) { toast(banglaError(err)); }
+};
+$("#btnToggle").onclick = () => { location.search = signupMode ? "" : "?mode=signup"; };
 </script>
 </body>
 </html>

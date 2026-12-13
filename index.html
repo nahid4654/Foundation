@@ -6,32 +6,73 @@
 <title>আমার ফাউন্ডেশন</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  .phone{background:linear-gradient(#fff,#f6fbf7)}
+  .h-hdr{background:linear-gradient(180deg,#0f6e22,#0c5f1d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 12px}
+  .h-hdr h2{margin:0;font-size:21px;font-weight:700}
+  .h-hdr .ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;position:relative}
+  .bell-badge{position:absolute;top:3px;right:1px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:1.5px solid #0f6e22}
+  .h-body{padding:14px 14px 120px}
+  .join{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(180deg,#118226,#0c6e1e);color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(12,110,30,.22)}
+  .sbox{position:relative;margin:14px 0}
+  .sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
+  .sbox input{width:100%;font-size:16px;padding:14px 14px 14px 48px;border:1.5px solid #cfd8d1;border-radius:14px;background:#fff;outline:none;color:#111}
+  .sbox input:focus{border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.15)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .tl{background:#e9f7ec;border:1px solid #d3ead9;border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:inherit;font-size:16px;font-weight:700;color:#0a2b2b;line-height:1.3;cursor:pointer;text-align:center}
+  .cards-live .fcard{display:flex;gap:12px;align-items:center;border:1px solid #dbe6db;border-radius:16px;padding:12px;margin-bottom:12px;background:#fff}
+  .flogo{width:76px;height:76px;object-fit:contain;flex:none}
+  .meta{flex:1;min-width:0}
+  .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .name{font-weight:700;font-size:17px;color:#111;margin-bottom:2px;line-height:1.3}
+  .ln{font-size:13.5px;color:#555;line-height:1.55}
+  .goRow{display:flex;justify-content:flex-end;margin-top:6px}
+  .go{display:inline-flex;align-items:center;gap:6px;background:#0c6e1e;color:#fff;border:0;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;margin:0;width:auto}
+  .cards-live .pill{font-size:13px;font-weight:600;padding:3px 12px;border-radius:9px;background:#2fbf4a;color:#fff;white-space:nowrap}
+  .cards-live .pill.warn{background:#ffe08a;color:#6b5000}
+  .empty{font-size:15px;color:#666;text-align:center;margin-top:20px}
+  .muted{color:#666;font-size:14px}
+  .scan{width:100%;border-radius:16px;margin-top:10px;background:#000}
+  .row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;flex-wrap:wrap}
+</style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app">
+  <div class="h-hdr">
+    <button class="ib" id="btnMenu" aria-label="মেনু"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <h2>আমার ফাউন্ডেশন</h2>
+    <button class="ib" id="btnBell" aria-label="বিজ্ঞপ্তি"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4h-4.8A2.4 2.4 0 0 0 12 22zm7-6.5V11a7 7 0 0 0-5.2-6.8V3.3a1.8 1.8 0 0 0-3.6 0v.9A7 7 0 0 0 5 11v4.5L3 17.5v1h18v-1l-2-2z"/></svg><span class="bell-badge" id="badge" hidden></span></button>
+  </div>
+  <div class="h-body">
+    <button class="join" id="btnJoin" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>নতুন ফাউন্ডেশনে যুক্ত হন</button>
+    <div class="sbox">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f7a24" stroke-width="2.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input id="find-id" placeholder="ফাউন্ডেশন ID দিয়ে খুঁজুন..." autocapitalize="characters" autocomplete="off">
+    </div>
+    <div class="two">
+      <button class="tl" id="btnScan" type="button">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#0f6e22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>
+        <span>QR কোড<br>স্ক্যান করুন</span></button>
+      <button class="tl" id="btnCreate" type="button">
+        <svg width="54" height="54" viewBox="0 0 24 24" fill="#0f6e22"><path d="M12 2L2 8v2h20V8L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>
+        <span>নতুন ফাউন্ডেশন<br>তৈরি করুন</span></button>
+    </div>
+    <div id="cards" class="cards-live"></div>
+  </div>
+  <nav class="bottom">
+    <a class="nb on" href="index.html"><img class="nico" src="images/asset-nav-home.png" alt="">হোম</a>
+    <a class="nb" href="calendar.html"><img class="nico" src="images/asset-nav-cal.png" alt="">ক্যালেন্ডার</a>
+    <a class="plus" href="create.html" aria-label="নতুন ফাউন্ডেশন"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></a>
+    <a class="nb" href="messages.html"><img class="nico" src="images/asset-nav-mail.png" alt="">বার্তা</a>
+    <a class="nb" href="settings.html"><img class="nico" src="images/asset-nav-gear.png" alt="">সেটিংস</a>
+  </nav>
+</div>
 <script type="module">
 import {
   onUser, watchMemberships, getMember, getFoundation, watchNotifications, markRead, logout, go, $, el,
-  toast, banglaError, applyTheme, icon, markup, ID_PATTERN, openSheet, ROLE_LABELS, STATUS_LABELS, uid, fmtDate,
-  stage, hot, cover, field, bindActs, TXT, logoEl,
+  toast, banglaError, applyTheme, icon, markup, ID_PATTERN, openSheet, ROLE_LABELS, STATUS_LABELS, uid,
 } from "./connector.js";
 applyTheme();
-
-// Design screen 3: the header, the buttons, the search and the tiles are in the image.
-// The sample cards are replaced by the user's real foundations (the area below the tiles).
-$("#app").innerHTML = stage("images/screen-home.jpg",
-  hot(40, 45, 80, 70, "menu") +
-  hot(905, 40, 90, 80, "bell") +
-  hot(53, 185, 917, 112, "join") +
-  field(160, 342, 800, 84, { id: "find-id", ph: "ফাউন্ডেশন ID দিয়ে খুঁজুন...", fs: 30, extra: 'autocapitalize="characters" autocomplete="off"' }) +
-  hot(53, 455, 444, 290, "scan") +
-  hot(531, 455, 444, 290, "create") +
-  cover(0, 770, 1024, 580, `<div id="cards" class="cards-live"></div>`, "", true) +
-  hot(60, 1372, 110, 100, "home") +
-  hot(240, 1372, 150, 100, "cal") +
-  hot(452, 1350, 122, 126, "plus") +
-  hot(630, 1372, 160, 100, "mail") +
-  hot(850, 1372, 140, 100, "gear"));
 
 let unsubMemberships = null, unsubNotes = null, notes = [];
 
@@ -40,7 +81,11 @@ onUser((user) => {
   if (unsubMemberships) unsubMemberships();
   unsubMemberships = watchMemberships(renderList);
   if (unsubNotes) unsubNotes();
-  unsubNotes = watchNotifications((list) => { notes = list; });
+  unsubNotes = watchNotifications((list) => {
+    notes = list;
+    const unread = list.filter((n) => !n.read).length, b = $("#badge");
+    b.hidden = !unread; b.textContent = unread ? Number(unread).toLocaleString("bn-BD") : "";
+  });
 });
 
 async function renderList(list) {
@@ -56,7 +101,7 @@ async function renderList(list) {
     const role = ROLE_LABELS[mem?.role || m.role] || (mem?.role || m.role);
     const pill = el("span", { class: status === "active" ? "pill" : "pill warn" }, status === "active" ? "সক্রিয়" : (STATUS_LABELS[status] || status));
     return el("div", { class: "fcard" },
-      el("img", { class: "flogo", src: "images/asset-logo.png", alt: "" }),
+      el("img", { class: "flogo", src: "images/icons/logo-card.png", alt: "" }),
       el("div", { class: "meta" },
         el("div", { class: "toprow" }, el("div", { class: "name" }, m.foundationName || m.fid), pill),
         el("div", { class: "ln" }, `ID: ${m.fid}`),
@@ -68,28 +113,22 @@ async function renderList(list) {
   box.replaceChildren(...(shown.length ? shown : [el("p", { class: "empty" }, "এখনো কোনো ফাউন্ডেশনে যুক্ত নন।")]));
 }
 
-bindActs($("#app"), {
-  menu: () => {
-    const close = openSheet("মেনু", [
-      el("div", { class: "row" }, el("button", { class: "btn light", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
-    ]);
-  },
-  bell: () => {
-    const rows = notes.length ? notes.slice(0, 40).map((n) => el("div", { class: "row", style: n.read ? "" : "font-weight:700" },
-      el("div", {}, n.title || ""), el("div", { class: "muted" }, n.body || ""),
-      n.read ? null : el("button", { class: "btn small light", onclick: () => markRead(n.id) }, "পড়া হয়েছে")))
-      : [el("p", { class: "muted" }, "কোনো বিজ্ঞপ্তি নেই।")];
-    openSheet("বিজ্ঞপ্তি", rows);
-  },
-  join: () => { $("#find-id").focus(); },
-  scan: () => scanQr(),
-  create: () => go("create.html"),
-  home: () => {},
-  cal: () => go("calendar.html"),
-  plus: () => go("create.html"),
-  mail: () => go("messages.html"),
-  gear: () => go("settings.html"),
-});
+
+$("#btnMenu").onclick = () => {
+  const close = openSheet("মেনু", [
+    el("div", { class: "row" }, el("button", { class: "btn light", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
+  ]);
+};
+$("#btnBell").onclick = () => {
+  const rows = notes.length ? notes.slice(0, 40).map((n) => el("div", { class: "row", style: n.read ? "" : "font-weight:700" },
+    el("div", {}, n.title || ""), el("div", { class: "muted" }, n.body || ""),
+    n.read ? null : el("button", { class: "btn small light", onclick: () => markRead(n.id) }, "পড়া হয়েছে")))
+    : [el("p", { class: "muted" }, "কোনো বিজ্ঞপ্তি নেই।")];
+  openSheet("বিজ্ঞপ্তি", rows);
+};
+$("#btnJoin").onclick = () => { $("#find-id").focus(); };
+$("#btnScan").onclick = () => scanQr();
+$("#btnCreate").onclick = () => go("create.html");
 
 // Search by Foundation ID (Enter on the search box)
 $("#find-id").addEventListener("keydown", async (e) => {
@@ -123,22 +162,5 @@ async function scanQr() {
   } catch (e) { close(); toast("ক্যামেরা চালু করা যায়নি। ID লিখে খুঁজুন।"); }
 }
 </script>
-<style>
-  .cards-live{padding:0 53px;width:100%;height:100%;overflow:auto;box-sizing:border-box;padding-top:2.5cqw}
-  .fcard{display:flex;gap:2cqw;align-items:flex-start;border:1px solid #dbe6db;border-radius:3cqw;padding:3cqw;margin-bottom:3cqw;background:#fff}
-  .flogo{width:20cqw;height:20cqw;object-fit:contain;flex:none}
-  .meta{flex:1;min-width:0}
-  .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw}
-  .name{font-weight:700;font-size:4cqw;color:#111;margin-bottom:1cqw;line-height:1.3}
-  .ln{font-size:3.4cqw;color:#555;line-height:1.6}
-  .goRow{display:flex;justify-content:flex-end;margin-top:2cqw}
-  .go{display:inline-flex;align-items:center;gap:1cqw;background:#0c6e1e;color:#fff;border:0;border-radius:6cqw;padding:2cqw 4cqw;font-size:3.6cqw;font-weight:600;cursor:pointer;margin:0;width:auto}
-  .pill{font-size:3.4cqw;font-weight:600;padding:1cqw 3cqw;border-radius:2.5cqw;background:#2fbf4a;color:#fff;white-space:nowrap}
-  .pill.warn{background:#ffe08a;color:#6b5000}
-  .empty{font-size:4cqw;color:#666;text-align:center;margin-top:6cqw}
-  .muted{color:#666;font-size:14px}
-  .scan{width:100%;border-radius:16px;margin-top:10px;background:#000}
-  .row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;flex-wrap:wrap}
-</style>
 </body>
 </html>

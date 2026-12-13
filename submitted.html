@@ -6,21 +6,48 @@
 <title>আবেদন জমা হয়েছে</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  .phone{background:linear-gradient(#fff,#f7fcf7);position:relative;overflow:hidden;min-height:100vh}
+  .deco{position:absolute;left:0;width:100%;pointer-events:none;mix-blend-mode:multiply;display:block}
+  .top{top:0;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}.bot{bottom:0}
+  .s-main{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:78px 22px 130px}
+  .s-check{width:78%;max-width:300px;mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 100%)}
+  .s-h{font-size:27px;font-weight:700;color:#0d7a22;line-height:1.35;margin:8px 0 12px}
+  .s-p{font-size:18px;color:#111;line-height:1.5;margin:0 0 20px}
+  .sinfo{width:100%;max-width:370px;background:#e3f5e6;border-radius:18px;padding:16px 18px;text-align:left;margin-bottom:20px}
+  .sinfo h3{margin:0 0 10px;color:#0d7a22;font-size:19px;text-align:center}
+  .sinfo .ir{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:16px}
+  .ir svg{flex:none}
+  .ir b{font-weight:700;color:#0a2b2b;min-width:88px}
+  .ir span{color:#111;font-weight:600;overflow-wrap:anywhere}
+  .home{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:370px;background:#0c6e1e;color:#fff;border:0;border-radius:60px;font-size:20px;font-weight:700;padding:16px;cursor:pointer;box-shadow:0 4px 12px rgba(12,110,30,.25)}
+</style>
 </head>
 <body>
-<div class="phone" id="app"></div>
+<div class="phone" id="app">
+  <img class="deco top" src="images/success-top.jpg" alt="">
+  <img class="deco bot" src="images/success-bottom.jpg" alt="">
+  <div class="s-main">
+    <img class="s-check" src="images/success-check.jpg" alt="">
+    <h1 class="s-h">আপনার আবেদন<br>সফলভাবে জমা হয়েছে!</h1>
+    <p class="s-p">ফাউন্ডেশনের অনুমোদনের জন্য<br>অপেক্ষা করুন।</p>
+    <div class="sinfo">
+      <h3>আবেদনের তথ্য:</h3>
+      <div class="ir"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0f7a24"><circle cx="12" cy="7.500" r="4.500"/><path d="M3 21a9 9 0 0 1 18 0z"/></svg><b>ফাউন্ডেশন:</b><span id="v-name"></span></div>
+      <div class="ir"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0f7a24"><path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zM5 9v11h14V9H5zm2 2h2.500v2H7zm3.800 0h2.500v2h-2.500zm3.800 0H17v2h-2.400zM7 14.500h2.500v2H7zm3.800 0h2.500v2h-2.500z"/></svg><b>তারিখ:</b><span id="v-date"></span></div>
+      <div class="ir"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0f7a24"><path d="M6 2h9l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm8 1.500V8h4.500zM8 12h8v1.600H8zm0 3.200h8v1.600H8zm0 3.200h5v1.600H8z"/></svg><b>অবস্থা:</b><span id="v-status"></span></div>
+    </div>
+    <button class="home" id="btnHome" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>হোমে ফিরে যান</button>
+  </div>
+</div>
 <script type="module">
-import { onUser, getFoundation, getApplication, go, param, $, applyTheme, fmtDate, escHTML, stage, hot, cover, bindActs, TXT } from "./connector.js";
+import { onUser, getFoundation, getApplication, go, param, $, applyTheme, fmtDate } from "./connector.js";
 applyTheme();
 const fid = param("fid");
 if (!fid) go("index.html");
 
-// Design screen 6: the success image; the three values in the info box are filled with the real application.
-$("#app").innerHTML = stage("images/screen-success.jpg",
-  `<div id="vals"></div>` +
-  hot(75, 1298, 875, 134, "home"));
-
-bindActs($("#app"), { home: () => go("index.html") });
+$("#btnHome").onclick = () => go("index.html");
+$("#v-name").textContent = fid; $("#v-date").textContent = "—"; $("#v-status").textContent = "অপেক্ষমাণ";
 
 onUser(async (user) => {
   if (!user) return go("welcome.html");
@@ -34,8 +61,7 @@ onUser(async (user) => {
       status = app.status === "pending" ? "অপেক্ষমাণ" : (app.status === "approved" ? "অনুমোদিত" : "প্রত্যাখ্যাত");
     }
   } catch (e) { /* show what we have */ }
-  const v = (y, text) => cover(468, y, 430, 66, escHTML(text), `font-size:${TXT(34)};font-weight:600;color:#111;justify-content:flex-start;text-align:left;background:#e2f5e2`);
-  $("#vals").innerHTML = v(998, name) + v(1074, date) + v(1150, status);
+  $("#v-name").textContent = name; $("#v-date").textContent = date; $("#v-status").textContent = status;
 });
 </script>
 </body>

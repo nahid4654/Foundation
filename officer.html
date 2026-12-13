@@ -1,554 +1,413 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1B5E20">
-<title>অফিস প্যানেল</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foundation Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --g:#1B5E20; --g2:#2E7D32; --soft:#EEF6EE; --line:#D7E8D7; --text:#1d1d1d; --muted:#5d6b5d; --bg:#fbfdfb; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:"Noto Sans Bengali",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-  main { max-width:760px; margin:0 auto; padding:14px 14px 60px; }
-  h1 { font-size:21px; margin:4px 0 2px; color:var(--g); }
-  h2 { font-size:17px; margin:0 0 10px; color:var(--g); }
-  h3 { font-size:15px; margin:12px 0 6px; color:var(--g); }
-  a { color:var(--g); }
-  .muted { color:var(--muted); font-size:14px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px; }
-  label { display:block; font-size:14px; margin:9px 0 3px; color:var(--muted); }
-  input, textarea, select { width:100%; font:inherit; font-size:16px; padding:10px 11px; border:1px solid #bcd3bc; border-radius:10px; background:#fff; }
-  textarea { min-height:60px; }
-  button { font:inherit; font-size:15px; padding:10px 12px; border-radius:11px; border:1px solid var(--g); background:var(--g); color:#fff; width:100%; margin-top:8px; cursor:pointer; }
-  button.ghost { background:#fff; color:var(--g); }
-  button.danger { background:#fff; color:#b71c1c; border-color:#b71c1c; }
-  button.small { width:auto; padding:6px 10px; font-size:13px; margin:0; }
-  button:disabled { opacity:.55; }
-  .tabs { display:flex; gap:6px; overflow-x:auto; padding:6px 0 10px; }
-  .tabs button { width:auto; white-space:nowrap; margin:0; background:#fff; color:var(--g); }
-  .tabs button.on { background:var(--g); color:#fff; }
-  .row { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; padding:10px 0; border-bottom:1px solid #eef3ee; }
-  .row:last-child { border-bottom:0; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .stat { background:var(--soft); border-radius:12px; padding:10px; }
-  .stat b { display:block; font-size:17px; color:var(--g); }
-  .check { display:flex; gap:8px; align-items:center; font-size:15px; margin:6px 0; }
-  .check input { width:auto; }
-  .hidden { display:none !important; }
-  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(20px); background:#263238; color:#fff; padding:12px 18px; border-radius:12px; opacity:0; transition:.25s; max-width:90%; z-index:30; }
-  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-  @media print { .tabs, button, .noprint { display:none !important; } body { background:#fff; } .card { border:0; } }
+:root{--g:#1f7a3e;--gd:#0e4a25;--gl:#eaf7ee;--bg:#f4f8f5;--tx:#1b2a20;--mut:#6d7d72;--bd:#dbe7de;--red:#c0392b;--pink:#fdecef;--yel:#fff7dc;--blue:#e8f1fb;--pur:#f1ecfb}
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.top{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0}.top .muted{color:#cfe9d7}
+main{max-width:760px;margin:0 auto;padding:16px}
+h3{margin:0 0 10px;font-size:16px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{border-radius:16px;padding:14px;background:var(--gl)}.stat.b{background:var(--blue)}.stat.p{background:var(--pur)}.stat.y{background:var(--yel)}
+.stat b{display:block;font-size:19px;margin-top:6px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-size:15px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}.btn.sm{padding:7px 12px;font-size:13px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;font:inherit;font-size:15px;margin:4px 0 12px;background:#fff}
+label{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.item{border-bottom:1px solid var(--bd);padding:10px 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;background:var(--gl);color:var(--gd)}
+.badge.warn{background:var(--yel);color:#8a6d00}.badge.bad{background:var(--pink);color:var(--red)}
+.msg{padding:11px 13px;border-radius:12px;font-size:14px;margin-bottom:12px}.ok{background:var(--gl);color:var(--gd)}.err{background:var(--pink);color:var(--red)}
+.bar{height:10px;background:var(--gl);border-radius:99px;overflow:hidden}.bar div{height:100%;background:var(--g)}
+.muted{color:var(--mut);font-size:14px}.av{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+@media(max-width:560px){.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 </style>
-</head>
+<style id="premium">
+:root{--g:#1f7a3e;--g2:#2fa35a;--gd:#0b3b20;--ink:#14231a;--mut:#6b7c71;--bg:#f3f7f4}
+body{background:radial-gradient(1200px 500px at 10% -10%,#dff3e5 0,transparent 60%),radial-gradient(900px 400px at 110% 0,#fdf1d9 0,transparent 55%),var(--bg);color:var(--ink);min-height:100vh}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0b3b20 0%,#17653a 55%,#2fa35a 100%);box-shadow:0 10px 30px -12px rgba(11,59,32,.5);padding:18px 22px;border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+.top h1{font-size:19px;font-weight:700}
+main{padding:22px 16px 48px}
+.card{background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 1px 2px rgba(20,35,26,.04),0 14px 32px -20px rgba(20,35,26,.28);border-radius:22px;padding:22px}
+h3{font-size:17px;font-weight:700}
+.stat{border-radius:20px;padding:16px;background:linear-gradient(145deg,#eaf7ee,#fff);border:1px solid #fff;box-shadow:0 8px 22px -14px rgba(31,122,62,.5)}
+.stat.b{background:linear-gradient(145deg,#e6f0fd,#fff)}.stat.p{background:linear-gradient(145deg,#efe9fc,#fff)}.stat.y{background:linear-gradient(145deg,#fff4d6,#fff)}
+.stat b{font-size:22px;font-weight:700}
+.btn{background:linear-gradient(135deg,#1f7a3e,#2fa35a);border-radius:14px;padding:12px 18px;font-weight:600;box-shadow:0 10px 20px -10px rgba(31,122,62,.7);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:#1f7a3e;border:1px solid #cfe5d6;box-shadow:none}
+.btn.sm{padding:8px 14px;border-radius:12px;font-size:13px}
+.tabs{gap:8px;padding:6px;background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:18px;box-shadow:0 10px 24px -18px rgba(20,35,26,.35);width:max-content;max-width:100%}
+input,select,textarea{border:1px solid #d6e5da;border-radius:14px;padding:12px 14px;background:#fbfdfb}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2fa35a;box-shadow:0 0 0 4px rgba(47,163,90,.15);background:#fff}
+label{font-size:13px;font-weight:600;color:var(--mut)}
+.badge{border-radius:99px;padding:5px 12px;font-weight:600;font-size:12px}
+.msg{border-radius:16px;padding:13px 16px;font-weight:600}
+.bar{height:12px;background:#e6f2ea;border-radius:99px}.bar div{background:linear-gradient(90deg,#1f7a3e,#7bd389)}
+.av{background:linear-gradient(135deg,#1f7a3e,#2fa35a);box-shadow:0 6px 14px -6px rgba(31,122,62,.7)}
+.muted{color:var(--mut)}
+details[open]{background:#f7fbf8;border-radius:14px;padding:4px 10px}
+@media(max-width:560px){main{padding:14px 12px}.card{padding:18px;border-radius:18px}}
+</style><style id="v2">
+:root{--forest:#0F3D2E;--leaf:#2E7D4F;--sage:#DDE9DF;--paper:#F7F5EF;--ink:#1A2421;--saf:#E0A030;--mut:#5E6F66;--line:#E3E8E2}
+body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.top{background:var(--forest);color:#F7F5EF;border-radius:0;padding:22px 24px 26px;box-shadow:none}
+.top h1{font-size:22px;letter-spacing:-.01em;font-weight:700}.top .muted{color:#B9D3C2}
+main{max-width:860px;padding:24px 18px 110px}
+.card{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:16px;padding:20px}
+.stat{background:#fff;border:1px solid var(--line);border-left:4px solid var(--leaf);border-radius:12px;padding:16px;box-shadow:none}
+.stat.b{border-left-color:#3B6EA8}.stat.p{border-left-color:#6A4FB0}.stat.y{border-left-color:var(--saf)}
+.stat span{font-size:13px;color:var(--mut);font-weight:600}.stat b{font-size:24px;letter-spacing:-.01em}
+.btn{background:var(--leaf);border-radius:10px;box-shadow:none;font-weight:600}
+.btn:hover{background:#25683F;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--leaf);border:1px solid var(--leaf)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+input,select,textarea{border-radius:10px;border:1px solid #CFd9d1;background:#fff;box-shadow:none}
+input:focus,select:focus,textarea:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(46,125,79,.18)}
+label{color:var(--mut);font-weight:600;font-size:13px}
+.badge{border-radius:6px;font-weight:600;padding:4px 9px;background:var(--sage);color:var(--forest)}
+.badge.warn{background:#FBEFD5;color:#7A5410}.badge.bad{background:#F8E1DE;color:#8A2A20}
+.av{border-radius:12px;background:var(--forest);box-shadow:none}
+.bar{height:8px;background:var(--sage)}.bar div{background:var(--leaf)}
+details{border-bottom:1px solid var(--line);padding:12px 0}details[open]{background:transparent}
+details summary{list-style:none}details summary::-webkit-details-marker{display:none}
+.item{border-bottom:1px solid var(--line)}
+.tabs{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);border-radius:0;box-shadow:0 -6px 20px -14px rgba(0,0,0,.25);justify-content:space-around;z-index:30}
+.tabs .btn{background:transparent;color:var(--mut);border:0;box-shadow:none;flex:1;text-align:center;padding:10px 6px;font-size:12px;border-radius:10px}
+.tabs .btn:not(.ghost){background:var(--sage);color:var(--forest)}
+@media(min-width:720px){.tabs{position:static;width:max-content;max-width:100%;margin-bottom:18px;border:1px solid var(--line);border-radius:12px;justify-content:flex-start;box-shadow:none;padding:4px}.tabs .btn{flex:none;font-size:14px;padding:8px 14px}main{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hero{background:var(--forest);color:#F7F5EF;border-radius:20px;padding:22px;margin-bottom:16px}
+.hero-top{display:flex;gap:14px;align-items:center}
+.hero-mark{width:56px;height:56px;border-radius:16px;background:var(--saf);color:var(--forest);display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
+.hero-name{font-size:20px;font-weight:700}.hero-sub{color:#B9D3C2;font-size:13px;margin-top:2px}
+.hero-bal{margin-top:18px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.hero-bal span{color:#B9D3C2;font-size:13px}.hero-bal b{font-size:30px;letter-spacing:-.02em}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.qtile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.qtile svg{width:26px;height:26px;color:var(--leaf)}
+.qtile:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+@media(max-width:420px){.qgrid{grid-template-columns:repeat(3,1fr)}}
+@media print{header,.tabs,.noprint,button{display:none!important}body{background:#fff}main{padding:0;max-width:none}.card{box-shadow:none;break-inside:avoid;border-color:#ccc}}
+</style></head>
 <body>
-<main>
-  <div><a href="#" id="back">← ফাউন্ডেশনের পেজ</a></div>
-  <h1 id="fname">লোড হচ্ছে…</h1>
-  <p class="muted" id="who"></p>
-  <nav class="tabs" id="tabs"></nav>
-  <section id="content"></section>
-</main>
-
+<header class="top">
+  <div class="av" id="avt"></div>
+  <div style="flex:1"><h1 id="ttl"></h1><div class="muted" id="sub"></div></div>
+  <button class="btn ghost sm" id="back"></button>
+  <button class="btn ghost sm" id="lg"></button>
+  <button class="btn ghost sm" id="out"></button>
+</header>
+<main id="app"><p class="muted">...</p></main>
 <script type="module">
-import {
-  onUser, param, go, $, el, toast, banglaError, getFoundation, watchMember, can, ROLE_LABELS, STATUS_LABELS,
-  PERMISSION_LABELS, PRESIDENT_ONLY, ASSIGNABLE_ROLES, ACTIVATION_AMOUNT, PANEL_KEYS, PANEL_LABELS,
-  NOTICE_CATEGORIES, CATEGORY_LABELS, METHODS, sumOf, listMembers, getMember, getContacts, editMember,
-  setMemberStatus, setMemberPanel, setMemberRole, removeMember, recordDeposit, cancelDeposit, addExpense,
-  updateExpense, uploadExpenseBill, computeFunds, listProjects, closeProject, getBillUrl, createProject, transferToProject, publishNotice, createMeeting,
-  updateFoundationSettings, setFoundationStatus, changeFoundationId, requireOtp, listDocs,
-  watchPendingApplications, approveApplication, rejectApplication, buildPermissions, uid, fmtDate, configured,
-} from "./connector.js";
+import { S, t, esc, money, fmt, setLang, ERR, watchAuth, logout, memberOf, getFoundation, listDeposits, listMembers, listExpenses, listProjects, listTransfers, listNotices, addNotice, pendingApps, decide, setRole, addDeposit, cancelDeposit, addExpense, cancelExpense, addProject, setProjectStatus, addTransfer, projectStats, generalBalance, viewMeetings, viewVoting, viewChat, featureAct, featureOn, errKey, heroCard, quickGrid, viewNotifications, listNotifs, unreadCount } from "./connector.js";
 
-const fid = param("fid");
-if (!fid) go("index.html");
-$("#back").href = `main.html?fid=${encodeURIComponent(fid)}`;
-if (!configured) toast("Firebase সেটিংস বসানো হয়নি।");
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+const FID = new URLSearchParams(location.search).get("f") || "";
+const PANEL = {
+  president: ["dash", "deposits", "expenses", "projects", "reports", "notices", "meetings", "voting", "chat", "members", "apps", "notifications", "settings"],
+  cashier: ["dash", "deposits", "expenses", "projects", "reports", "notices", "meetings", "voting", "chat", "settings"]
+};
+let F = null, M = null, DEPS = [], EXP = [], TRS = [], PROJ = [], NOTICES = [], MEMBERS = [], APPS = [], TAB = "dash", notice = null;
+const REP = {};
+const CTX = () => ({ FID, isPres: isPres(), uid: S.user.uid, v });
+const SWITCHED = ["meetings", "voting", "chat"];
+const isPres = () => M?.role === "president";
+const today = () => new Date().toISOString().slice(0, 10);
+const nameOf = uid => MEMBERS.find(m => m.uid === uid)?.name || "—";
+const projName = pid => PROJ.find(p => p.id === pid)?.name || t("general");
+const sum = list => list.filter(x => !x.cancelled).reduce((a, x) => a + Number(x.amount || 0), 0);
+const stat = (cls, label, val) => `<div class="stat ${cls}"><span class="muted">${label}</span><b>${val}</b></div>`;
+const projOptions = () => `<option value="">${t("general")}</option>` + PROJ.filter(p => p.status === "running").map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("");
 
-let me = null, foundation = null, inited = false, active = null;
-let unsubs = [];
-const clearWatchers = () => { unsubs.forEach((f) => f()); unsubs = []; };
-
-const TABS = [
-  { key: "members", show: (m) => can(m, "members.view"), render: renderMembers },
-  { key: "applications", show: (m) => can(m, "applications.review"), render: renderApps },
-  { key: "deposits", show: (m) => can(m, "deposits.create") || can(m, "deposits.edit") || can(m, "reports.view"), render: renderDeposits },
-  { key: "expenses", show: (m) => can(m, "expenses.create") || can(m, "reports.view"), render: renderExpenses },
-  { key: "finance", show: (m) => can(m, "reports.view") || m.role === "president", render: renderFinance },
-  { key: "notices", show: () => true, render: renderNotices },
-  { key: "meetings", show: () => true, render: renderMeetings },
-  { key: "settings", show: (m) => m.role === "president", render: renderSettings },
-  { key: "audit", show: (m) => m.role === "president", render: renderAudit },
-];
-
-// Each person's panel: role/permissions decide what is allowed; the President's list decides what is shown.
-function visibleTabs() {
-  const panel = Array.isArray(me.panel) && me.role !== "president" ? new Set(me.panel) : null;
-  return TABS.filter((t) => t.show(me) && (!panel || panel.has(t.key)));
+function header() {
+  document.documentElement.lang = S.lang;
+  $("ttl").textContent = F?.name || t("appName");
+  $("avt").textContent = (F?.name || "?")[0];
+  $("sub").textContent = M ? `${t("panel_" + M.role)} · ID: ${FID}` : "";
+  $("back").textContent = t("back"); $("back").onclick = () => location.href = "index.html";
+  $("lg").textContent = S.lang === "bn" ? "English" : "বাংলা";
+  $("lg").onclick = () => setLang(S.lang === "bn" ? "en" : "bn");
+  $("out").textContent = t("logout");
+  $("out").onclick = async () => { await logout(); location.href = "index.html"; };
 }
 
-onUser((user) => {
-  if (!user) return go("index.html");
-  watchMember(fid, user.uid, async (m) => {
-    if (!m || m.status === "removed") return go("main.html", { fid });
-    me = m;
-    if (!inited) {
-      foundation = await getFoundation(fid);
-      inited = true;
-    }
-    $("#fname").textContent = foundation?.name || fid;
-    $("#who").textContent = `আপনার পদ: ${ROLE_LABELS[m.role] || m.role}`;
-    const tabs = visibleTabs();
-    const bar = $("#tabs");
-    bar.replaceChildren(...tabs.map((t) => el("button", {
-      type: "button", "data-key": t.key, onclick: () => openTab(t.key),
-    }, PANEL_LABELS[t.key] || t.key)));
-    if (!tabs.length) return $("#content").replaceChildren(el("p", { class: "card muted" }, "এই মুহূর্তে আপনার জন্য কোনো কাজ খোলা নেই।"));
-    // A link from the President Control Panel can open a specific tab (?tab=...).
-    const wanted = new URLSearchParams(location.search).get("tab");
-    if (wanted && tabs.some((t) => t.key === wanted)) active = wanted;
-    if (!active || !tabs.some((t) => t.key === active)) active = tabs[0].key;
-    openTab(active);
-  });
+const flash = (text, type = "err") => { notice = { text, type }; render(); };
+
+async function reloadAll() {
+  DEPS = await listDeposits(FID, null);
+  EXP = await listExpenses(FID);
+  TRS = await listTransfers(FID);
+  PROJ = await listProjects(FID);
+  NOTICES = await listNotices(FID);
+}
+
+function vDash() {
+  const dep = sum(DEPS), exp = sum(EXP), gen = generalBalance(DEPS, EXP, TRS);
+  return `<div class="grid3">${stat("", t("totalDeposit"), money(dep))}${stat("b", t("totalExpense"), money(exp))}${stat("p", t("balance"), money(dep - exp))}</div>
+    <div class="grid2" style="margin-top:12px">${stat("y", t("generalBal"), money(gen))}${stat("", t("memberCount"), F.memberCount || 0)}</div>
+    ${isPres() ? `<div class="card" style="margin-top:12px"><span class="muted">${t("pendingApps")}: </span><b>${APPS.length}</b></div>` : ""}`;
+}
+
+function vDeposits() {
+  const form = `<div class="card"><h3>${t("addDeposit")}</h3>
+    <label>${t("name")}</label><select id="dMem">${MEMBERS.map(m => `<option value="${m.uid}">${esc(m.name || "—")}</option>`).join("")}</select>
+    <div class="grid2"><div><label>${t("amount")}</label><input id="dAmt" type="number" min="1"></div>
+    <div><label>${t("date")}</label><input id="dDate" type="date" value="${today()}"></div></div>
+    <label>${t("project")}</label><select id="dProj">${projOptions()}</select>
+    <div class="grid2"><div><label>${t("method")}</label><select id="dMethod"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option></select></div>
+    <div><label>${t("txid")}</label><input id="dTx"></div></div>
+    <label>${t("note")}</label><input id="dNote">
+    <button class="btn" data-act="addDep">${t("save")}</button></div>`;
+  const rows = DEPS.map(d => `<div class="row between item"><div><b>${money(d.amount)}</b>
+    <span class="muted">${fmt(d.date)} · ${esc(d.method || "")} ${esc(d.txid || "")}</span>
+    <div class="muted">${esc(nameOf(d.uid))} · ${esc(projName(d.projectId))}</div></div>
+    ${d.cancelled ? `<span class="badge bad">${t("cancelled")}</span>`
+      : `<button class="btn ghost sm" data-act="cancelDep" data-id="${d.id}" data-a="${Number(d.amount)}">${t("cancel")}</button>`}</div>`).join("");
+  return form + `<div class="card">${rows || t("noItems")}</div>`;
+}
+
+function vExpenses() {
+  const form = `<div class="card"><h3>${t("addExpense")}</h3>
+    <label>${t("expName")}</label><input id="eName">
+    <div class="grid2"><div><label>${t("amount")}</label><input id="eAmt" type="number" min="1"></div>
+    <div><label>${t("date")}</label><input id="eDate" type="date" value="${today()}"></div></div>
+    <label>${t("project")}</label><select id="eProj">${projOptions()}</select>
+    <label>${t("expDetail")}</label><textarea id="eDet" rows="2"></textarea>
+    <button class="btn" data-act="addExp">${t("save")}</button></div>`;
+  const list = EXP.map(e => `<details class="item"><summary class="row between" style="cursor:pointer">
+    <span>${esc(e.name)}</span><b>${e.cancelled ? "—" : money(e.amount)}</b></summary>
+    <div class="muted" style="padding:8px 0">${t("date")}: ${fmt(e.date)}<br>${t("project")}: ${esc(projName(e.projectId))}<br>${esc(e.detail || "—")}<br>${t("entered")}: ${esc(nameOf(e.byUid))}</div>
+    ${e.cancelled ? `<span class="badge bad">${t("cancelled")}</span>`
+      : `<button class="btn ghost sm" data-act="cancelExp" data-id="${e.id}" data-a="${Number(e.amount)}">${t("cancel")}</button>`}</details>`).join("");
+  return form + `<div class="card">${list || t("noItems")}</div>`;
+}
+
+function vProjects() {
+  const gen = generalBalance(DEPS, EXP, TRS);
+  const form = isPres() ? `<div class="card"><h3>${t("addProject")}</h3>
+    <label>${t("fName")}</label><input id="pjName">
+    <label>${t("fDesc")}</label><textarea id="pjDesc" rows="2"></textarea>
+    <div class="grid2"><div><label>${t("goal")}</label><input id="pjGoal" type="number" min="0"></div>
+    <div><label>${t("lead")}</label><select id="pjLead">${MEMBERS.map(m => `<option value="${m.uid}">${esc(m.name || "—")}</option>`).join("")}</select></div></div>
+    <button class="btn" data-act="addProj">${t("save")}</button></div>` : "";
+  const cards = PROJ.map(p => {
+    const s = projectStats(p.id, DEPS, EXP, TRS);
+    return `<div class="card"><div class="row between"><b>${esc(p.name)}</b><span class="badge ${p.status === "closed" ? "bad" : ""}">${t(p.status)}</span></div>
+      <p class="muted">${esc(p.description || "—")}</p>
+      <div class="grid3">${stat("", t("collected"), money(s.inc))}${stat("b", t("spent"), money(s.out))}${stat("y", t("remaining"), money(s.rem))}</div>
+      ${p.goal ? `<div class="bar" style="margin-top:10px"><div style="width:${Math.min(100, s.inc / p.goal * 100)}%"></div></div><div class="muted">${t("goal")}: ${money(p.goal)}</div>` : ""}
+      ${isPres() && p.status === "running" ? `<button class="btn ghost sm" style="margin-top:10px" data-act="closeProj" data-id="${p.id}">${t("closeProj")}</button>` : ""}</div>`;
+  }).join("");
+  const tr = isPres() ? `<div class="card"><h3>${t("transfer")}</h3><p class="muted">${t("generalBal")}: ${money(gen)}</p>
+    <div class="grid2"><div><label>${t("amount")}</label><input id="trAmt" type="number" min="1"></div>
+    <div><label>${t("date")}</label><input id="trDate" type="date" value="${today()}"></div></div>
+    <label>${t("toProject")}</label><select id="trProj">${PROJ.filter(p => p.status === "running").map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select>
+    <button class="btn" data-act="addTr">${t("save")}</button></div>` : "";
+  return form + (cards || `<div class="card muted">${t("noItems")}</div>`) + tr;
+}
+
+function vReports() {
+  const from = REP.from || `${new Date().getFullYear()}-01-01`, to = REP.to || today();
+  const inR = x => String(x.date) >= from && String(x.date) <= to;
+  const deps = DEPS.filter(x => !x.cancelled && inR(x)), exps = EXP.filter(x => !x.cancelled && inR(x)), trs = TRS.filter(inR);
+  const dep = sum(deps), exp = sum(exps), mv = trs.reduce((a, x) => a + Number(x.amount || 0), 0);
+  const projRows = PROJ.map(p => { const s = projectStats(p.id, DEPS, EXP, TRS);
+    return `<tr><td>${esc(p.name)}</td><td>${money(s.inc)}</td><td>${money(s.out)}</td><td>${money(s.rem)}</td></tr>`; }).join("");
+  const txns = [
+    ...deps.map(x => ({ date: x.date, label: t("deposits"), proj: x.projectId, amt: x.amount })),
+    ...exps.map(x => ({ date: x.date, label: t("expenses"), proj: x.projectId, amt: x.amount })),
+    ...trs.map(x => ({ date: x.date, label: t("transfer"), proj: x.projectId, amt: x.amount }))
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 300);
+  const txRows = txns.map(x => `<tr><td>${fmt(x.date)}</td><td>${esc(x.label)}</td><td>${esc(projName(x.proj))}</td><td>${money(x.amt)}</td></tr>`).join("");
+  return `<div class="card noprint"><h3>${t("period")}</h3><div class="grid2">
+      <div><label>${t("fromDate")}</label><input id="rFrom" type="date" value="${from}"></div>
+      <div><label>${t("toDate")}</label><input id="rTo" type="date" value="${to}"></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn" data-act="runRep">${t("generate")}</button>
+      <button class="btn ghost" data-act="print">${t("printPdf")}</button></div></div>
+    <div class="card"><h2>${esc(F.name)}</h2><p class="muted">${t("reports")} · ${fmt(from)} – ${fmt(to)}</p>
+      <div class="grid3">${stat("", t("income"), money(dep))}${stat("b", t("totalExpense"), money(exp))}${stat("y", t("balance"), money(dep - exp))}</div>
+      <p class="muted" style="margin-top:12px">${t("transfer")}: ${money(mv)} · ${t("generalBal")}: ${money(generalBalance(DEPS, EXP, TRS))}</p></div>
+    <div class="card" style="overflow-x:auto"><h3>${t("projects")}</h3><table><tr><th>${t("name")}</th><th>${t("collected")}</th><th>${t("spent")}</th><th>${t("remaining")}</th></tr>${projRows || `<tr><td colspan="4" class="muted">${t("noItems")}</td></tr>`}</table></div>
+    <div class="card" style="overflow-x:auto"><h3>${t("txns")}</h3><table><tr><th>${t("date")}</th><th>${t("kind")}</th><th>${t("project")}</th><th>${t("amount")}</th></tr>${txRows || `<tr><td colspan="4" class="muted">${t("noItems")}</td></tr>`}</table></div>`;
+}
+
+const NCATS = ["membership", "deposit", "expense", "meeting", "announcement", "project", "voting", "other"];
+function vNotices() {
+  const form = isPres() ? `<div class="card noprint"><h3>${t("addNotice")}</h3>
+    <label>${t("nTitle")}</label><input id="nTitle">
+    <label>${t("nBody")}</label><textarea id="nBody" rows="3"></textarea>
+    <div class="grid2"><div><label>${t("nCat")}</label><select id="nCat">${NCATS.map(c => `<option value="${c}">${t("cat_" + c)}</option>`).join("")}</select></div>
+    <div><label>${t("date")}</label><input id="nDate" type="date" value="${today()}"></div></div>
+    <button class="btn" data-act="addNotice">${t("publish")}</button></div>` : "";
+  const list = NOTICES.map(n => `<details class="item"><summary class="row between" style="cursor:pointer">
+    <span><b>${esc(n.title)}</b> <span class="badge">${t("cat_" + n.category)}</span></span><span class="muted">${fmt(n.date)}</span></summary>
+    <p>${esc(n.body || "—")}</p><div class="muted">${t("publishedBy")}: ${esc(n.byName || "—")}</div></details>`).join("");
+  return form + `<div class="card">${list || t("noNotices")}</div>`;
+}
+
+function vMembers() {
+  return `<div class="card">${MEMBERS.map(m => `<div class="row between item">
+    <div class="row"><div class="av">${esc((m.name || "?")[0])}</div><div><b>${esc(m.name || "—")}</b>
+    <div class="muted">${esc(m.phone || "—")} · ${esc(m.email || "—")}</div></div></div>
+    ${m.uid !== S.user.uid && m.role !== "president"
+      ? `<select data-chg="${m.id}" style="width:auto;margin:0">${["member", "cashier"].map(r => `<option value="${r}" ${m.role === r ? "selected" : ""}>${t("role_" + r)}</option>`).join("")}</select>`
+      : `<span class="badge">${t("role_" + m.role)}</span>`}</div>`).join("")}</div>`;
+}
+
+function vApps() {
+  if (!APPS.length) return `<div class="card muted">${t("noApps")}</div>`;
+  return APPS.map(a => `<div class="card"><div class="row between"><b>${esc(a.name || "—")}</b><span class="badge warn">${t("pending")}</span></div>
+    <div class="muted">${esc(a.phone || "—")} · ${esc(a.email || "—")} · ${esc(a.address || "—")}</div>
+    <p>${t("referrer")}: ${esc(a.referrer || "—")}</p><p>${esc(a.intro || "—")}</p>
+    ${a.fb ? `<div class="muted">${esc(a.fb)}</div>` : ""}${a.msg ? `<div class="muted">${esc(a.msg)}</div>` : ""}
+    <div class="row"><button class="btn sm" data-act="dec" data-uid="${a.id}" data-s="approved">${t("approve")}</button>
+    <button class="btn ghost sm" data-act="dec" data-uid="${a.id}" data-s="rejected">${t("reject")}</button></div></div>`).join("");
+}
+
+function vFeatures() {
+  if (!isPres()) return "";
+  const row = k => `<div class="row between item"><span>${t("feat_" + k)}</span><div class="row">${[true, false].map(on =>
+    `<button class="btn sm ${featureOn(F, k) === on ? "" : "ghost"}" data-act="feat" data-k="${k}" data-on="${on ? 1 : 0}">${t(on ? "on" : "off")}</button>`).join("")}</div></div>`;
+  return `<div class="card"><h3>${t("features")}</h3>${SWITCHED.map(row).join("")}</div>`;
+}
+
+function vSettings() {
+  return `<div class="card"><h3>${t("language")}</h3><div class="row">
+    <button class="btn ${S.lang === "bn" ? "" : "ghost"}" data-act="lang" data-l="bn">বাংলা</button>
+    <button class="btn ${S.lang === "en" ? "" : "ghost"}" data-act="lang" data-l="en">English</button></div></div>
+    <div class="card"><h3>${t("foundationInfo")}</h3><p><b>${esc(F.name)}</b><br><span class="muted">ID: ${esc(FID)}</span></p>
+    <p>${esc(F.description || "—")}</p><p class="muted">${t("address")}: ${esc(F.address || "—")}<br>${t("foundedOn")}: ${fmt(F.foundedOn) || "—"}</p></div>`;
+}
+
+const VIEWS = {
+  dash: () => heroCard(F, FID, t("role_" + M.role), sum(DEPS) - sum(EXP))
+    + quickGrid(PANEL[M.role].filter(k => k !== "dash" && k !== "settings" && (!SWITCHED.includes(k) || featureOn(F, k))))
+    + vDash(),
+  deposits: vDeposits,
+  expenses: vExpenses,
+  projects: vProjects,
+  reports: vReports,
+  notices: vNotices,
+  members: async () => { MEMBERS = await listMembers(FID); return vMembers(); },
+  apps: async () => { APPS = await pendingApps(FID); return vApps(); },
+  meetings: () => viewMeetings(CTX()),
+  voting: () => viewVoting(CTX()),
+  chat: () => viewChat(CTX()),
+  settings: () => vFeatures() + vSettings()
+};
+
+const A = {
+  tab: el => { TAB = el.dataset.tab; render(); },
+  addNotice: async () => {
+    const title = v("nTitle");
+    if (!title) return flash(t("fillAll"));
+    await addNotice(FID, { title, body: v("nBody"), category: v("nCat"), date: v("nDate") });
+    NOTICES = await listNotices(FID);
+    flash(t("saved"), "ok");
+  },
+  runRep: () => { REP.from = v("rFrom"); REP.to = v("rTo"); render(); },
+  print: () => window.print(),
+  lang: el => setLang(el.dataset.l),
+  dec: async el => {
+    await decide(FID, el.dataset.uid, el.dataset.s);
+    APPS = await pendingApps(FID);
+    flash(t(el.dataset.s === "approved" ? "approvedDone" : "rejectedDone"), "ok");
+  },
+  addDep: async () => {
+    const amount = Number(v("dAmt")), date = v("dDate"), uid = v("dMem");
+    if (!uid || !(amount > 0) || !date) return flash(t("fillAll"));
+    await addDeposit(FID, { uid, amount, date, projectId: v("dProj") || null, method: v("dMethod"), txid: v("dTx"), note: v("dNote") });
+    await reloadAll(); flash(t("saved"), "ok");
+  },
+  cancelDep: async el => {
+    if (!confirm(t("confirmCancel"))) return;
+    await cancelDeposit(FID, el.dataset.id, el.dataset.a);
+    await reloadAll(); flash(t("saved"), "ok");
+  },
+  addExp: async () => {
+    const amount = Number(v("eAmt")), date = v("eDate"), name = v("eName");
+    if (!name || !(amount > 0) || !date) return flash(t("fillAll"));
+    await addExpense(FID, { name, amount, date, detail: v("eDet"), projectId: v("eProj") || null, category: v("eProj") ? "project" : "others" });
+    await reloadAll(); flash(t("saved"), "ok");
+  },
+  cancelExp: async el => {
+    if (!confirm(t("confirmCancel"))) return;
+    await cancelExpense(FID, el.dataset.id, el.dataset.a);
+    await reloadAll(); flash(t("saved"), "ok");
+  },
+  addProj: async () => {
+    const name = v("pjName");
+    if (!name) return flash(t("fillAll"));
+    const lead = v("pjLead");
+    await addProject(FID, { name, description: v("pjDesc"), goal: Number(v("pjGoal")) || 0, leadUid: lead, leadName: nameOf(lead) });
+    await reloadAll(); flash(t("saved"), "ok");
+  },
+  closeProj: async el => {
+    if (!confirm(t("confirmCancel"))) return;
+    await setProjectStatus(FID, el.dataset.id, "closed");
+    await reloadAll(); flash(t("saved"), "ok");
+  },
+  addTr: async () => {
+    const amount = Number(v("trAmt")), date = v("trDate"), projectId = v("trProj");
+    if (!projectId || !(amount > 0) || !date) return flash(t("fillAll"));
+    if (amount > generalBalance(DEPS, EXP, TRS)) return flash(t("noBalance"));
+    await addTransfer(FID, { amount, date, projectId, fromFund: "general" });
+    await reloadAll(); flash(t("saved"), "ok");
+  }
+};
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  e.preventDefault();
+  try {
+    if (A[el.dataset.act]) await A[el.dataset.act](el);
+    else if (await featureAct(el.dataset.act, el, CTX())) { F = await getFoundation(FID); await reloadAll(); flash(t("saved"), "ok"); }
+  }
+  catch (err) { flash(t(errKey(err))); }
 });
 
-function openTab(key) {
-  clearWatchers();
-  active = key;
-  for (const b of $("#tabs").children) b.classList.toggle("on", b.dataset.key === key);
-  const t = TABS.find((x) => x.key === key);
-  const box = $("#content");
-  box.replaceChildren(el("p", { class: "muted" }, "লোড হচ্ছে…"));
-  Promise.resolve().then(() => t.render(box)).catch((e) => box.replaceChildren(el("p", { class: "card" }, banglaError(e))));
+document.addEventListener("change", async e => {
+  const s = e.target.closest("[data-chg]");
+  if (!s) return;
+  try { await setRole(FID, s.dataset.chg, s.value); MEMBERS = await listMembers(FID); flash(t("saved"), "ok"); }
+  catch (err) { flash(t("genErr")); }
+});
+
+async function render() {
+  header();
+  const n = notice; notice = null;
+  const msg = n ? `<div class="msg ${n.type}">${esc(n.text)}</div>` : "";
+  if (!M) { $("app").innerHTML = msg + `<div class="card">${t("notMember")}</div>`; return; }
+  const tabs = PANEL[M.role].filter(k => !SWITCHED.includes(k) || featureOn(F, k));
+  if (!tabs.includes(TAB)) TAB = "dash";
+  const bar = `<div class="tabs">${tabs.map(k => `<button class="btn sm ${TAB === k ? "" : "ghost"}" data-act="tab" data-tab="${k}">${t(k)}</button>`).join("")}</div>`;
+  const body = await VIEWS[TAB]();
+  $("app").innerHTML = msg + bar + body;
 }
 
-const card = (...kids) => el("div", { class: "card" }, ...kids);
-const fail = (box, e) => { toast(banglaError(e)); };
-const refresh = () => openTab(active);
-
-// ---------- Members ----------
-async function renderMembers(box) {
-  const members = (await listMembers(fid)).sort((a, b) => (a.fullName || "").localeCompare(b.fullName || ""));
-  const count = (s) => members.filter((m) => m.status === s).length;
-  const list = card(
-    el("h2", {}, "সদস্য তালিকা"),
-    el("div", { class: "grid" },
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "মোট"), el("b", {}, members.filter((m) => m.status !== "removed").length)),
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "সক্রিয়"), el("b", {}, count("active"))),
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "সক্রিয় নয়"), el("b", {}, count("inactive"))),
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "স্থগিত"), el("b", {}, count("suspended"))),
-    ),
-    ...members.map((m) => el("div", { class: "row" },
-      el("div", {}, el("b", {}, m.fullName || m.id), el("div", { class: "muted" },
-        `${ROLE_LABELS[m.role] || m.role} • ${STATUS_LABELS[m.status] || m.status}`)),
-      el("button", { type: "button", class: "small ghost", onclick: () => memberDetail(m.id) }, "বিস্তারিত"))),
-  );
-  box.replaceChildren(list);
-}
-
-async function memberDetail(u) {
-  const box = $("#content");
-  const m = await getMember(fid, u);
-  const c = await getContacts(fid, u);
-  const isPres = me.role === "president";
-  const targetIsPres = m.role === "president";
-  const removed = m.status === "removed";
-
-  const fields = {};
-  const contactFields = ["mobile", "email", "address", "facebookLink", "messengerLink", "note"];
-  const labels = { fullName: "নাম", mobile: "মোবাইল", email: "ইমেইল", address: "ঠিকানা", facebookLink: "Facebook", messengerLink: "Messenger", note: "মন্তব্য" };
-  const inputs = ["fullName", ...contactFields].map((k) => {
-    const v = k === "fullName" ? (m.fullName || "") : (c[k] || "");
-    fields[k] = el("input", { value: v });
-    return el("div", {}, el("label", {}, labels[k]), fields[k]);
-  });
-
-  const sections = [
-    el("h2", {}, m.fullName || u),
-    el("p", { class: "muted" }, `পদ: ${ROLE_LABELS[m.role] || m.role} • অবস্থা: ${STATUS_LABELS[m.status] || m.status}`),
-  ];
-
-  if (can(me, "members.edit") && !removed) {
-    sections.push(card(el("h3", {}, "তথ্য সম্পাদনা"), ...inputs,
-      el("button", { type: "button", onclick: async () => {
-        try {
-          const changes = Object.fromEntries(Object.entries(fields).map(([k, i]) => [k, i.value.trim()]));
-          await editMember(fid, u, changes);
-          toast("তথ্য সংরক্ষিত হয়েছে।");
-        } catch (e) { fail(box, e); }
-      } }, "সংরক্ষণ")));
-  } else {
-    sections.push(card(el("h3", {}, "যোগাযোগ"),
-      el("p", {}, `মোবাইল: ${c.mobile || "—"}`), el("p", {}, `ইমেইল: ${c.email || "—"}`),
-      el("p", {}, `ঠিকানা: ${c.address || "—"}`)));
+watchAuth(async u => {
+  if (!u || !FID) { location.href = "index.html"; return; }
+  M = await memberOf(FID);
+  if (M && !PANEL[M.role]) { location.href = "main.html?f=" + encodeURIComponent(FID); return; }
+  if (M) {
+    F = await getFoundation(FID);
+    MEMBERS = await listMembers(FID);
+    await reloadAll();
+    if (isPres()) APPS = await pendingApps(FID);
   }
-
-  if (can(me, "members.suspend") && !targetIsPres && !removed) {
-    const suspended = m.status === "suspended";
-    sections.push(card(el("h3", {}, "অবস্থা"),
-      el("button", { type: "button", class: suspended ? "" : "danger", onclick: async () => {
-        try {
-          if (suspended) {
-            const total = await sumDeposits(u);
-            await setMemberStatus(fid, u, total >= ACTIVATION_AMOUNT ? "active" : "inactive");
-          } else {
-            await setMemberStatus(fid, u, "suspended");
-          }
-          toast("অবস্থা বদলানো হয়েছে।");
-          memberDetail(u);
-        } catch (e) { fail(box, e); }
-      } }, suspended ? "আবার সক্রিয় করুন" : "স্থগিত করুন")));
-  }
-
-  if (isPres && !targetIsPres && !removed) {
-    sections.push(permissionEditor(u, m));
-    sections.push(panelEditor(u, m));
-    sections.push(card(el("h3", {}, "অপসারণ"),
-      el("p", { class: "muted" }, "পুরোনো জমা ও হিসাবের রেকর্ড মুছবে না। নিরাপত্তা কোড লাগবে।"),
-      el("button", { type: "button", class: "danger", onclick: async () => {
-        if (!(await requireOtp(fid))) return;
-        try { await removeMember(fid, u); toast("সদস্য অপসারণ করা হয়েছে।"); refresh(); }
-        catch (e) { fail(box, e); }
-      } }, "সদস্য অপসারণ")));
-  }
-
-  sections.push(el("button", { type: "button", class: "ghost", onclick: refresh }, "তালিকায় ফিরুন"));
-  box.replaceChildren(...sections);
-}
-
-async function sumDeposits(u) {
-  const deps = await listDocs(["foundations", fid, "deposits"]);
-  return sumOf(deps.filter((d) => d.memberUid === u && d.status === "approved"));
-}
-
-function permissionEditor(u, m) {
-  const roleSel = el("select", {}, ...ASSIGNABLE_ROLES.map((r) => el("option", { value: r, selected: r === m.role ? true : null }, ROLE_LABELS[r])));
-  const saved = m.permissions || {};
-  const toggles = {};
-  const keys = Object.keys(PERMISSION_LABELS).filter((k) => !PRESIDENT_ONLY.includes(k));
-  const box = el("div", {}, ...keys.map((k) => {
-    toggles[k] = el("input", { type: "checkbox", checked: saved[k] === true ? true : null });
-    return el("label", { class: "check" }, toggles[k], PERMISSION_LABELS[k]);
-  }));
-  return card(el("h3", {}, "পদ ও অনুমতি"),
-    el("label", {}, "পদ"), roleSel,
-    box,
-    el("button", { type: "button", onclick: async () => {
-      const role = roleSel.value;
-      const t = Object.fromEntries(keys.map((k) => [k, toggles[k].checked]));
-      if (!(await requireOtp(fid))) return;
-      try {
-        await setMemberRole(fid, u, role, buildPermissions(role, t));
-        toast("পদ ও অনুমতি সংরক্ষিত হয়েছে।");
-        memberDetail(u);
-      } catch (e) { toast(banglaError(e)); }
-    } }, "পদ ও অনুমতি সংরক্ষণ (নিরাপত্তা কোড লাগবে)"));
-}
-
-function panelEditor(u, m) {
-  const current = new Set(Array.isArray(m.panel) ? m.panel : PANEL_KEYS);
-  const boxes = {};
-  return card(el("h3", {}, "এই সদস্যের প্যানেল"),
-    el("p", { class: "muted" }, "কোন অংশ এই ব্যক্তির প্যানেলে দেখাবে তা ঠিক করুন।"),
-    ...PANEL_KEYS.map((k) => {
-      boxes[k] = el("input", { type: "checkbox", checked: current.has(k) ? true : null });
-      return el("label", { class: "check" }, boxes[k], PANEL_LABELS[k]);
-    }),
-    el("button", { type: "button", onclick: async () => {
-      try {
-        await setMemberPanel(fid, u, PANEL_KEYS.filter((k) => boxes[k].checked));
-        toast("প্যানেল সংরক্ষিত হয়েছে।");
-      } catch (e) { toast(banglaError(e)); }
-    } }, "প্যানেল সংরক্ষণ"));
-}
-
-// ---------- Applications ----------
-function renderApps(box) {
-  const holder = el("div");
-  box.replaceChildren(card(el("h2", {}, "সদস্য আবেদন (অপেক্ষমাণ)"), holder));
-  unsubs.push(watchPendingApplications(fid, (list) => {
-    if (!list.length) return holder.replaceChildren(el("p", { class: "muted" }, "এখনো কোনো অপেক্ষমাণ আবেদন নেই।"));
-    holder.replaceChildren(...list.map((a) => el("div", { class: "row" },
-      el("div", {},
-        el("b", {}, a.fullName || ""),
-        el("div", { class: "muted" }, `মোবাইল: ${a.mobile || "—"} • ইমেইল: ${a.email || "—"}`),
-        el("div", { class: "muted" }, `ঠিকানা: ${a.address || "—"}`),
-        a.referrer ? el("div", { class: "muted" }, `রেফারার: ${a.referrer}`) : null,
-        a.intro ? el("div", { class: "muted" }, a.intro) : null),
-      el("div", {},
-        el("button", { type: "button", class: "small", onclick: async () => {
-          try { await approveApplication(fid, foundation?.name || fid, a); toast("অনুমোদিত হয়েছে।"); }
-          catch (e) { toast(banglaError(e)); }
-        } }, "অনুমোদন"),
-        el("button", { type: "button", class: "small danger", onclick: async () => {
-          try { await rejectApplication(fid, a.id); toast("প্রত্যাখ্যান করা হয়েছে।"); }
-          catch (e) { toast(banglaError(e)); }
-        } }, "প্রত্যাখ্যান")))));
-  }));
-}
-
-// ---------- Deposits ----------
-async function renderDeposits(box) {
-  const members = (await listMembers(fid)).filter((m) => m.status !== "removed");
-  const names = Object.fromEntries(members.map((m) => [m.id, m.fullName || m.id]));
-  const projs = await listProjects(fid);
-  const projName = Object.fromEntries(projs.map((p) => [p.id, p.name || p.id]));
-  const fundSel = el("select", {}, el("option", { value: "general" }, "সাধারণ তহবিল"),
-    ...projs.filter((p) => p.status !== "closed").map((p) => el("option", { value: p.id }, `প্রকল্প: ${p.name || p.id}`)));
-  const memSel = el("select", {}, ...members.map((m) => el("option", { value: m.id }, m.fullName || m.id)));
-  const amount = el("input", { type: "number", min: "1", inputmode: "numeric" });
-  const method = el("select", {}, ...METHODS.map((x) => el("option", { value: x }, x)));
-  const txn = el("input", { placeholder: "Transaction ID (ঐচ্ছিক)" });
-  const note = el("input", { placeholder: "মন্তব্য (ঐচ্ছিক)" });
-
-  const form = card(el("h2", {}, "জমা এন্ট্রি"),
-    el("label", {}, "সদস্য"), memSel,
-    el("label", {}, "পরিমাণ (টাকা)"), amount,
-    el("label", {}, "মাধ্যম"), method,
-    el("label", {}, "তহবিল"), fundSel,
-    txn, note,
-    el("button", { type: "button", onclick: async () => {
-      try {
-        await recordDeposit(fid, { memberUid: memSel.value, amount: amount.value, method: method.value,
-          txnId: txn.value, fund: fundSel.value, note: note.value });
-        toast("জমা রেকর্ড করা হয়েছে।");
-        refresh();
-      } catch (e) { toast(banglaError(e)); }
-    } }, "জমা সংরক্ষণ করুন"));
-
-  const deps = (await listDocs(["foundations", fid, "deposits"])).sort((a, b) => dateNum(b) - dateNum(a)).slice(0, 100);
-  const recent = card(el("h2", {}, "সাম্প্রতিক জমা"),
-    ...deps.map((d) => el("div", { class: "row" },
-      el("div", {}, el("b", {}, `${names[d.memberUid] || "—"} • ${d.amount} টাকা`),
-        el("div", { class: "muted" }, `${d.method || ""} • ${d.fund === "general" || !d.fund ? "সাধারণ তহবিল" : (projName[d.fund] || d.fund)} • ${fmtDate(d.date)}`),
-        el("div", { class: "muted" }, d.status === "approved" ? "অনুমোদিত" : (d.status === "cancelled" ? "বাতিল" : d.status))),
-      ((can(me, "deposits.edit") || (d.enteredBy === uid() && Date.now() - dateNum(d) < 3600000)) && d.status === "approved") ? el("button", { type: "button", class: "small danger", onclick: async () => {
-        try { await cancelDeposit(fid, d.id); toast("জমা বাতিল করা হয়েছে।"); refresh(); }
-        catch (e) { toast(banglaError(e)); }
-      } }, "বাতিল") : null)));
-
-  box.replaceChildren(...(can(me, "deposits.create") ? [form] : []), recent);
-}
-
-const dateNum = (r) => (r.date && r.date.toMillis ? r.date.toMillis() : Date.now());
-
-// ---------- Expenses ----------
-async function renderExpenses(box) {
-  const projs = await listProjects(fid);
-  const projName = Object.fromEntries(projs.map((p) => [p.id, p.name || p.id]));
-  const exps = (await listDocs(["foundations", fid, "expenses"])).sort((a, b) => dateNum(b) - dateNum(a));
-  const canAdd = can(me, "expenses.create");
-  let editId = null, editing = null;
-
-  const name = el("input"), amt = el("input", { type: "number", min: "1" }), desc = el("input");
-  const bill = el("input", { type: "file", accept: "image/*,application/pdf" });
-  const proj = el("select", {}, el("option", { value: "" }, "Others (সাধারণ খরচ)"),
-    ...projs.filter((p) => p.status !== "closed").map((p) => el("option", { value: p.id }, `প্রকল্প: ${p.name || p.id}`)));
-  const saveBtn = el("button", { type: "button" }, "খরচ যোগ করুন");
-  const cancelBtn = el("button", { type: "button", class: "ghost", onclick: () => { editId = null; openTab("expenses"); } }, "বাতিল");
-
-  saveBtn.onclick = async () => {
-    try {
-      if (editId) {
-        await updateExpense(fid, editId, { name: name.value.trim(), amount: Number(amt.value), projectId: proj.value, description: desc.value.trim() }, editing);
-        toast("খরচ আপডেট হয়েছে।");
-      } else {
-        const newId = await addExpense(fid, { name: name.value, amount: amt.value, projectId: proj.value, description: desc.value });
-        if (bill.files && bill.files[0]) {
-          try { await uploadExpenseBill(fid, newId, bill.files[0]); }
-          catch (e) { toast("খরচ যোগ হয়েছে, কিন্তু বিল আপলোড হয়নি: " + banglaError(e)); }
-        }
-        toast("খরচ যোগ হয়েছে।");
-      }
-      openTab("expenses");
-    } catch (e) { toast(banglaError(e)); }
-  };
-
-  const form = canAdd ? card(el("h2", {}, "খরচ"),
-    el("label", {}, "খরচের নাম"), name,
-    el("label", {}, "টাকার পরিমাণ"), amt,
-    el("label", {}, "ধরন"), proj,
-    el("label", {}, "বিবরণ (ঐচ্ছিক)"), desc,
-    el("label", {}, "বিল / ছবি (ঐচ্ছিক, সর্বোচ্চ ৫ MB)"), bill,
-    saveBtn, cancelBtn) : null;
-
-  const list = card(el("h2", {}, "খরচের তালিকা (নতুন আগে)"),
-    ...exps.map((e) => el("div", { class: "row" },
-      el("div", {}, el("b", {}, e.name || ""),
-        el("div", { class: "muted" }, e.projectId ? `প্রকল্প: ${projName[e.projectId] || e.projectId}` : "Others"),
-        e.description ? el("div", { class: "muted" }, e.description) : null,
-        ...(e.attachments || []).map((path) => el("button", { type: "button", class: "small ghost", onclick: async () => {
-          try { window.open(await getBillUrl(fid, path), "_blank", "noopener"); }
-          catch (err) { toast(banglaError(err)); }
-        } }, "বিল দেখুন"))),
-      el("div", { style: "text-align:right" }, el("b", {}, `${e.amount} টাকা`),
-        canAdd ? el("div", {}, el("button", { type: "button", class: "small ghost", onclick: () => {
-          editId = e.id; editing = e;
-          name.value = e.name || ""; amt.value = e.amount || ""; proj.value = e.projectId || ""; desc.value = e.description || "";
-          saveBtn.textContent = "আপডেট করুন";
-          form?.scrollIntoView();
-        } }, "সম্পাদনা")) : null))));
-
-  box.replaceChildren(...(form ? [form] : []), list);
-}
-
-// ---------- Finance ----------
-async function renderFinance(box) {
-  const f = await computeFunds(fid);
-  const summary = card(el("h2", {}, "সাধারণ তহবিল"),
-    el("div", { class: "grid" },
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "সাধারণ জমা"), el("b", {}, `${f.generalIncome} টাকা`)),
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "Others খরচ"), el("b", {}, `${f.others} টাকা`)),
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "প্রকল্পে স্থানান্তর"), el("b", {}, `${f.transfersOut} টাকা`)),
-      el("div", { class: "stat" }, el("span", { class: "muted" }, "ব্যালেন্স"), el("b", {}, `${f.generalBalance} টাকা`))),
-    el("p", { class: "muted" }, `ফাউন্ডেশনের মোট আয়: ${f.totalIncome} টাকা • মোট খরচ: ${f.totalExpense} টাকা (স্থানান্তর আয়/খরচে গণনা হয় না)`),
-    el("button", { type: "button", class: "ghost noprint", onclick: () => window.print() }, "রিপোর্ট প্রিন্ট / PDF (ব্রাউজার থেকে)"));
-
-  const projects = card(el("h2", {}, "প্রকল্পসমূহ"),
-    ...(f.projectList.length ? f.projectList.map((p) => {
-      const pr = f.projects[p.id];
-      return el("div", { class: "row" },
-        el("div", {}, el("b", {}, pr.name), el("div", { class: "muted" },
-          `লক্ষ্য: ${pr.goal} • জমা: ${pr.income} • স্থানান্তর: ${pr.transferIn} • খরচ: ${pr.expense}`),
-          pr.status === "closed" ? el("div", { class: "muted" }, "প্রকল্পটি বন্ধ") : null),
-        el("div", {}, el("b", {}, `${pr.balance} টাকা`),
-          (me.role === "president" && pr.status !== "closed") ? el("button", { type: "button", class: "small danger", onclick: async () => {
-            try { await closeProject(fid, p.id); toast("প্রকল্প বন্ধ করা হয়েছে।"); refresh(); }
-            catch (e) { toast(banglaError(e)); }
-          } }, "বন্ধ করুন") : null));
-    }) : [el("p", { class: "muted" }, "এখনো কোনো প্রকল্প নেই।")]));
-
-  const parts = [summary, projects];
-
-  if (me.role === "president") {
-    const pn = el("input"), pg = el("input", { type: "number" }), pd = el("input");
-    parts.push(card(el("h3", {}, "নতুন প্রকল্প"), el("label", {}, "প্রকল্পের নাম"), pn,
-      el("label", {}, "লক্ষ্যমাত্রা (টাকা)"), pg, el("label", {}, "বিবরণ"), pd,
-      el("button", { type: "button", onclick: async () => {
-        try { await createProject(fid, { name: pn.value, goal: pg.value, description: pd.value }); toast("প্রকল্প তৈরি হয়েছে।"); refresh(); }
-        catch (e) { toast(banglaError(e)); }
-      } }, "প্রকল্প তৈরি")));
-
-    const ps = el("select", {}, ...f.projectList.filter((p) => p.status !== "closed").map((p) => el("option", { value: p.id }, p.name || p.id)));
-    const ta = el("input", { type: "number" });
-    parts.push(card(el("h3", {}, "সাধারণ তহবিল থেকে প্রকল্পে স্থানান্তর"),
-      el("p", { class: "muted" }, `সাধারণ তহবিলের ব্যালেন্স: ${f.generalBalance} টাকা`),
-      el("label", {}, "প্রকল্প"), ps, el("label", {}, "পরিমাণ"), ta,
-      el("button", { type: "button", onclick: async () => {
-        try { await transferToProject(fid, ps.value, ta.value); toast("স্থানান্তর রেকর্ড করা হয়েছে।"); refresh(); }
-        catch (e) { toast(banglaError(e)); }
-      } }, "স্থানান্তর করুন")));
-  }
-  box.replaceChildren(...parts);
-}
-
-// ---------- Notices ----------
-async function renderNotices(box) {
-  const parts = [];
-  if (can(me, "notices.publish")) {
-    const t = el("input"), b = el("textarea"), c = el("select", {}, ...NOTICE_CATEGORIES.map((x) => el("option", { value: x }, CATEGORY_LABELS[x])));
-    const a = el("select", {}, el("option", { value: "all" }, "সব সদস্য"),
-      ...["president", ...ASSIGNABLE_ROLES].map((r) => el("option", { value: r }, ROLE_LABELS[r])));
-    parts.push(card(el("h2", {}, "নতুন নোটিশ"), el("label", {}, "শিরোনাম"), t, el("label", {}, "বিস্তারিত"), b,
-      el("label", {}, "বিভাগ"), c, el("label", {}, "কাকে পাঠানো হবে"), a,
-      el("button", { type: "button", onclick: async () => {
-        try { await publishNotice(fid, { title: t.value, body: b.value, category: c.value, audience: a.value }); toast("নোটিশ প্রকাশ হয়েছে।"); refresh(); }
-        catch (e) { toast(banglaError(e)); }
-      } }, "প্রকাশ করুন")));
-  }
-  const notices = (await listDocs(["foundations", fid, "notices"])).sort((x, y) => dateNum(y) - dateNum(x)).slice(0, 50);
-  parts.push(card(el("h2", {}, "নোটিশ"),
-    ...(notices.length ? notices.map((n) => el("div", { class: "row" },
-      el("div", {}, el("b", {}, n.title || ""), el("div", { class: "muted" },
-        `${CATEGORY_LABELS[n.category] || n.category} • ${n.publisherName || ""} • ${fmtDate(n.publishedAt)}`),
-        el("div", {}, n.body || "")))) : [el("p", { class: "muted" }, "এখনো কোনো নোটিশ নেই।")])));
-  box.replaceChildren(...parts);
-}
-
-// ---------- Meetings ----------
-async function renderMeetings(box) {
-  const parts = [];
-  if (can(me, "meetings.manage")) {
-    const t = el("input"), when = el("input", { type: "datetime-local" }), loc = el("input"), link = el("input"), d = el("textarea");
-    parts.push(card(el("h2", {}, "নতুন মিটিং"), el("label", {}, "শিরোনাম"), t,
-      el("label", {}, "তারিখ ও সময়"), when, el("label", {}, "স্থান"), loc,
-      el("label", {}, "অনলাইন লিংক (ঐচ্ছিক)"), link, el("label", {}, "বিবরণ"), d,
-      el("button", { type: "button", onclick: async () => {
-        try {
-          await createMeeting(fid, { title: t.value, when: new Date(when.value), location: loc.value, onlineLink: link.value, description: d.value });
-          toast("মিটিং যোগ হয়েছে।"); refresh();
-        } catch (e) { toast(banglaError(e)); }
-      } }, "মিটিং যোগ করুন")));
-  }
-  const ms = (await listDocs(["foundations", fid, "meetings"])).sort((a, b) => dateNum(a) - dateNum(b));
-  const now = Date.now();
-  const rowOf = (m) => el("div", { class: "row" }, el("div", {}, el("b", {}, m.title || ""),
-    el("div", { class: "muted" }, `${fmtDate(m.date)} • ${m.location || "—"}`)));
-  parts.push(card(el("h2", {}, "আসন্ন মিটিং"),
-    ...(ms.filter((m) => dateNum2(m) >= now).map(rowOf).length ? ms.filter((m) => dateNum2(m) >= now).map(rowOf) : [el("p", { class: "muted" }, "কোনো আসন্ন মিটিং নেই।")])));
-  box.replaceChildren(...parts);
-}
-const dateNum2 = (m) => (m.date && m.date.toMillis ? m.date.toMillis() : 0);
-
-// ---------- Settings (President) ----------
-async function renderSettings(box) {
-  const f = foundation || (await getFoundation(fid));
-  const name = el("input", { value: f.name || "" }), addr = el("input", { value: f.address || "" }), desc = el("textarea", {}, f.description || "");
-  const suspended = f.status === "suspended";
-  const qr = el("canvas", { width: "220", height: "220" });
-  try { QRCode.toCanvas(qr, fid, { width: 220 }); } catch (e) { /* QR library not loaded */ }
-  box.replaceChildren(
-    card(el("h2", {}, "ফাউন্ডেশন QR কোড"), el("p", { class: "muted" }, "সদস্যরা এই কোড স্ক্যান করে ফাউন্ডেশন খুলতে পারবেন।"), qr, el("p", { class: "muted" }, `ID: ${fid}`)),
-    card(el("h2", {}, "ফাউন্ডেশনের তথ্য"),
-      el("label", {}, "নাম"), name, el("label", {}, "ঠিকানা"), addr, el("label", {}, "পরিচিতি"), desc,
-      el("button", { type: "button", onclick: async () => {
-        try { await updateFoundationSettings(fid, { name: name.value, address: addr.value, description: desc.value }); toast("সংরক্ষিত হয়েছে।"); }
-        catch (e) { toast(banglaError(e)); }
-      } }, "সংরক্ষণ")),
-    card(el("h2", {}, "গ্রুপ চ্যাট"), el("p", { class: "muted" }, "চ্যাট চালু বা বন্ধ করা যায় গ্রুপ চ্যাট পেজ থেকে।"),
-      el("a", { href: `chat.html?fid=${encodeURIComponent(fid)}` }, "গ্রুপ চ্যাট খুলুন")),
-    card(el("h2", {}, "ফাউন্ডেশন স্থগিত / চালু"),
-      el("p", { class: "muted" }, suspended ? "এখন স্থগিত। নতুন কাজ বন্ধ; পুরোনো রেকর্ড সংরক্ষিত।" : "স্থগিত করলে নতুন কাজ বন্ধ হবে; রেকর্ড মুছবে না।"),
-      el("button", { type: "button", class: suspended ? "" : "danger", onclick: async () => {
-        try { await setFoundationStatus(fid, suspended ? "active" : "suspended"); toast("অবস্থা বদলানো হয়েছে।"); refresh(); }
-        catch (e) { toast(banglaError(e)); }
-      } }, suspended ? "আবার চালু করুন" : "স্থগিত করুন")),
-    card(el("h2", {}, "ফাউন্ডেশন ID পরিবর্তন"),
-      el("p", { class: "muted" }, "নিরাপত্তা কোড লাগবে। পুরোনো ID আর ব্যবহার করা যাবে না; তথ্য নতুন ID-তে যাবে।"),
-      el("label", {}, "নতুন ID (FND-204851)"), (() => {
-        const idIn = el("input", { placeholder: "FND-204851" });
-        return el("div", {}, idIn, el("button", { type: "button", class: "danger", onclick: async () => {
-          const newId = idIn.value.trim().toUpperCase();
-          if (!/^[A-Z]{3}-[0-9]{6}$/.test(newId)) return toast("ID হবে FND-204851 এর মতো।");
-          if (!(await requireOtp(fid))) return;
-          try {
-            const res = await changeFoundationId(fid, newId);
-            toast("ID পরিবর্তিত হয়েছে।");
-            go("main.html", { fid: res.newId || newId });
-          } catch (e) { toast(banglaError(e)); }
-        } }, "ID পরিবর্তন করুন"));
-      })()));
-}
-
-// ---------- Audit log (President) ----------
-async function renderAudit(box) {
-  const members = await listMembers(fid);
-  const names = Object.fromEntries(members.map((m) => [m.id, m.fullName || m.id]));
-  const logs = (await listDocs(["foundations", fid, "auditLogs"])).sort((a, b) => dateNum(b) - dateNum(a)).slice(0, 150);
-  const rows = logs.map((l) => {
-    const target = l.targetUid ? " → " + (names[l.targetUid] || l.targetUid) : "";
-    return el("div", { class: "row" },
-      el("div", {},
-        el("b", {}, l.action || ""),
-        el("div", { class: "muted" }, "কে: " + (names[l.byUid] || l.byUid || "—") + target),
-        el("div", { class: "muted" }, fmtDate(l.at))));
-  });
-  if (!rows.length) rows.push(el("p", { class: "muted" }, "এখনো কোনো রেকর্ড নেই।"));
-  box.replaceChildren(card(el("h2", {}, "অডিট লগ (শুধু পড়া যায়)"), ...rows));
-}
+  render();
+});
 </script>
 </body>
 </html>

@@ -1,166 +1,207 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>আমার ফাউন্ডেশন</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foundation Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  .phone{background:linear-gradient(#fff,#f6fbf7)}
-  .h-hdr{background:linear-gradient(180deg,#0f6e22,#0c5f1d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 12px}
-  .h-hdr h2{margin:0;font-size:21px;font-weight:700}
-  .h-hdr .ib{background:none;border:0;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;position:relative}
-  .bell-badge{position:absolute;top:3px;right:1px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:1.5px solid #0f6e22}
-  .h-body{padding:14px 14px 120px}
-  .join{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(180deg,#118226,#0c6e1e);color:#fff;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 4px 10px rgba(12,110,30,.22)}
-  .sbox{position:relative;margin:14px 0}
-  .sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%)}
-  .sbox input{width:100%;font-size:16px;padding:14px 14px 14px 48px;border:1.5px solid #cfd8d1;border-radius:14px;background:#fff;outline:none;color:#111}
-  .sbox input:focus{border-color:#43a047;box-shadow:0 0 0 3px rgba(67,160,71,.15)}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-  .tl{background:#e9f7ec;border:1px solid #d3ead9;border-radius:16px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:10px;font-family:inherit;font-size:16px;font-weight:700;color:#0a2b2b;line-height:1.3;cursor:pointer;text-align:center}
-  .cards-live .fcard{display:flex;gap:12px;align-items:center;border:1px solid #dbe6db;border-radius:16px;padding:12px;margin-bottom:12px;background:#fff}
-  .flogo{width:76px;height:76px;object-fit:contain;flex:none}
-  .meta{flex:1;min-width:0}
-  .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .name{font-weight:700;font-size:17px;color:#111;margin-bottom:2px;line-height:1.3}
-  .ln{font-size:13.5px;color:#555;line-height:1.55}
-  .goRow{display:flex;justify-content:flex-end;margin-top:6px}
-  .go{display:inline-flex;align-items:center;gap:6px;background:#0c6e1e;color:#fff;border:0;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer;margin:0;width:auto}
-  .cards-live .pill{font-size:13px;font-weight:600;padding:3px 12px;border-radius:9px;background:#2fbf4a;color:#fff;white-space:nowrap}
-  .cards-live .pill.warn{background:#ffe08a;color:#6b5000}
-  .empty{font-size:15px;color:#666;text-align:center;margin-top:20px}
-  .muted{color:#666;font-size:14px}
-  .scan{width:100%;border-radius:16px;margin-top:10px;background:#000}
-  .row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eef3ee;flex-wrap:wrap}
+:root{--g:#1f7a3e;--gd:#0e4a25;--gl:#eaf7ee;--bg:#f4f8f5;--tx:#1b2a20;--mut:#6d7d72;--bd:#dbe7de;--red:#c0392b;--pink:#fdecef;--yel:#fff7dc}
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.top{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:18px;margin:0;flex:1}
+main{max-width:720px;margin:0 auto;padding:16px}
+h2{margin:6px 0 12px;font-size:21px}h3{margin:0 0 10px;font-size:16px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}.btn.sm{padding:7px 12px;font-size:13px}.btn.block{display:block;width:100%;text-align:center}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;font:inherit;font-size:15px;margin:4px 0 12px;background:#fff}
+label{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;background:var(--gl);color:var(--gd)}
+.badge.warn{background:var(--yel);color:#8a6d00}
+.msg{padding:11px 13px;border-radius:12px;font-size:14px;margin-bottom:12px}.ok{background:var(--gl);color:var(--gd)}.err{background:var(--pink);color:var(--red)}
+.muted{color:var(--mut);font-size:14px}.av{width:46px;height:46px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+a{color:var(--g)}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
 </style>
-</head>
+<style id="premium">
+:root{--g:#1f7a3e;--g2:#2fa35a;--gd:#0b3b20;--ink:#14231a;--mut:#6b7c71;--bg:#f3f7f4}
+body{background:radial-gradient(1200px 500px at 10% -10%,#dff3e5 0,transparent 60%),radial-gradient(900px 400px at 110% 0,#fdf1d9 0,transparent 55%),var(--bg);color:var(--ink);min-height:100vh}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0b3b20 0%,#17653a 55%,#2fa35a 100%);box-shadow:0 10px 30px -12px rgba(11,59,32,.5);padding:18px 22px;border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+.top h1{font-size:19px;font-weight:700}
+main{padding:22px 16px 48px}
+.card{background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 1px 2px rgba(20,35,26,.04),0 14px 32px -20px rgba(20,35,26,.28);border-radius:22px;padding:22px}
+h2{font-size:24px;font-weight:700;letter-spacing:.2px}h3{font-size:17px;font-weight:700}
+.btn{background:linear-gradient(135deg,#1f7a3e,#2fa35a);border-radius:14px;padding:12px 18px;font-weight:600;box-shadow:0 10px 20px -10px rgba(31,122,62,.7);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 14px 24px -12px rgba(31,122,62,.8)}
+.btn.ghost{background:#fff;color:#1f7a3e;border:1px solid #cfe5d6;box-shadow:none}
+.btn.sm{padding:8px 14px;border-radius:12px;font-size:13px}
+input,select,textarea{border:1px solid #d6e5da;border-radius:14px;padding:12px 14px;background:#fbfdfb;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2fa35a;box-shadow:0 0 0 4px rgba(47,163,90,.15);background:#fff}
+label{font-size:13px;font-weight:600;color:var(--mut)}
+.badge{border-radius:99px;padding:5px 12px;font-weight:600;font-size:12px}
+.msg{border-radius:16px;padding:13px 16px;font-weight:600;box-shadow:0 8px 20px -14px rgba(0,0,0,.2)}
+.av{background:linear-gradient(135deg,#1f7a3e,#2fa35a);box-shadow:0 6px 14px -6px rgba(31,122,62,.7)}
+.muted{color:var(--mut)}
+@media(max-width:560px){main{padding:14px 12px}.card{padding:18px;border-radius:18px}}
+</style><style id="v2">
+:root{--forest:#0F3D2E;--leaf:#2E7D4F;--sage:#DDE9DF;--paper:#F7F5EF;--ink:#1A2421;--saf:#E0A030;--mut:#5E6F66;--line:#E3E8E2}
+body{background:var(--paper);color:var(--ink)}
+.top{background:var(--forest);color:#F7F5EF;border-radius:0;padding:22px 24px;box-shadow:none}
+.top h1{font-size:22px;letter-spacing:-.01em;font-weight:700}
+main{max-width:720px;padding:28px 18px 60px}
+.card{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:16px;padding:22px}
+.btn{background:var(--leaf);border-radius:10px;box-shadow:none;font-weight:600}
+.btn:hover{background:#25683F;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--leaf);border:1px solid var(--leaf)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+input,select,textarea{border-radius:10px;border:1px solid #CFd9d1;background:#fff;box-shadow:none}
+input:focus,select:focus,textarea:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(46,125,79,.18)}
+label{color:var(--mut);font-weight:600;font-size:13px}
+.badge{border-radius:6px;font-weight:600;padding:4px 9px;background:var(--sage);color:var(--forest)}
+.badge.warn{background:#FBEFD5;color:#7A5410}
+.av{border-radius:12px;background:var(--forest);box-shadow:none}
+h2{font-size:24px;letter-spacing:-.01em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
 <body>
-<div class="phone" id="app">
-  <div class="h-hdr">
-    <button class="ib" id="btnMenu" aria-label="মেনু"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-    <h2>আমার ফাউন্ডেশন</h2>
-    <button class="ib" id="btnBell" aria-label="বিজ্ঞপ্তি"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4h-4.8A2.4 2.4 0 0 0 12 22zm7-6.5V11a7 7 0 0 0-5.2-6.8V3.3a1.8 1.8 0 0 0-3.6 0v.9A7 7 0 0 0 5 11v4.5L3 17.5v1h18v-1l-2-2z"/></svg><span class="bell-badge" id="badge" hidden></span></button>
-  </div>
-  <div class="h-body">
-    <button class="join" id="btnJoin" type="button"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>নতুন ফাউন্ডেশনে যুক্ত হন</button>
-    <div class="sbox">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0f7a24" stroke-width="2.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
-      <input id="find-id" placeholder="ফাউন্ডেশন ID দিয়ে খুঁজুন..." autocapitalize="characters" autocomplete="off">
-    </div>
-    <div class="two">
-      <button class="tl" id="btnScan" type="button">
-        <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#0f6e22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>
-        <span>QR কোড<br>স্ক্যান করুন</span></button>
-      <button class="tl" id="btnCreate" type="button">
-        <svg width="54" height="54" viewBox="0 0 24 24" fill="#0f6e22"><path d="M12 2L2 8v2h20V8L12 2zM4 11v7h3v-7H4zm6.5 0v7h3v-7h-3zM17 11v7h3v-7h-3zM2 20v2h20v-2H2z"/></svg>
-        <span>নতুন ফাউন্ডেশন<br>তৈরি করুন</span></button>
-    </div>
-    <div id="cards" class="cards-live"></div>
-  </div>
-  <nav class="bottom">
-    <a class="nb on" href="index.html"><img class="nico" src="images/asset-nav-home.png" alt="">হোম</a>
-    <a class="nb" href="calendar.html"><img class="nico" src="images/asset-nav-cal.png" alt="">ক্যালেন্ডার</a>
-    <a class="plus" href="create.html" aria-label="নতুন ফাউন্ডেশন"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></a>
-    <a class="nb" href="messages.html"><img class="nico" src="images/asset-nav-mail.png" alt="">বার্তা</a>
-    <a class="nb" href="settings.html"><img class="nico" src="images/asset-nav-gear.png" alt="">সেটিংস</a>
-  </nav>
-</div>
+<header class="top">
+  <svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="#fff"/><circle cx="18" cy="11" r="4" fill="#fff"/><circle cx="24" cy="13" r="3.5" fill="#fff"/><path d="M7 25c4-5 16-5 22 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <h1 id="ttl"></h1>
+  <button class="btn ghost sm" id="lg"></button>
+  <button class="btn ghost sm" id="out" style="display:none"></button>
+</header>
+<main id="app"></main>
 <script type="module">
-import {
-  onUser, watchMemberships, getMember, getFoundation, watchNotifications, markRead, logout, go, $, el,
-  toast, banglaError, applyTheme, icon, markup, ID_PATTERN, openSheet, ROLE_LABELS, STATUS_LABELS, uid,
-} from "./connector.js";
-applyTheme();
+import { S, t, esc, fmt, setLang, ERR, watchAuth, login, signup, googleLogin, resetPw, logout, myFoundations, getFoundation, memberOf, appOf, createFoundation, applyTo } from "./connector.js";
 
-let unsubMemberships = null, unsubNotes = null, notes = [];
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+const b = (bn, en) => S.lang === "bn" ? bn : en;
+const field = (id, label, val = "", type = "text") => `<label>${label}</label><input id="${id}" type="${type}" value="${esc(val || "")}">`;
+let mode = "login", notice = null, view = "list", sf = null, sfStatus = "none";
 
-onUser((user) => {
-  if (!user) return go("welcome.html");
-  if (unsubMemberships) unsubMemberships();
-  unsubMemberships = watchMemberships(renderList);
-  if (unsubNotes) unsubNotes();
-  unsubNotes = watchNotifications((list) => {
-    notes = list;
-    const unread = list.filter((n) => !n.read).length, b = $("#badge");
-    b.hidden = !unread; b.textContent = unread ? Number(unread).toLocaleString("bn-BD") : "";
-  });
-});
+const logo = size => `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="17" fill="#eaf7ee" stroke="#1f7a3e" stroke-width="1.5"/><circle cx="12" cy="13" r="3.5" fill="#1f7a3e"/><circle cx="18" cy="11" r="4" fill="#1f7a3e"/><circle cx="24" cy="13" r="3.5" fill="#1f7a3e"/><path d="M7 25c4-5 16-5 22 0" stroke="#1f7a3e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 
-async function renderList(list) {
-  const box = $("#cards");
-  if (!list.length) {
-    box.replaceChildren(el("p", { class: "empty" }, "এখনো কোনো ফাউন্ডেশনে যুক্ত নন। উপরে ID দিয়ে খুঁজুন বা নতুন তৈরি করুন।"));
-    return;
-  }
-  const cards = await Promise.all(list.map(async (m) => {
-    const mem = await getMember(m.fid, uid());
-    const status = mem?.status || "removed";
-    if (status === "removed") return null;
-    const role = ROLE_LABELS[mem?.role || m.role] || (mem?.role || m.role);
-    const pill = el("span", { class: status === "active" ? "pill" : "pill warn" }, status === "active" ? "সক্রিয়" : (STATUS_LABELS[status] || status));
-    return el("div", { class: "fcard" },
-      el("img", { class: "flogo", src: "images/icons/logo-card.png", alt: "" }),
-      el("div", { class: "meta" },
-        el("div", { class: "toprow" }, el("div", { class: "name" }, m.foundationName || m.fid), pill),
-        el("div", { class: "ln" }, `ID: ${m.fid}`),
-        el("div", { class: "ln" }, `পদ: ${role}`),
-        el("div", { class: "goRow" }, el("button", { class: "go", onclick: () => go("main.html", { fid: m.fid }) },
-          "প্রবেশ করুন", markup(icon("arrow", 20))))));
-  }));
-  const shown = cards.filter(Boolean);
-  box.replaceChildren(...(shown.length ? shown : [el("p", { class: "empty" }, "এখনো কোনো ফাউন্ডেশনে যুক্ত নন।")]));
+function header() {
+  document.documentElement.lang = S.lang;
+  $("ttl").textContent = t("appName");
+  $("lg").textContent = S.lang === "bn" ? "English" : "বাংলা";
+  $("lg").onclick = () => setLang(S.lang === "bn" ? "en" : "bn");
+  $("out").textContent = t("logout");
+  $("out").style.display = S.user ? "" : "none";
+  $("out").onclick = async () => { await logout(); location.reload(); };
 }
 
+const flash = (text, type = "err") => { notice = { text, type }; render(); };
 
-$("#btnMenu").onclick = () => {
-  const close = openSheet("মেনু", [
-    el("div", { class: "row" }, el("button", { class: "btn light", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
-  ]);
-};
-$("#btnBell").onclick = () => {
-  const rows = notes.length ? notes.slice(0, 40).map((n) => el("div", { class: "row", style: n.read ? "" : "font-weight:700" },
-    el("div", {}, n.title || ""), el("div", { class: "muted" }, n.body || ""),
-    n.read ? null : el("button", { class: "btn small light", onclick: () => markRead(n.id) }, "পড়া হয়েছে")))
-    : [el("p", { class: "muted" }, "কোনো বিজ্ঞপ্তি নেই।")];
-  openSheet("বিজ্ঞপ্তি", rows);
-};
-$("#btnJoin").onclick = () => { $("#find-id").focus(); };
-$("#btnScan").onclick = () => scanQr();
-$("#btnCreate").onclick = () => go("create.html");
+function authView() {
+  const L = mode === "login";
+  return `<div class="card" style="max-width:420px;margin:20px auto;text-align:center">
+    <div style="margin-bottom:8px">${logo(84)}</div>
+    <h2>${t("appName")}</h2>
+    <p class="muted">${b("সামাজিক কাজের পাশে, সবার সাথে", "Beside social work, with everyone")}</p>
+    ${L ? `<button class="btn ghost block" data-act="google">${t("google")}</button><div class="muted" style="margin:14px 0">${b("অথবা", "or")}</div>` : ""}
+    <div style="text-align:left">${L ? "" : field("aName", t("name"))}${field("aEmail", t("email"), "", "email")}${field("aPass", t("password"), "", "password")}</div>
+    ${L ? `<p style="text-align:right;margin:0 0 12px"><a href="#" data-act="forgot">${t("forgot")}</a></p>` : ""}
+    <button class="btn block" data-act="go">${t(L ? "login" : "signup")}</button>
+    <p><a href="#" data-act="switch">${t(L ? "noAcc" : "haveAcc")}</a></p></div>`;
+}
 
-// Search by Foundation ID (Enter on the search box)
-$("#find-id").addEventListener("keydown", async (e) => {
-  if (e.key !== "Enter") return;
-  e.preventDefault();
-  const id = $("#find-id").value.trim().toUpperCase();
-  if (!ID_PATTERN.test(id)) return toast("ID হবে FND-204851 এর মতো।");
-  try {
+async function listView() {
+  const items = await myFoundations();
+  const cards = items.length ? items.map(i => `<div class="card row between">
+      <div class="row"><div class="av">${esc((i.name || "?")[0])}</div><div><b>${esc(i.name)}</b><div class="muted">ID: ${esc(i.fid)}</div></div></div>
+      ${i.st === "member"
+        ? `<div class="row"><span class="badge">${t("role_" + i.role)}</span><a class="btn sm" href="${["president", "cashier"].includes(i.role) ? "officer.html" : "main.html"}?f=${encodeURIComponent(i.fid)}">${t("enter")}</a></div>`
+        : `<span class="badge warn">${t(i.st)}</span>`}</div>`).join("")
+    : `<div class="card muted">${t("noFound")}</div>`;
+  return `<div style="margin-bottom:14px"><button class="btn block" data-act="newV">+ ${t("newFound")}</button></div>
+    ${cards}
+    <div class="card"><h3>${t("searchId")}</h3><div class="row"><input id="sId" placeholder="FND-204851" style="flex:1"><button class="btn" data-act="search">${t("search")}</button></div>
+    <p class="muted">${t("qr")}</p></div>`;
+}
+
+function newView() {
+  return `<button class="btn ghost sm" data-act="home">← ${t("back")}</button>
+  <div class="card" style="margin-top:12px"><h2>${t("createFound")}</h2>${field("fName", t("fName"))}
+  <label>${t("fDesc")}</label><textarea id="fDesc" rows="3"></textarea>
+  ${field("fAddr", t("address"))}${field("fDate", t("fDate"), "", "date")}
+  <button class="btn block" data-act="create">${t("createFound")}</button></div>`;
+}
+
+function applyView() {
+  const f = sf, st = sfStatus, p = S.profile || {};
+  const back = `<button class="btn ghost sm" data-act="home">← ${t("back")}</button>`;
+  const info = `<div class="card" style="margin-top:12px"><h2>${esc(f.name)}</h2><span class="badge">ID: ${esc(f.foundationId)}</span>
+    <p>${esc(f.description)}</p><p class="muted">${t("address")}: ${esc(f.address)}<br>${t("foundedOn")}: ${fmt(f.foundedOn)} · ${t("memberCount")}: ${f.memberCount || 0}</p></div>`;
+  if (st === "member") return back + info + `<a class="btn block" href="${["president", "cashier"].includes(f.myRole) ? "officer.html" : "main.html"}?f=${encodeURIComponent(f.id)}">${t("enter")}</a>`;
+  if (st === "pending") return back + info + `<div class="card" style="text-align:center"><div style="font-size:44px;color:var(--g)">✓</div><p><b>${t("appSent")}</b></p><span class="badge warn">${t("pending")}</span></div>`;
+  if (st === "approved") return back + info + `<span class="badge">${t("approved")}</span>`;
+  return back + info + `<div class="card"><h3>${t("applyForm")}</h3>
+    ${field("pName", t("name"), p.name)}${field("pPhone", t("phone"), p.phone)}${field("pEmail", t("email"), S.user.email, "email")}
+    ${field("pAddr", t("address"))}${field("pFb", t("fb"), "", "url")}${field("pMsg", t("msg"), "", "url")}${field("pRef", t("referrer"))}
+    <label>${t("intro")}</label><textarea id="pIntro" rows="3"></textarea>
+    <button class="btn block" data-act="sendApp">${t("sendReq")}</button></div>`;
+}
+
+const A = {
+  go: async () => {
+    const e = v("aEmail"), p = $("aPass").value;
+    if (mode === "signup") { const n = v("aName"); if (!n) return flash(t("needName")); await signup(n, e, p); }
+    else await login(e, p);
+    location.reload();
+  },
+  switch: () => { mode = mode === "login" ? "signup" : "login"; render(); },
+  forgot: async () => { const e = v("aEmail"); if (!e) return flash(t("badEmail")); await resetPw(e); flash(t("resetSent"), "ok"); },
+  google: async () => { await googleLogin(); location.reload(); },
+  home: () => { view = "list"; render(); },
+  newV: () => { view = "new"; render(); },
+  create: async () => {
+    const f = { name: v("fName"), description: v("fDesc"), address: v("fAddr"), foundedOn: v("fDate") };
+    if (!f.name || !f.description || !f.address || !f.foundedOn) return flash(t("fillAll"));
+    const id = await createFoundation(f);
+    location.href = "officer.html?f=" + encodeURIComponent(id);
+  },
+  search: async () => {
+    const id = v("sId").toUpperCase();
+    if (!/^[A-Z]{3}-\d{6}$/.test(id)) return flash(t("invalidId"));
     const f = await getFoundation(id);
-    if (!f) return toast("এই ID-এর কোনো ফাউন্ডেশন পাওয়া যায়নি।");
-    go("foundation.html", { fid: id });
-  } catch (err) { toast(banglaError(err)); }
+    if (!f) return flash(t("notFound"));
+    const m = await memberOf(id);
+    sf = { id, ...f, myRole: m?.role };
+    sfStatus = m ? "member" : await appOf(id);
+    view = "apply"; render();
+  },
+  sendApp: async () => {
+    const f = { name: v("pName"), phone: v("pPhone"), email: v("pEmail"), address: v("pAddr"), fb: v("pFb"), msg: v("pMsg"), referrer: v("pRef"), intro: v("pIntro") };
+    if (!f.name || !f.phone || !f.email || !f.address || !f.referrer || !f.intro) return flash(t("fillAll"));
+    await applyTo(sf.id, f);
+    sfStatus = "pending";
+    render();
+  }
+};
+
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || !A[el.dataset.act]) return;
+  e.preventDefault();
+  try { await A[el.dataset.act](el); }
+  catch (err) { flash(t(ERR[err.code] || (err.message === "dup" ? "dup" : "genErr"))); }
 });
 
-async function scanQr() {
-  if (!("BarcodeDetector" in window)) return toast("এই ব্রাউজারে QR স্ক্যান সমর্থিত নয়। ID লিখে খুঁজুন।");
-  let stream = null, timer = null;
-  const stop = () => { clearInterval(timer); stream?.getTracks().forEach((t) => t.stop()); };
-  const video = el("video", { playsinline: true, class: "scan" });
-  const close = openSheet("QR কোড স্ক্যান", [video, el("p", { class: "muted" }, "ফাউন্ডেশনের QR কোডটি ক্যামেরার সামনে ধরুন।")], { onClose: stop });
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-    video.srcObject = stream;
-    await video.play();
-    const detector = new BarcodeDetector({ formats: ["qr_code"] });
-    timer = setInterval(async () => {
-      const codes = await detector.detect(video);
-      const raw = (codes[0]?.rawValue || "").trim().toUpperCase();
-      if (ID_PATTERN.test(raw)) { stop(); go("foundation.html", { fid: raw }); }
-    }, 500);
-  } catch (e) { close(); toast("ক্যামেরা চালু করা যায়নি। ID লিখে খুঁজুন।"); }
+async function render() {
+  header();
+  const n = notice; notice = null;
+  const msg = n ? `<div class="msg ${n.type}">${esc(n.text)}</div>` : "";
+  if (!S.user) { $("app").innerHTML = msg + authView(); return; }
+  const body = view === "list" ? await listView() : view === "new" ? newView() : applyView();
+  $("app").innerHTML = msg + body;
 }
+
+watchAuth(() => render());
 </script>
 </body>
 </html>

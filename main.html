@@ -1,244 +1,222 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>আমার ফাউন্ডেশন | ড্যাশবোর্ড</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foundation Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  .phone{background:linear-gradient(#fff,#f6fbf7)}
-  .dash-hdr{background:linear-gradient(180deg,#0f6e22,#0c5f1d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 14px;position:relative}
-  .dash-hdr .ib{background:none;border:0;color:#fff;width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;position:relative}
-  .dash-hdr .brand{display:flex;align-items:center;gap:10px;min-width:0}
-  .dash-hdr .brand .lg{width:46px;height:46px;flex:none}
-  .dash-hdr .brand .lg img{width:100%;height:100%;object-fit:contain;display:block}
-  .dash-hdr .brand b{display:block;font-size:20px;line-height:1.2;font-weight:700}
-  .dash-hdr .brand small{display:block;font-size:12px;opacity:.95;margin-top:1px}
-  .bell-badge{position:absolute;top:3px;right:1px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:1.5px solid #0f6e22}
-  .wrap{padding:12px 12px 28px}
-  .fcard{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;background:#eef9f3;border:1px solid #cfe6d6;border-radius:14px;padding:10px;margin-bottom:14px}
-  .fcard .left{display:flex;gap:9px;align-items:center;min-width:0}
-  .fcard .left .flogo{width:58px;height:58px;flex:none;object-fit:contain}
-  .fcard .fname{font-size:19px;font-weight:700;color:#0c5f1d;line-height:1.25;word-break:break-word}
-  .fcard .fid{font-size:11px;color:#333;margin:2px 0 5px;overflow-wrap:anywhere}
-  .rolepill{display:inline-flex;align-items:center;gap:5px;background:#0f6e22;color:#fff;font-size:12.5px;padding:3px 11px;border-radius:99px}
-  .fcard .right{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .swbtn{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid #cfdcd3;border-radius:10px;padding:8px 9px;font-size:12.5px;color:#222;cursor:pointer;width:100%;text-align:left}
-  .prow{display:flex;align-items:center;gap:7px;background:#f4fbf6;border:1px solid #dcebe0;border-radius:10px;padding:5px 7px;cursor:pointer;min-width:0}
-  .prow img{width:32px;height:32px;border-radius:50%;flex:none}
-  .prow .pn{font-size:12.5px;font-weight:700;color:#111;line-height:1.25;word-break:break-word}
-  .prow .pr{font-size:11.5px;color:#444}
-  .prow .grow{flex:1;min-width:0}
-  .sec{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:#0a2b2b;margin:4px 2px 10px}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-  .st{border-radius:13px;padding:10px 8px;display:flex;gap:7px;align-items:center;border:1px solid}
-  .st img{width:52px;height:52px;flex:none}
-  .st .lb{font-size:13px;color:#222}
-  .st .vl{font-size:21px;font-weight:700;color:#0a2b2b;line-height:1.25}
-  .st .ch{font-size:11px;color:#444;white-space:nowrap}
-  .st .ch b{font-size:12px}
-  .st.g{background:#edf9f1;border-color:#c3e6cf}
-  .st.r{background:#fdf0f0;border-color:#f4cfd2}
-  .st.b{background:#eaf3fd;border-color:#c0dcf3}
-  .st.p{background:#f1effb;border-color:#d6d0f1}
-  .note{background:#fff;border:1px dashed #cfd8d1;border-radius:13px;padding:22px 14px;text-align:center;color:#444;font-size:14px;margin-bottom:12px}
-  .banner{display:flex;align-items:center;gap:9px;background:#fffbe9;border:1px solid #f1e2a6;border-radius:13px;padding:9px 10px;margin-bottom:14px}
-  .banner .ic{position:relative;width:44px;height:44px;flex:none}
-  .banner .ic img{width:44px;height:44px}
-  .banner .ic i{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 4px}
-  .banner .tx{flex:1;min-width:0}
-  .banner .tx b{display:block;font-size:14px;color:#111;line-height:1.3}
-  .banner .tx small{font-size:11.5px;color:#444}
-  .banner button{background:#0f6e22;color:#fff;border:0;border-radius:99px;padding:8px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-  .tile{border:1px solid;border-radius:13px;padding:8px 8px 9px;min-height:96px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;font-family:inherit;color:#111}
-  .tile img{width:50px;height:50px;display:block}
-  .tile .row{display:flex;align-items:center;justify-content:space-between;gap:4px}
-  .tile .row span{font-size:14px;font-weight:600;line-height:1.2}
-  .tile .go{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none}
-  .tile.t1{background:#e9f7ee;border-color:#bfe3c9}.t1 .go{background:#2e8b3a}
-  .tile.t2{background:#eaf3ff;border-color:#bcd7f3}.t2 .go{background:#1e73d2}
-  .tile.t3{background:#fff7e6;border-color:#f2dfae}.t3 .go{background:#f2a51a}
-  .tile.t4{background:#f1effd;border-color:#d3cdf1}.t4 .go{background:#7a5bd0}
-  .tile.t5{background:#e6f8f6;border-color:#b6e5df}.t5 .go{background:#19a79a}
-  .tile.t6{background:#fdeeee;border-color:#f3c7c7}.t6 .go{background:#e03a3a}
+:root{--g:#1f7a3e;--gd:#0e4a25;--gl:#eaf7ee;--bg:#f4f8f5;--tx:#1b2a20;--mut:#6d7d72;--bd:#dbe7de;--red:#c0392b;--pink:#fdecef;--yel:#fff7dc;--blue:#e8f1fb}
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+.top{background:linear-gradient(135deg,var(--gd),var(--g));color:#fff;padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;flex:1}.top .muted{color:#cfe9d7}
+main{max-width:720px;margin:0 auto;padding:16px}
+h2{margin:4px 0 12px;font-size:21px}h3{margin:0 0 10px;font-size:16px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border-radius:16px;padding:14px;background:var(--gl)}.stat.b{background:var(--blue)}.stat.y{background:var(--yel)}
+.stat b{display:block;font-size:20px;margin-top:6px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-size:15px;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--g);border:1px solid var(--g)}.btn.sm{padding:7px 12px;font-size:13px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:12px;font:inherit;font-size:15px;margin:4px 0 12px;background:#fff}
+label{font-size:14px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.between{justify-content:space-between}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;background:var(--gl);color:var(--gd)}
+.badge.warn{background:var(--yel);color:#8a6d00}.badge.bad{background:var(--pink);color:var(--red)}
+.msg{padding:11px 13px;border-radius:12px;font-size:14px;margin-bottom:12px}.ok{background:var(--gl);color:var(--gd)}.err{background:var(--pink);color:var(--red)}
+.bar{height:10px;background:var(--gl);border-radius:99px;overflow:hidden}.bar div{height:100%;background:var(--g)}
+.muted{color:var(--mut);font-size:14px}.av{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;border-bottom:1px solid var(--bd);text-align:left}
+a{color:var(--g)}
+@media(max-width:480px){.grid2{grid-template-columns:1fr}}
 </style>
-</head>
+<style id="premium">
+:root{--g:#1f7a3e;--g2:#2fa35a;--gd:#0b3b20;--ink:#14231a;--mut:#6b7c71;--bg:#f3f7f4}
+body{background:radial-gradient(1200px 500px at 10% -10%,#dff3e5 0,transparent 60%),radial-gradient(900px 400px at 110% 0,#fdf1d9 0,transparent 55%),var(--bg);color:var(--ink);min-height:100vh}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0b3b20 0%,#17653a 55%,#2fa35a 100%);box-shadow:0 10px 30px -12px rgba(11,59,32,.5);padding:18px 22px;border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+.top h1{font-size:19px;font-weight:700}
+main{padding:22px 16px 48px}
+.card{background:rgba(255,255,255,.94);border:1px solid #fff;box-shadow:0 1px 2px rgba(20,35,26,.04),0 14px 32px -20px rgba(20,35,26,.28);border-radius:22px;padding:22px}
+h2{font-size:24px;font-weight:700}h3{font-size:17px;font-weight:700}
+.stat{border-radius:20px;padding:16px;background:linear-gradient(145deg,#eaf7ee,#fff);border:1px solid #fff;box-shadow:0 8px 22px -14px rgba(31,122,62,.5)}
+.stat.b{background:linear-gradient(145deg,#e6f0fd,#fff)}.stat.y{background:linear-gradient(145deg,#fff4d6,#fff)}
+.stat b{font-size:22px;font-weight:700}
+.btn{background:linear-gradient(135deg,#1f7a3e,#2fa35a);border-radius:14px;padding:12px 18px;font-weight:600;box-shadow:0 10px 20px -10px rgba(31,122,62,.7);transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:#1f7a3e;border:1px solid #cfe5d6;box-shadow:none}
+.btn.sm{padding:8px 14px;border-radius:12px;font-size:13px}
+.tabs{gap:8px;padding:6px;background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:18px;box-shadow:0 10px 24px -18px rgba(20,35,26,.35);width:max-content;max-width:100%}
+input,select,textarea{border:1px solid #d6e5da;border-radius:14px;padding:12px 14px;background:#fbfdfb}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2fa35a;box-shadow:0 0 0 4px rgba(47,163,90,.15);background:#fff}
+label{font-size:13px;font-weight:600;color:var(--mut)}
+.badge{border-radius:99px;padding:5px 12px;font-weight:600;font-size:12px}
+.msg{border-radius:16px;padding:13px 16px;font-weight:600}
+.bar{height:12px;background:#e6f2ea;border-radius:99px}.bar div{background:linear-gradient(90deg,#1f7a3e,#7bd389)}
+.av{background:linear-gradient(135deg,#1f7a3e,#2fa35a);box-shadow:0 6px 14px -6px rgba(31,122,62,.7)}
+.muted{color:var(--mut)}
+details[open]{background:#f7fbf8;border-radius:14px;padding:4px 10px}
+@media(max-width:560px){main{padding:14px 12px}.card{padding:18px;border-radius:18px}}
+</style><style id="v2">
+:root{--forest:#0F3D2E;--leaf:#2E7D4F;--sage:#DDE9DF;--paper:#F7F5EF;--ink:#1A2421;--saf:#E0A030;--mut:#5E6F66;--line:#E3E8E2}
+body{background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+.top{background:var(--forest);color:#F7F5EF;border-radius:0;padding:22px 24px 26px;box-shadow:none}
+.top h1{font-size:22px;letter-spacing:-.01em;font-weight:700}.top .muted{color:#B9D3C2}
+main{max-width:860px;padding:24px 18px 110px}
+.card{background:#fff;border:1px solid var(--line);box-shadow:none;border-radius:16px;padding:20px}
+.stat{background:#fff;border:1px solid var(--line);border-left:4px solid var(--leaf);border-radius:12px;padding:16px;box-shadow:none}
+.stat.b{border-left-color:#3B6EA8}.stat.y{border-left-color:var(--saf)}
+.stat span{font-size:13px;color:var(--mut);font-weight:600}.stat b{font-size:24px;letter-spacing:-.01em}
+.btn{background:var(--leaf);border-radius:10px;box-shadow:none;font-weight:600}
+.btn:hover{background:#25683F;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--leaf);border:1px solid var(--leaf)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+input,select,textarea{border-radius:10px;border:1px solid #CFd9d1;background:#fff;box-shadow:none}
+input:focus,select:focus,textarea:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(46,125,79,.18)}
+label{color:var(--mut);font-weight:600;font-size:13px}
+.badge{border-radius:6px;font-weight:600;padding:4px 9px;background:var(--sage);color:var(--forest)}
+.badge.warn{background:#FBEFD5;color:#7A5410}.badge.bad{background:#F8E1DE;color:#8A2A20}
+.av{border-radius:12px;background:var(--forest);box-shadow:none}
+.bar{height:8px;background:var(--sage)}.bar div{background:var(--leaf)}
+details{border-bottom:1px solid var(--line);padding:12px 0}details[open]{background:transparent}
+details summary{list-style:none}details summary::-webkit-details-marker{display:none}
+.item{border-bottom:1px solid var(--line)}
+.tabs{position:fixed;left:0;right:0;bottom:0;width:auto;max-width:none;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line);border-radius:0;box-shadow:0 -6px 20px -14px rgba(0,0,0,.25);justify-content:space-around;z-index:30}
+.tabs .btn{background:transparent;color:var(--mut);border:0;box-shadow:none;flex:1;text-align:center;padding:10px 6px;font-size:12px;border-radius:10px}
+.tabs .btn:not(.ghost){background:var(--sage);color:var(--forest)}
+@media(min-width:720px){.tabs{position:static;width:max-content;max-width:100%;margin-bottom:18px;border:1px solid var(--line);border-radius:12px;justify-content:flex-start;box-shadow:none;padding:4px}.tabs .btn{flex:none;font-size:14px;padding:8px 14px}main{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hero{background:var(--forest);color:#F7F5EF;border-radius:20px;padding:22px;margin-bottom:16px}
+.hero-top{display:flex;gap:14px;align-items:center}
+.hero-mark{width:56px;height:56px;border-radius:16px;background:var(--saf);color:var(--forest);display:grid;place-items:center;font-size:24px;font-weight:700;flex:none}
+.hero-name{font-size:20px;font-weight:700}.hero-sub{color:#B9D3C2;font-size:13px;margin-top:2px}
+.hero-bal{margin-top:18px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
+.hero-bal span{color:#B9D3C2;font-size:13px}.hero-bal b{font-size:30px;letter-spacing:-.02em}
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.qtile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--ink)}
+.qtile svg{width:26px;height:26px;color:var(--leaf)}
+.qtile:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+@media(max-width:420px){.qgrid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
 <body>
-<div class="phone" id="app">
-  <div class="dash-hdr">
-    <button class="ib" id="btnMenu" aria-label="মেনু">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-    </button>
-    <div class="brand">
-      <div class="lg"><img src="images/icons/logo-header.png" alt=""></div>
-      <div><b>আমার ফাউন্ডেশন</b><small>একসাথে সমাজের জন্য</small></div>
-    </div>
-    <button class="ib" id="btnBell" aria-label="বার্তা">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4h-4.8A2.4 2.4 0 0 0 12 22zm7-6.5V11a7 7 0 0 0-5.2-6.8V3.3a1.8 1.8 0 0 0-3.6 0v.9A7 7 0 0 0 5 11v4.5L3 17.5v1h18v-1l-2-2z"/></svg>
-      <span class="bell-badge" id="badge" hidden></span>
-    </button>
-  </div>
-
-  <div class="wrap">
-    <div class="fcard">
-      <div class="left">
-        <img class="flogo" src="images/icons/logo-card.png" alt="">
-        <div style="min-width:0">
-          <div class="fname" id="fname"></div>
-          <div class="fid" id="fid"></div>
-          <span class="rolepill" id="role"></span>
-        </div>
-      </div>
-      <div class="right">
-        <button class="swbtn" id="btnSwitch" type="button"><span>ফাউন্ডেশন পরিবর্তন</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#222" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-        <div class="prow" id="btnProfile">
-          <img src="images/icons/avatar.png" alt="">
-          <div class="grow"><div class="pn" id="pname"></div><div class="pr" id="prole"></div></div>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </div>
-      </div>
-    </div>
-
-    <div class="sec">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="#0f6e22"><rect x="2" y="12" width="5" height="9" rx="1"/><rect x="9.5" y="6" width="5" height="15" rx="1"/><rect x="17" y="2" width="5" height="19" rx="1"/></svg>
-      সামগ্রিক সারাংশ
-    </div>
-    <div id="stats"></div>
-    <div id="banner"></div>
-
-    <div class="sec">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="#0f6e22"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
-      দ্রুত কার্যক্রম
-    </div>
-    <div id="tiles"></div>
-  </div>
-</div>
-
+<header class="top">
+  <div class="av" id="avt"></div>
+  <div style="flex:1"><h1 id="ttl"></h1><div class="muted" id="sub"></div></div>
+  <button class="btn ghost sm" id="back"></button>
+  <button class="btn ghost sm" id="lg"></button>
+  <button class="btn ghost sm" id="out"></button>
+</header>
+<main id="app"><p class="muted">...</p></main>
 <script type="module">
-import {
-  onUser, getMember, getFoundation, getSummary, watchNotifications, logout, go, param, $, toast, banglaError,
-  applyTheme, openSheet, el, ROLE_LABELS, can, escHTML,
-} from "./connector.js";
-applyTheme();
+import { S, NEED, t, esc, money, fmt, setLang, ERR, watchAuth, logout, memberOf, getFoundation, listDeposits, listProjects, listNotices, paidOf, viewMeetings, viewVoting, viewChat, featureAct, featureOn, errKey, heroCard, quickGrid } from "./connector.js";
 
-const fid = param("fid");
-if (!fid) go("index.html");
+const $ = id => document.getElementById(id);
+const FID = new URLSearchParams(location.search).get("f") || "";
+let F = null, M = null, DEPS = [], PROJ = [], NOTICES = [], TAB = "home", notice = null;
 
-const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
-const money = (n) => "৳ " + bn(Math.round(n || 0));
-// goodUp = true: a rise is good (green). Expenses use goodUp = false: a rise is red.
-const change = (v, goodUp = true) => {
-  if (v === null || v === undefined) return `<b style="color:#666">—</b>`;
-  const up = v >= 0, good = up === goodUp;
-  return `<b style="color:${good ? "#1e8a2e" : "#d32f2f"}">${up ? "↑" : "↓"} ${bn(Math.abs(v))}%</b>&nbsp;(গত মাসের তুলনায়)`;
+const isActive = () => paidOf(DEPS, S.user.uid) >= NEED;
+
+function header() {
+  document.documentElement.lang = S.lang;
+  const name = F?.name || t("appName");
+  $("ttl").textContent = name;
+  $("avt").textContent = (name || "?")[0];
+  $("sub").textContent = M ? `${t("role_member")} · ID: ${FID}` : "";
+  $("back").textContent = t("back"); $("back").onclick = () => location.href = "index.html";
+  $("lg").textContent = S.lang === "bn" ? "English" : "বাংলা";
+  $("lg").onclick = () => setLang(S.lang === "bn" ? "en" : "bn");
+  $("out").textContent = t("logout");
+  $("out").onclick = async () => { await logout(); location.href = "index.html"; };
+}
+
+const flash = (text, type = "err") => { notice = { text, type }; render(); };
+
+function vHome() {
+  const paid = paidOf(DEPS, S.user.uid), rem = Math.max(0, NEED - paid), pct = Math.min(100, paid / NEED * 100);
+  return `<div class="card"><h3>${t("activation")}</h3><p class="muted">${isActive() ? t("activeMsg") : t("inactiveMsg")}</p>
+    <div class="row between"><span>${t("paid")}: ${money(paid)}</span><span>${t("remaining")}: ${money(rem)}</span></div>
+    <div class="bar" style="margin-top:10px"><div style="width:${pct}%"></div></div></div>
+    <div class="grid2">
+      <div class="stat"><span class="muted">${t("totalDeposit")}</span><b>${money(F.totalDeposit || 0)}</b></div><div class="stat y"><span class="muted">${t("totalExpense")}</span><b>${money(F.totalExpense || 0)}</b></div><div class="stat"><span class="muted">${t("balance")}</span><b>${money((F.totalDeposit || 0) - (F.totalExpense || 0))}</b></div><div class="stat"><span class="muted">${t("memberCount")}</span><b>${F.memberCount || 0}</b></div>
+      <div class="stat b"><span class="muted">${t("role")}</span><b style="font-size:16px">${t("role_member")}</b></div></div>`;
+}
+
+function vDeposits() {
+  const rows = DEPS.map(d => `<tr><td>${money(d.amount)}</td><td>${fmt(d.date)}</td><td>${esc(d.method || "—")} ${esc(d.txid || "")}</td>
+    <td>${d.cancelled ? `<span class="badge bad">${t("cancelled")}</span>` : ""}</td></tr>`).join("");
+  return `<div class="card" style="overflow-x:auto"><h3>${t("deposits")}</h3><table><tr><th>${t("amount")}</th><th>${t("date")}</th><th>${t("method")}</th><th></th></tr>${rows || `<tr><td colspan="4" class="muted">—</td></tr>`}</table></div>`;
+}
+
+function vSettings() {
+  return `<div class="card"><h3>${t("language")}</h3><div class="row">
+    <button class="btn ${S.lang === "bn" ? "" : "ghost"}" data-act="lang" data-l="bn">বাংলা</button>
+    <button class="btn ${S.lang === "en" ? "" : "ghost"}" data-act="lang" data-l="en">English</button></div></div>
+    <div class="card"><h3>${t("foundationInfo")}</h3><p><b>${esc(F.name)}</b><br><span class="muted">ID: ${esc(FID)}</span></p>
+    <p>${esc(F.description || "—")}</p><p class="muted">${t("address")}: ${esc(F.address || "—")}<br>${t("foundedOn")}: ${fmt(F.foundedOn) || "—"}</p></div>`;
+}
+
+function vProjects() {
+  if (!PROJ.length) return `<div class="card muted">—</div>`;
+  return PROJ.map(p => `<div class="card"><div class="row between"><b>${esc(p.name)}</b><span class="badge">${t(p.status)}</span></div>
+    <p class="muted">${esc(p.description || "—")}</p>
+    <div class="muted">${t("lead")}: ${esc(p.leadName || "—")}${p.goal ? ` · ${t("goal")}: ${money(p.goal)}` : ""}</div></div>`).join("");
+}
+
+function vNotices() {
+  if (!NOTICES.length) return `<div class="card muted">${t("noNotices")}</div>`;
+  return `<div class="card">${NOTICES.map(n => `<details class="item"><summary class="row between" style="cursor:pointer">
+    <span><b>${esc(n.title)}</b> <span class="badge">${t("cat_" + n.category)}</span></span><span class="muted">${fmt(n.date)}</span></summary>
+    <p>${esc(n.body || "—")}</p><div class="muted">${t("publishedBy")}: ${esc(n.byName || "—")}</div></details>`).join("")}</div>`;
+}
+
+const CTX = () => ({ FID, isPres: false, uid: S.user.uid, v: id => document.getElementById(id).value.trim() });
+const SWITCHED = ["meetings", "voting", "chat"];
+const VIEWS = {
+  home: () => heroCard(F, FID, t("role_member"), (F.totalDeposit || 0) - (F.totalExpense || 0))
+    + quickGrid(["deposits", "projects", "notices", "meetings", "voting", "chat"].filter(k => !SWITCHED.includes(k) || featureOn(F, k)))
+    + vHome(),
+  deposits: vDeposits, projects: vProjects, notices: vNotices,
+  meetings: () => viewMeetings(CTX()), voting: () => viewVoting(CTX()), chat: () => viewChat(CTX()),
+  settings: vSettings
 };
-const CHEV = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
-const CROWN = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd54a"><path d="M3 18h18l1-11-5 4-5-7-5 7-5-4z"/></svg>`;
+const TABS = ["home", "deposits", "projects", "notices", "meetings", "voting", "chat", "settings"];
 
-let unsubNotes = null;
+const A = {
+  tab: el => { TAB = el.dataset.tab; render(); },
+  lang: el => setLang(el.dataset.l)
+};
 
-onUser(async (user) => {
-  if (!user) return go("welcome.html");
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  e.preventDefault();
   try {
-    const member = await getMember(fid, user.uid);
-    if (!member || member.status === "removed") return go("foundation.html", { fid });
-    const f = await getFoundation(fid);
-    const role = ROLE_LABELS[member.role] || member.role;
-    const { pub, adm } = await getSummary(fid);
-    const isActive = member.status === "active";
-    const reviewer = can(member, "applications.review");
-    const pending = adm?.pendingApplications ?? 0;
+    if (A[el.dataset.act]) await A[el.dataset.act](el);
+    else if (await featureAct(el.dataset.act, el, CTX())) flash(t("saved"), "ok");
+  }
+  catch (err) { flash(t(errKey(err))); }
+});
 
-    // Foundation card
-    $("#fname").textContent = f?.name || fid;
-    $("#fid").textContent = `Foundation ID: ${fid}`;
-    $("#role").innerHTML = (member.role === "president" ? CROWN : "") + escHTML(member.role === "president" ? "President" : role);
-    $("#pname").textContent = member.fullName || user.displayName || "";
-    $("#prole").textContent = role;
+async function render() {
+  header();
+  const n = notice; notice = null;
+  const msg = n ? `<div class="msg ${n.type}">${esc(n.text)}</div>` : "";
+  if (!M) { $("app").innerHTML = msg + `<div class="card">${t("notMember")}</div>`; return; }
+  const bar = `<div class="tabs">${TABS.filter(k => !SWITCHED.includes(k) || featureOn(F, k)).map(k => `<button class="btn sm ${TAB === k ? "" : "ghost"}" data-act="tab" data-tab="${k}">${t(k === "home" ? "dash" : k)}</button>`).join("")}</div>`;
+  $("app").innerHTML = msg + bar + await VIEWS[TAB]();
+}
 
-    // Summary (active members only)
-    const p = pub || {};
-    if (!isActive) {
-      $("#stats").innerHTML = `<div class="note">সদস্যপদ সক্রিয় হলে ফাউন্ডেশনের সারাংশ দেখা যাবে। ১০০ টাকা জমা দিন।</div>`;
-    } else {
-      const st = (cls, icon, label, value, sub) =>
-        `<div class="st ${cls}"><img src="images/icons/${icon}.png" alt=""><div><div class="lb">${label}</div><div class="vl">${value}</div><div class="ch">${sub}</div></div></div>`;
-      $("#stats").innerHTML = `<div class="stats">` +
-        st("g", "cash", "মোট জমা / আয়", money(p.totalIncome), change(p.incomePctChange, true)) +
-        st("r", "wallet", "মোট খরচ", money(p.totalExpense), change(p.expensePctChange, false)) +
-        st("b", "bank", "বর্তমান ব্যালেন্স", money(p.balance), change(p.balancePctChange, true)) +
-        st("p", "people", "সদস্য সংখ্যা", `${bn(p.activeMembers ?? 0)} জন`,
-           reviewer ? `সক্রিয়: ${bn(p.activeMembers ?? 0)} &nbsp;|&nbsp; আবেদন: ${bn(pending)}` : `সক্রিয়: ${bn(p.activeMembers ?? 0)}`) +
-        `</div>`;
-    }
-
-    // Pending applications banner (reviewers only)
-    if (reviewer && pending > 0) {
-      $("#banner").innerHTML = `<div class="banner"><div class="ic"><img src="images/icons/megaphone.png" alt=""><i>${bn(pending)}</i></div>
-        <div class="tx"><b>মোট ${bn(pending)} টি সদস্য আবেদন অপেক্ষা আছে</b><small>আবেদনগুলো পর্যালোচনা করুন এবং সিদ্ধান্ত নিন।</small></div>
-        <button type="button" id="btnApps">আবেদনগুলো দেখুন →</button></div>`;
-    } else if (reviewer) {
-      $("#banner").innerHTML = `<div class="note">নতুন কোনো সদস্য আবেদন নেই</div>`;
-    } else {
-      $("#banner").innerHTML = "";
-    }
-
-    // Quick actions: each tile is shown only if the member may use it
-    const admin = can(member, "members.view") || member.role === "president";
-    const finance = can(member, "reports.view") || can(member, "expenses.create") || can(member, "deposits.create");
-    const list = [
-      ["t1", "q-members", "সদস্য ব্যবস্থাপনা", "members", admin],
-      ["t2", "q-calc", "হিসাব-নিকাশ", "finance", finance],
-      ["t3", "q-notice", "নোটিশ", "notices", true],
-      ["t4", "q-meeting", "মিটিং", "meetings", true],
-      ["t5", "q-vote", "ভোট", "vote", true],
-      ["t6", "q-project", "প্রকল্প", "projects", true],
-    ];
-    if (!isActive) {
-      $("#tiles").innerHTML = `<div class="note">সদস্যপদ সক্রিয় হলে এখানে কাজগুলো খুলবে।</div>`;
-    } else {
-      $("#tiles").innerHTML = `<div class="tiles">` + list.filter((t) => t[4]).map((t) =>
-        `<button type="button" class="tile ${t[0]}" data-act="${t[3]}"><img src="images/icons/${t[1]}.png" alt=""><div class="row"><span>${t[2]}</span><i class="go">${CHEV}</i></div></button>`
-      ).join("") + `</div>`;
-    }
-
-    const acts = {
-      menu: () => {
-        const close = openSheet("মেনু", [
-          el("div", { class: "row" }, el("button", { class: "btn light", onclick: () => { close(); go("index.html"); } }, "ফাউন্ডেশন পরিবর্তন")),
-          el("div", { class: "row" }, el("button", { class: "btn light", onclick: async () => { close(); await logout(); go("welcome.html"); } }, "লগআউট")),
-        ]);
-      },
-      bell: () => go("messages.html"),
-      switch: () => go("index.html"),
-      profile: () => go("settings.html"),
-      applications: () => go("officer.html", { fid }),
-      members: () => go("members.html", { fid }),
-      finance: () => go("officer.html", { fid }),
-      notices: () => go(can(member, "notices.publish") || member.role === "president" ? "officer.html" : "member.html", { fid }),
-      meetings: () => go(can(member, "meetings.manage") || member.role === "president" ? "officer.html" : "calendar.html", { fid }),
-      vote: () => go("vote.html", { fid }),
-      projects: () => go("projects.html", { fid }),
-    };
-    $("#btnMenu").onclick = acts.menu;
-    $("#btnBell").onclick = acts.bell;
-    $("#btnSwitch").onclick = acts.switch;
-    $("#btnProfile").onclick = acts.profile;
-    const ba = document.getElementById("btnApps"); if (ba) ba.onclick = acts.applications;
-    document.querySelectorAll("[data-act]").forEach((b) => { b.onclick = () => acts[b.dataset.act]?.(); });
-
-    // Unread count on the bell
-    if (unsubNotes) unsubNotes();
-    unsubNotes = watchNotifications((list) => {
-      const unread = list.filter((n) => !n.read).length;
-      const b = $("#badge");
-      b.hidden = !unread;
-      b.textContent = unread ? bn(unread) : "";
-    });
-  } catch (e) { toast(banglaError(e)); }
+watchAuth(async u => {
+  if (!u || !FID) { location.href = "index.html"; return; }
+  M = await memberOf(FID);
+  if (M && ["president", "cashier"].includes(M.role)) { location.href = "officer.html?f=" + encodeURIComponent(FID); return; }
+  if (M) {
+    F = await getFoundation(FID);
+    DEPS = await listDeposits(FID, u.uid);
+    PROJ = await listProjects(FID);
+    NOTICES = await listNotices(FID);
+  }
+  render();
 });
 </script>
 </body>
